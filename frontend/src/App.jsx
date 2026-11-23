@@ -1,17 +1,22 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
 import './App.css'
-import Signup from './components/auth/Signup'
+import { Routes, Route, Navigate } from 'react-router-dom'
+import AuthPage from './components/auth/AuthPage'
+import SignupForm from './components/auth/SignupForm'
+import LoginForm from './components/auth/LoginForm'
 
 function App() {
-  const [count, setCount] = useState(0)
 
   return (
-    <>
-      <Signup />
-    </>
+    <Routes>
+      {/* Auth layout route with nested children */}
+      <Route element={<AuthPage />}>
+        <Route path="/signup" element={<SignupForm />} />
+        <Route path="/login" element={<LoginForm />} />
+      </Route>
+      {/* Redirect root '/' to '/signup' by default */}
+      <Route path="/" element={<Navigate to="/signup" />} />
+    </Routes>
   )
 }
 
