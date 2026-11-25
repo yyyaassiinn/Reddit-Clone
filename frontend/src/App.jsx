@@ -20,4 +20,13 @@ function App() {
   )
 }
 
-export default App
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/r/:name" element={<h1 style={{ color: "white" }}>Community page</h1>} />
+      </Routes>
+    </BrowserRouter>
+  );
+}
