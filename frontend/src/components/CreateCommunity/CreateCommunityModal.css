@@ -1,0 +1,367 @@
+
+.cc-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+  z-index: 100;
+}
+
+.cc-modal {
+  position: relative;
+  width: 900px;
+  max-width: 95vw;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  padding: 16px 16px 20px;
+  background: #181c1f;
+  border-radius: 16px;
+  color: #f2f4f5;
+  font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.cc-modal button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.cc-modal h2 {
+  margin: 4px 50px 6px 0;
+  font-size: 28px;
+  color: #d7e2e8;
+}
+
+.cc-sub {
+  margin: 0 0 24px;
+  color: #b7cad4;
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+/* X button */
+.cc-close {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  padding: 8px;
+  background: #2a3236;
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+}
+
+/*topics*/
+.cc-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 50px;
+}
+
+.cc-topic {
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid #3e4a50;
+  border-radius: 8px;
+  color: #f2f4f5;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.cc-topic:hover {
+  background: #2a3236;
+}
+
+.cc-topic--selected {
+  background: #f2f4f5;
+  color: #000;
+}
+
+.cc-topic--selected:hover {
+  background: #d7e2e8;
+}
+
+/*  type  */
+.cc-option {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px;
+  cursor: pointer;
+}
+
+.cc-option:hover,
+.cc-option--selected {
+  background: #2a3236;
+}
+
+.cc-option__text {
+  flex: 1;
+  font-size: 16px;
+}
+
+.cc-option__text small {
+  display: block;
+  margin-top: 2px;
+  color: #8ba2ad;
+  font-size: 14px;
+}
+
+.cc-option input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  accent-color: #8ba2ad;
+}
+
+.cc-18 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid #f2f4f5;
+  border-radius: 4px;
+  transform: rotate(45deg);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+/* A checkbox drawn as an on/off switch */
+.cc-switch {
+  appearance: none;
+  position: relative;
+  width: 60px;
+  height: 40px;
+  border-radius: 999px;
+  background: #3e4a50;
+  cursor: pointer;
+}
+
+.cc-switch::before {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.2s;
+}
+
+.cc-switch:checked {
+  background: #115bca;
+}
+
+.cc-switch:checked::before {
+  left: 25px;
+}
+
+.cc-modal hr {
+  margin: 12px 0;
+  border: none;
+  border-top: 1px solid #2a3236;
+}
+
+/*  name + description */
+.cc-columns {
+  display: flex;
+  gap: 20px;
+}
+
+.cc-form {
+  flex: 1;
+}
+
+.cc-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 22px 20px;
+  background: #2a3236;
+  border: 2px solid transparent;
+  border-radius: 20px;
+  outline: none;
+  color: #f2f4f5;
+  font-family: inherit;
+  font-size: 17px;
+}
+
+.cc-input:focus {
+  border-color: #8ba2ad;
+}
+
+.cc-input::placeholder {
+  color: #8ba2ad;
+}
+
+.cc-textarea {
+  height: 240px;
+  resize: none;
+}
+
+.cc-count {
+  margin: 6px 20px 18px 0;
+  text-align: right;
+  color: #8ba2ad;
+  font-size: 13px;
+}
+
+.cc-error {
+  float: left;
+  margin-left: 20px;
+  color: #ff6b6b;
+}
+
+/* Preview card */
+.cc-card {
+  width: 390px;
+  align-self: flex-start;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0e1113;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.cc-card__banner {
+  height: 115px;
+  background: #2a3236;
+}
+
+.cc-card__body {
+  padding: 18px 20px;
+}
+
+.cc-card__head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.cc-card__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: #d93a00;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.cc-card__name {
+  font-size: 22px;
+  font-weight: 700;
+  word-break: break-all;
+}
+
+.cc-card small {
+  color: #8ba2ad;
+  font-size: 13px;
+}
+
+.cc-card p {
+  margin: 16px 0 0;
+  font-size: 16px;
+  color: #d7e2e8;
+  word-break: break-word;
+}
+
+/* ===== Step 4: done ===== */
+.cc-done {
+  align-items: center;
+  min-height: 420px;
+}
+
+.cc-done > div:first-child {
+  flex: 1;
+}
+
+.cc-done .cc-card {
+  align-self: center;
+}
+
+.cc-done .cc-card__banner {
+  background: repeating-linear-gradient(-30deg, #ff4500 0 40px, #ff8a65 40px 80px);
+}
+
+.cc-chips {
+  display: flex;
+  gap: 10px;
+}
+
+.cc-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border: 1px solid #3e4a50;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+/* ===== Bottom bar ===== */
+.cc-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24px;
+}
+
+.cc-dots {
+  display: flex;
+  gap: 8px;
+  margin-left: 20px;
+}
+
+.cc-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #576f76;
+}
+
+.cc-dot--active {
+  background: #d7e2e8;
+}
+
+.cc-buttons {
+  display: flex;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.cc-btn {
+  height: 58px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 999px;
+  background: #2a3236;
+  color: #fff;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.cc-btn--white {
+  background: #f2f4f5;
+  color: #000;
+}
+
+.cc-btn:disabled {
+  background: #1f2427;
+  color: #576f76;
+  cursor: not-allowed;
+}
+
+.cc-btn--link {
+  background: transparent;
+}
