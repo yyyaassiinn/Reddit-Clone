@@ -1,10 +1,25 @@
 import { useState } from 'react'
 import './App.css'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom'
 import AuthPage from './components/auth/AuthPage'
 import SignupForm from './components/auth/SignupForm'
 import LoginForm from './components/auth/LoginForm'
+import CreateCommunityModal from "./components/CreateCommunity/CreateCommunityModal";
 
+function Home() {
+  const [showCreateCommunity, setShowCreateCommunity] = useState(false);
+  
+    return (
+        <div style={{ padding: 20 }}>
+        <button onClick={() => setShowCreateCommunity(true)}>+ Create a community</button>
+
+        {showCreateCommunity && (
+          <CreateCommunityModal onClose={() => setShowCreateCommunity(false)} />
+        )}
+      </div>
+  );
+}
+      
 function App() {
 
   return (
@@ -15,18 +30,10 @@ function App() {
         <Route path="/login" element={<LoginForm />} />
       </Route>
       {/* Redirect root '/' to '/signup' by default */}
-      <Route path="/" element={<Navigate to="/signup" />} />
+      <Route path="/" element={<Home />} />
+      <Route path="/r/:name" element={<h1 style={{ color: "white" }}>Community page</h1>} />
     </Routes>
   )
 }
 
-export default function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/r/:name" element={<h1 style={{ color: "white" }}>Community page</h1>} />
-      </Routes>
-    </BrowserRouter>
-  );
-}
+export default App
