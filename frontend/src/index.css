@@ -130,4 +130,7 @@ body {
   margin: 0;
   border: none;
   text-align: left;
+body {
+  margin: 0;
+  background: #0e1113;
 }
