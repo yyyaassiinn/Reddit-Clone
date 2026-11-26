@@ -1,0 +1,238 @@
+@import url('https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&display=swap');
+.auth-page {
+  min-height: 100vh;
+  background: #060a0b;
+  color: #f2f4f5;
+  font-family: 'Reddit Sans', system-ui, -apple-system, sans-serif;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top Navbar */
+.auth-header {
+  height: 56px;
+  padding: 0 24px;
+  background: #0b1416;
+  border-bottom: 1px solid #1d2629;
+  display: flex;
+  align-items: center;
+  gap: 0px;
+  font-size: 20px;
+}
+
+.logo-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #ff4500;
+}
+
+.close-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: none;
+    background-color: #2a3236;
+    color: #ffffff;
+    display: inline-flex;
+		position: absolute;
+		top: 16px;
+		right: 16px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.close-btn:hover {
+    background-color: #364045;
+}
+
+.close-btn:active {
+    background-color: #424e54;
+}
+
+/* Centering Wrapper */
+.auth-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+/* Dark Card */
+.auth-card {
+	position: relative;
+  width: 100%;
+  max-width: 525px;
+  min-height: 700px;
+  background: #181c1f;
+  border-radius: 16px;
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-top: -70px;
+}
+
+.card-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.auth-card h1 {
+  text-align: center;
+  font-size: 24px;
+}
+
+.subtitle {
+  text-align: center;
+  font-size: 14px;
+  width: 80%;
+  align-self: center;
+  color: #9ba3a7;
+  margin-bottom: 8px;
+}
+
+/* White Pill Buttons */
+.oauth-btn {
+  height: 40px;
+  border-radius: 999px;
+  border: none;
+  width: 80%;
+  align-self: center;
+  background: #ffffff;
+  color: #0f1a1c;
+
+  cursor: pointer;
+}
+
+/* OR Divider */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #818384;
+  font-size: 11px;
+  margin: 4px 0;
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #2b3236;
+}
+.input-group {
+  position: relative;
+	display: flex;
+	align-self: center;
+	width: 80%;
+	margin-top: 8px;
+
+}
+/* Dark Rounded Inputs */
+.auth-card input {
+  height: 56px;
+  padding: 18px 16px 4px;
+  width: 100%;
+  align-self: center;
+  border-radius: 14px;
+  border: 1px solid transparent;
+  background: #22272a;
+  color: #ffffff;
+  font-size: 14px;
+  outline: none;
+}
+
+.auth-card input:focus {
+  border-color: #629fff;
+  background: #22272a;
+}
+.input-group label {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #9ba3a7;
+  font-size: 14px;
+  pointer-events: none;
+  transition: 0.15s ease all;
+}
+/* Move to top-left when focused OR when the input has text */
+.auth-card input:focus + label,
+.auth-card input:not(:placeholder-shown) + label {
+  top: 8px;
+  transform: translateY(0);
+  font-size: 11px;
+}
+
+.required {
+  color: #ff585b;
+}
+
+.switch-text {
+  font-size: 13px;
+  color: #d7dadc;
+	position: relative;
+	left: 10%;
+}
+
+.switch-text a {
+  color: #629fff;
+  text-decoration: none;
+}
+
+.error-text {
+  color: #ff585b;
+  font-size: 13px;
+}
+
+/* Bottom Submit Pill */
+.submit-btn {
+  height: 44px;
+  border-radius: 999px;
+	width: 80%;
+	align-self: center;
+  border: none;
+  background: #d93a00;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 20px;
+}
+
+.submit-btn:disabled {
+  background: #272c2f;
+  color: #5c6366;
+  cursor: not-allowed;
+}
+
+.logo-header {
+  width: 40px;
+  height: 40px;
+}
+
+.logo-text {
+  width: 100px;
+  height: 100px;
+}
+
+a {
+  color: #648EFC;
+  text-decoration: none;
+}
+
+.reddit-bg {
+  min-height: 100vh;
+  width: 100%;
+  background-color: #0b0e11;
+  /* Darker gap color */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cg fill='%2313171b'%3E%3Crect x='6' y='6' width='96' height='124' rx='18'/%3E%3Crect x='114' y='6' width='156' height='76' rx='18'/%3E%3Crect x='282' y='6' width='112' height='172' rx='18'/%3E%3Crect x='6' y='142' width='96' height='116' rx='18'/%3E%3Crect x='114' y='94' width='72' height='164' rx='18'/%3E%3Crect x='198' y='94' width='72' height='84' rx='18'/%3E%3Crect x='198' y='190' width='196' height='68' rx='18'/%3E%3Crect x='6' y='270' width='144' height='124' rx='18'/%3E%3Crect x='162' y='270' width='108' height='124' rx='18'/%3E%3Crect x='282' y='270' width='112' height='124' rx='18'/%3E%3C/g%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 400px 400px;
+}

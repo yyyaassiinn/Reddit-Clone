@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import './App.css'
+import './components/auth/AuthStyle.css'
+import './components/CreateCommunity/CreateCommunityModal.css'
 import { Routes, Route, Navigate, Outlet } from 'react-router-dom'
 import AuthPage from './components/auth/AuthPage'
 import SignupForm from './components/auth/SignupForm'
