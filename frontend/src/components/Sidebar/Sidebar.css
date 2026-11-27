@@ -1,0 +1,127 @@
+@import url("https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600&display=swap");
+
+/* ===== Sidebar container ===== */
+.sb-sidebar {
+    position: sticky;
+    top: 56px;
+    height: calc(100vh - 56px);
+    width: 272px;
+    flex-shrink: 0;
+    background-color: #0e1113;
+    border-right: 1px solid #2a3236;
+    font-family: "Reddit Sans", sans-serif;
+    transition: width 0.2s ease;
+}
+
+.sb-sidebar--collapsed {
+    width: 24px;
+}
+
+/* ===== Scrollable part ===== */
+.sb-content {
+    height: 100%;
+    overflow-y: auto;
+    padding: 16px 34px 16px 16px;
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+}
+
+.sb-content:hover {
+    scrollbar-color: #3e4a50 transparent;
+}
+
+/* ===== Round toggle button ===== */
+.sb-toggle {
+    position: absolute;
+    top: 19px;
+    right: -16px;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid #5c6c74;
+    background-color: #0e1113;
+    color: #f2f4f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.sb-toggle:hover {
+    background-color: #1a1f22;
+}
+
+/* ===== One row (links and buttons) ===== */
+.sb-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    height: 40px;
+    padding: 0 16px 0 22px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: #eef1f3;
+    font-family: "Reddit Sans", sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 20px;
+    text-decoration: none;
+    text-align: left;
+    cursor: pointer;
+}
+
+.sb-item:hover {
+    background-color: #181c1f;
+}
+
+.sb-item.active {
+    background-color: #2a3236;
+}
+
+.sb-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+/* ===== Divider line ===== */
+.sb-divider {
+    border: none;
+    border-top: 1px solid #2a3236;
+    margin: 12px 0;
+}
+
+/* ===== Section title ===== */
+.sb-section-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 40px;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 8px;
+    background: none;
+    color: #8ba2ad;
+    font-family: "Reddit Sans", sans-serif;
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.sb-section-title:hover {
+    background-color: #181c1f;
+}
+
+.sb-arrow {
+    font-size: 20px;
+    color: #b7cad4;
+}

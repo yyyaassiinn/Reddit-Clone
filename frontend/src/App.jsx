@@ -1,11 +1,51 @@
-import Post from "./components/post/Post";
+import { useState } from 'react'
+import './App.css'
+import './components/auth/AuthStyle.css'
+import './components/CreateCommunity/CreateCommunityModal.css'
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom'
+import AuthPage from './components/auth/AuthPage'
+import SignupForm from './components/auth/SignupForm'
+import LoginForm from './components/auth/LoginForm'
+import CreateCommunityModal from "./components/CreateCommunity/CreateCommunityModal";
+import Header from "./components/Header/Header";
+import Sidebar from "./components/Sidebar/Sidebar";
 
-function App() {
+function Home() {
+  return <div></div>;
+}
+
+// Layout: Header on top, Sidebar on the left, page content on the right
+function MainLayout() {
   return (
-    <div style={{ maxWidth: 700, margin: "20px auto" }}>
-      <Post />
-    </div>
+    <>
+      <Header />
+      <div style={{ display: "flex" }}>
+        <Sidebar />
+        <main style={{ flex: 1 }}>
+          <Outlet />
+        </main>
+      </div>
+    </>
   );
 }
 
-export default App;
+function App() {
+
+  return (
+    <Routes>
+      {/* Auth layout route with nested children (no header, no sidebar) */}
+      <Route element={<AuthPage />}>
+        <Route path="/signup" element={<SignupForm />} />
+        <Route path="/login" element={<LoginForm />} />
+      </Route>
+
+      {/* Main layout: pages with header and sidebar */}
+      <Route element={<MainLayout />}>
+        <Route path="/" element={<Home />} />
+        <Route path="/r/:name" element={<h1 style={{ color: "white" }}>Community page</h1>} />
+      </Route>
+    </Routes>
+  )
+}
+
+export default App
