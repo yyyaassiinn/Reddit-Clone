@@ -5,21 +5,37 @@ import './Moderation.css';
 
 export default function CommunityPosts({ community, posts }) {
   const [communityPosts, setCommunityPosts] = useState(posts.filter((post) => post.community === community.name));
+  
   const isMod = isModerator(CURRENT_USER, community);  
+   
   const removepost = (postId) => {
     setCommunityPosts((prevPosts) =>
       prevPosts.map((post) =>
-        post.id === postId ? { ...post, removed: true , approved: false } : post
+        post.id === postId ? { ...post, removed: true , approved: false, spam: false } : post
       )
     );
   }
     const approvePost = (postId) => {
     setCommunityPosts((prevPosts) =>
       prevPosts.map((post) =>
-        post.id === postId ? { ...post, removed: false , approved: true } : post
+        post.id === postId ? { ...post, removed: false , approved: true, spam: false } : post
       )
     );
   }
+  const toggleField = (postId, field) => {
+    setCommunityPosts((prevPosts) =>
+      prevPosts.map((post) =>
+        post.id === postId ? { ...post, [field]: !post[field] } : post
+      )
+    );}
+      const markSpam = (postId) => {
+    setCommunityPosts((prevPosts) =>
+      prevPosts.map((post) =>
+        post.id === postId ? { ...post, removed: true , approved: false, spam:true } : post
+      )
+    );
+  }
+  
   return (
     <div className="mod-community">
       <h2>Posts in r/{community.name}</h2>
@@ -34,6 +50,8 @@ export default function CommunityPosts({ community, posts }) {
                   isMod={isMod}
                   onRemove={removepost}
                   onApprove={approvePost}
+                  onToggle={toggleField}
+                  onSpam={markSpam}
                 />
               ))}
             </ul>
