@@ -3,6 +3,7 @@ import { FiPlus, FiMenu } from "react-icons/fi";
 import CreateCommunityModal from "../CreateCommunity/CreateCommunityModal";
 import SidebarSection from "./SidebarSection";
 import SidebarItem from "./SidebarItem";
+import CustomFeedTab from "../CustomFeed/CustomFeedTab";
 import {
     links,
     recentCommunities,
@@ -15,6 +16,7 @@ import "./Sidebar.css";
 function Sidebar() {
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+    const [isCustomFeedOpen, setIsCustomFeedOpen] = useState(false);
 
     return (
         <nav className={isSidebarOpen ? "sb-sidebar" : "sb-sidebar sb-sidebar--collapsed"}>
@@ -38,7 +40,7 @@ function Sidebar() {
                     </SidebarSection>
 
                     <SidebarSection title="Custom Feeds">
-                        <button className="sb-item">
+                        <button className="sb-item" onClick={() => setIsCustomFeedOpen(true)}>
                             <FiPlus className="sb-icon" />
                             Create Custom Feed
                         </button>
@@ -67,6 +69,10 @@ function Sidebar() {
 
             {isCreateOpen && (
                 <CreateCommunityModal onClose={() => setIsCreateOpen(false)} />
+            )}
+
+            {isCustomFeedOpen && (
+                <CustomFeedTab onClose={() => setIsCustomFeedOpen(false)} />
             )}
         </nav>
     );

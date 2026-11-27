@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import './App.css'
 import './components/auth/AuthStyle.css'
 import './components/CreateCommunity/CreateCommunityModal.css'
@@ -6,10 +5,10 @@ import { Routes, Route, Navigate, Outlet } from 'react-router-dom'
 import AuthPage from './components/auth/AuthPage'
 import SignupForm from './components/auth/SignupForm'
 import LoginForm from './components/auth/LoginForm'
-import CreateCommunityModal from "./components/CreateCommunity/CreateCommunityModal";
 import Header from "./components/Header/Header";
 import Sidebar from "./components/Sidebar/Sidebar";
 
+// Temporary home page. Will be replaced by the real feed (teammate's work)
 function Home() {
   return <div></div>;
 }
