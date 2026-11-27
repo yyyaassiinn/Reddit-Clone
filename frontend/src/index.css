@@ -3,6 +3,7 @@
   background: #0e1113;
   color: #eef1f3;
   font-family: 'IBM Plex Sans', -apple-system, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
 }
 
 body {

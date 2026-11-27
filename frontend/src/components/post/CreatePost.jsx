@@ -20,14 +20,14 @@ export default function CreatePost({ onCreated }) {
   const [post, setPost] = useState(EMPTY_POST);
   const [communities, setCommunities] = useState([]);
   const [drafts, setDrafts] = useState(() => JSON.parse(localStorage.getItem('drafts')) || []);
-  const [draftId, setDraftId] = useState(null); // the draft that is open right now
+  const [draftId, setDraftId] = useState(null); 
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
 
-  const token = localStorage.getItem('token'); // match how login stores it
+  const token = localStorage.getItem('token'); // Get the users token from his browser's localStorage.
 
-  // Load the communities once when the page opens
+  // Load the avaliable communities 
   useEffect(() => {
     if (USE_MOCK) return setCommunities(MOCK_COMMUNITIES);
     fetch('/api/communities', { headers: { Authorization: `Bearer ${token}` } })
@@ -38,27 +38,27 @@ export default function CreatePost({ onCreated }) {
 
   const hasText = post.title.trim() !== '' || post.body.trim() !== '';
 
-  // Warn before closing the tab if something is written
+  // give warning before leaving the page if he typed something , 
   useEffect(() => {
     if (!hasText) return;
     const warn = (e) => e.preventDefault();
-    window.addEventListener('beforeunload', warn);
+    window.addEventListener('beforeunload', warn); //beforeunload event happens when the user is about to levae the page
     return () => window.removeEventListener('beforeunload', warn);
   }, [hasText]);
 
-  // Change one field of the post, e.g. update('title', 'Hello')
+
   const update = (field, value) => {
     setPost({ ...post, [field]: value });
     setError('');
   };
 
-  // Show a grey message for 3 seconds
+  // Show a message for 3 seconds
   const showMessage = (text) => {
     setMessage(text);
     setTimeout(() => setMessage(''), 3000);
   };
 
-  // ----- Drafts (kept in the browser's localStorage) -----
+  // Drafts (kept in users browser's localStorage)
   const saveDrafts = (list) => {
     setDrafts(list);
     localStorage.setItem('drafts', JSON.stringify(list));
@@ -84,8 +84,8 @@ export default function CreatePost({ onCreated }) {
     if (id === draftId) setDraftId(null);
   };
 
-  // ----- Post -----
-  const handleSubmit = async (e) => {
+  // Posting
+   const handleSubmit = async (e) => {
     e.preventDefault();
     const { community, title, body, spoiler, nsfw } = post;
     const data = { community, title: title.trim(), body, spoiler, nsfw };
