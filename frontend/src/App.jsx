@@ -8,6 +8,7 @@ import LoginForm from './components/auth/LoginForm'
 import Header from "./components/Header/Header";
 import Sidebar from "./components/Sidebar/Sidebar";
 import ProfileHeader from "./components/profile/ProfileHeader";
+import ProfileContent from "./components/profile/ProfileContent";
 import "./components/profile/Profile.css";
 
 // Temporary home page. Will be replaced by the real feed (teammate's work)
@@ -47,7 +48,7 @@ function App() {
         <Route
           path="/profile"
           element={
-            <section className="profile-header-preview">
+            <section className="profile-preview">
               <ProfileHeader
                 profile={{
                   displayName: "Omar",
@@ -55,6 +56,7 @@ function App() {
                   avatarUrl: "",
                 }}
               />
+              <ProfileContent />
             </section>
           }
         />
