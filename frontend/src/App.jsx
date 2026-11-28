@@ -7,6 +7,8 @@ import SignupForm from './components/auth/SignupForm'
 import LoginForm from './components/auth/LoginForm'
 import Header from "./components/Header/Header";
 import Sidebar from "./components/Sidebar/Sidebar";
+import ProfileHeader from "./components/profile/ProfileHeader";
+import "./components/profile/Profile.css";
 
 // Temporary home page. Will be replaced by the real feed (teammate's work)
 function Home() {
@@ -41,6 +43,21 @@ function App() {
       {/* Main layout: pages with header and sidebar */}
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
+        {/* Temporary preview while we build the profile one component at a time. */}
+        <Route
+          path="/profile"
+          element={
+            <section className="profile-header-preview">
+              <ProfileHeader
+                profile={{
+                  displayName: "Omar",
+                  username: "omar_dev",
+                  avatarUrl: "",
+                }}
+              />
+            </section>
+          }
+        />
         <Route path="/r/:name" element={<h1 style={{ color: "white" }}>Community page</h1>} />
       </Route>
     </Routes>
