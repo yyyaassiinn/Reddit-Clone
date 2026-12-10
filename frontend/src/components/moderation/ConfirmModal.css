@@ -1,0 +1,73 @@
+/* Reusable "Are you sure?" popup (used for Remove, can be used for Delete) */
+
+/* dark see-through layer over the whole page */
+.confirm-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+/* the box in the middle */
+.confirm-modal-content {
+  width: 100%;
+  max-width: 420px;
+  padding: 24px;
+  background: #181c1f;
+  color: #eef1f3;
+  border-radius: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+.confirm-modal-title {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.confirm-modal-message {
+  margin: 0 0 24px;
+  color: #b7cad4;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+/* buttons on the right */
+.confirm-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.confirm-modal-cancel,
+.confirm-modal-confirm {
+  border: none;
+  border-radius: 999px;
+  padding: 10px 18px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.confirm-modal-cancel {
+  background: #2a3236;
+  color: #eef1f3;
+}
+.confirm-modal-cancel:hover {
+  background: #333d42;
+}
+
+/* red, because it does something that can't be undone */
+.confirm-modal-confirm {
+  background: #d93900;
+  color: white;
+}
+.confirm-modal-confirm:hover {
+  background: #ff4500;
+}

@@ -1,0 +1,46 @@
+.vote-buttons {
+    padding: 0 6px;
+    gap: 2px;
+    cursor: default;
+}
+
+.vote-buttons button {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    font-size: 16px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+}
+
+.vote-buttons button:hover {
+    background: var(--pill-hover);
+}
+
+.vote-buttons span {
+    min-width: 24px;
+    text-align: center;
+}
+
+/* the same "active" class is used on both arrows, so tell them apart by position */
+.vote-buttons button:first-of-type.active {
+    color: var(--upvote);
+}
+
+.vote-buttons button:last-of-type.active {
+    color: var(--downvote);
+}
+
+/* ---------- Keyboard focus (accessibility) ---------- */
+.vote-buttons button:focus-visible,
+.comment-button:focus-visible,
+.action-pill:focus-visible {
+    outline: 2px solid var(--downvote);
+    outline-offset: 2px;
+}
