@@ -1,0 +1,18 @@
+.post-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.post-header .community {
+    font-weight: 600;
+    color: var(--text);
+}
+
+/* pushes the Join button to the far right */
+.post-header .join-button {
+    margin-left: auto;
+}
