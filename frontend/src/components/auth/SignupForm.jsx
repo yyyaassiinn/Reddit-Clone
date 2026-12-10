@@ -28,7 +28,7 @@ function SignupForm({isCloseable = false}) {
                     <p className="subtitle">
                         By continuing, you agree to our <a href='https://redditinc.com/policies/user-agreement' target='blank'>User Agreement</a> and acknowledge that you understand <a href='https://www.reddit.com/policies/privacy-policy' target='blank'>Privacy Policy</a>.
                     </p>
-
+                    <button type="button" className="oauth-btn">Continue with Phone Number</button>
                     <button type="button" className="oauth-btn">Continue with Google</button>
                     <button type="button" className="oauth-btn">Continue with Apple</button>
 

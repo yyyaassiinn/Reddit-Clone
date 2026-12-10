@@ -7,19 +7,12 @@ import AuthPage from './components/auth/AuthPage'
 import SignupForm from './components/auth/SignupForm'
 import LoginForm from './components/auth/LoginForm'
 import CreateCommunityModal from "./components/CreateCommunity/CreateCommunityModal";
+import Header from "./components/Header/Header";
+import Sidebar from "./components/Sidebar/Sidebar";
+import FeedPage from "./pages/FeedPage";
 
 function Home() {
-  const [showCreateCommunity, setShowCreateCommunity] = useState(false);
-  
-    return (
-        <div style={{ padding: 20 }}>
-        <button onClick={() => setShowCreateCommunity(true)}>+ Create a community</button>
-
-        {showCreateCommunity && (
-          <CreateCommunityModal onClose={() => setShowCreateCommunity(false)} />
-        )}
-      </div>
-  );
+  return <div><FeedPage /></div>;
 }
       
 function App() {
