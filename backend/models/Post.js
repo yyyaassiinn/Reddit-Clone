@@ -1,0 +1,71 @@
+const mongoose = require("mongoose");
+
+const postSchema = new mongoose.Schema(
+  {
+    title: {
+      type: String,
+      required: true,
+      trim: true,
+      maxlength: 300,
+    },
+    body: {
+      type: String,
+      default: "",
+      maxlength: 40000,
+    },
+    author: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
+    },
+    community: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Community",
+      required: true,
+    },
+    score: {
+      type: Number,
+      default: 0,
+    },
+    commentCount: {
+      type: Number,
+      default: 0,
+      min: 0,
+    },
+    spoiler: {
+      type: Boolean,
+      default: false,
+    },
+    nsfw: {
+      type: Boolean,
+      default: false,
+    },
+    locked: {
+      type: Boolean,
+      default: false,
+    },
+    modLabel: {
+      type: Boolean,
+      default: false,
+    },
+    removed: {
+      type: Boolean,
+      default: false,
+    },
+    spam: {
+      type: Boolean,
+      default: false,
+    },
+    approved: {
+      type: Boolean,
+      default: false,
+    },
+    summary: {
+      type: String,
+      default: "",
+    },
+  },
+  { timestamps: true },
+);
+
+module.exports = mongoose.model("Post", postSchema);
