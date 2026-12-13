@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const postSchema = new mongoose.Schema(
   {
@@ -10,16 +10,17 @@ const postSchema = new mongoose.Schema(
     },
     body: {
       type: String,
-      default: '',
+      default: "",
+      maxlength: 40000,
     },
     author: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'User',
+      ref: "User",
       required: true,
     },
     community: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Community',
+      ref: "Community",
       required: true,
     },
     score: {
@@ -31,12 +32,40 @@ const postSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    spoiler: {
+      type: Boolean,
+      default: false,
+    },
+    nsfw: {
+      type: Boolean,
+      default: false,
+    },
+    locked: {
+      type: Boolean,
+      default: false,
+    },
+    modLabel: {
+      type: Boolean,
+      default: false,
+    },
+    removed: {
+      type: Boolean,
+      default: false,
+    },
+    spam: {
+      type: Boolean,
+      default: false,
+    },
+    approved: {
+      type: Boolean,
+      default: false,
+    },
     summary: {
       type: String,
-      default: '',
+      default: "",
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-module.exports = mongoose.model('Post', postSchema);
+module.exports = mongoose.model("Post", postSchema);
