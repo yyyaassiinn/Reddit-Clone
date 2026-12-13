@@ -7,8 +7,11 @@ import SignupForm from './components/auth/SignupForm'
 import LoginForm from './components/auth/LoginForm'
 import Header from "./components/Header/Header";
 import Sidebar from "./components/Sidebar/Sidebar";
+
 import ProfileView from "./components/profile/ProfileView";
 import { profileMock } from "./components/profile/profileMock";
+import CommunityPage from "./pages/CommunityPage";
+
 
 // Temporary home page. Will be replaced by the real feed (teammate's work)
 function Home() {
@@ -43,12 +46,13 @@ function App() {
       {/* Main layout: pages with header and sidebar */}
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
-        <Route
+          <Route
           path="/profile"
           element={<ProfileView profile={profileMock} />}
         />
-        <Route path="/r/:name" element={<h1 style={{ color: "white" }}>Community page</h1>} />
+        <Route path="/r/:name" element={<CommunityPage />} />
       </Route>
+
     </Routes>
   )
 }
