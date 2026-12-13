@@ -1,0 +1,43 @@
+// TEMP: mock data. Will be replaced by the backend later
+export const posts = [
+    {
+        _id: "p1",
+        community: "webdev",
+        author: "Mental-Lead-1283",
+        title: "What's your favorite CSS trick?",
+        body: "Mine is using flex: 1 to fill the remaining space.",
+        votes: 120,
+        comments: 34,
+        createdAt: "2026-12-10T10:00:00",
+    },
+    {
+        _id: "p2",
+        community: "webdev",
+        author: "webdev_mod",
+        title: "Weekly showcase thread",
+        body: "Share what you built this week!",
+        votes: 45,
+        comments: 12,
+        createdAt: "2026-12-12T08:30:00",
+    },
+    {
+        _id: "p3",
+        community: "webdev",
+        author: "someone_new",
+        title: "Is it worth learning React in 2026?",
+        body: "I just finished HTML, CSS and JS basics.",
+        votes: 300,
+        comments: 98,
+        createdAt: "2026-12-08T18:15:00",
+    },
+    {
+        _id: "p4",
+        community: "reactjs",
+        author: "react_mod",
+        title: "useState vs useReducer",
+        body: "When do you switch from one to the other?",
+        votes: 80,
+        comments: 20,
+        createdAt: "2026-12-11T14:00:00",
+    },
+];

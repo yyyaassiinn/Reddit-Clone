@@ -1,0 +1,78 @@
+.ch-header {
+    color: var(--text);
+}
+
+.ch-banner {
+    height: 120px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #ff4500, #ff8b60);
+}
+
+
+.ch-info {
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    padding: 0 16px;
+    margin-top: -40px; 
+}
+
+.ch-icon {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    border: 4px solid var(--bg);
+    background: var(--upvote);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    color: white;
+    flex-shrink: 0;
+}
+
+.ch-name {
+    font-size: 30px;
+    margin: 0 0 8px;
+}
+
+.ch-actions {
+    display: flex;
+    gap: 8px;
+    margin-left: auto; 
+    margin-bottom: 8px;
+}
+
+.ch-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--text-muted);
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.ch-btn:hover {
+    background: var(--pill-hover);
+}
+
+.ch-btn--round {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+}
+
+.ch-btn--join {
+    background: #0045ac;
+    border-color: #0045ac;
+}
+
+.ch-btn--join:hover {
+    background: #115bca;
+}

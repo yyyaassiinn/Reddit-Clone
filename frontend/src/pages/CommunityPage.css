@@ -1,0 +1,21 @@
+.community-page {
+    color: var(--text);
+    max-width: 1100px;
+    margin: 0 auto;     
+    padding: 16px 24px;
+}
+
+.community-page__body {
+    display: flex;       
+    gap: 16px;
+    margin-top: 16px;
+}
+
+.community-page__main {
+    flex: 1;            
+}
+
+.community-page__sidebar {
+    width: 316px;       
+}
+

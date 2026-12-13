@@ -1,0 +1,72 @@
+.cf-feed {
+    color: var(--text);
+}
+
+.cf-sortbar {
+    position: relative; 
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+.cf-sort-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 12px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.cf-sort-btn:hover {
+    background: var(--pill-hover);
+}
+
+.cf-sort-menu {
+    position: absolute;
+    top: 40px;
+    left: 0;
+    z-index: 10;
+    list-style: none;
+    margin: 0;
+    padding: 8px 0;
+    min-width: 140px;
+    background: var(--surface);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
+.cf-sort-option {
+    width: 100%;
+    padding: 10px 16px;
+    border: none;
+    background: none;
+    color: var(--text);
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.cf-sort-option:hover {
+    background: var(--pill-hover);
+}
+
+.cf-sort-option--active {
+    font-weight: 700;
+}
+
+.cf-empty {
+    text-align: center;
+    padding: 48px 16px;
+    color: var(--text-muted);
+}
+
+.cf-empty h3 {
+    color: var(--text);
+    margin: 0 0 8px;
+}
