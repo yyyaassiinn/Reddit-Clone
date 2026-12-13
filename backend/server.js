@@ -3,6 +3,15 @@ const express = require('express');
 const cors = require('cors');
 const connectDB = require('./config/db');
 
+
+
+require('./models/User');
+require('./models/Community');
+require('./models/Membership');
+require('./models/Post');
+require('./models/Comment');
+require('./models/Vote');
+
 const app = express();
 const PORT = process.env.PORT || 8888;
 
