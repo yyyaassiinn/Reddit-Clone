@@ -1,0 +1,72 @@
+/* All classes start with post-ai so they can't clash with teammates' CSS */
+
+.post-ai {
+    margin-top: 8px;
+}
+
+/* the two buttons side by side */
+.post-ai__buttons {
+    display: flex;
+    gap: 8px;
+}
+
+/* same pill look as the team's Share / Comment buttons */
+.post-ai__button {
+    height: 32px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background: var(--pill);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.post-ai__button:hover:not(:disabled) {
+    background: var(--pill-hover);
+}
+
+/* while waiting for the AI */
+.post-ai__button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+/* the box the result appears in */
+.post-ai__box {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--downvote); /* blue line for the summary */
+    border-radius: 8px;
+    background: var(--surface);
+}
+
+/* orange line for the translation, so the two boxes look different */
+.post-ai__box--translate {
+    border-left-color: var(--upvote);
+}
+
+/* small grey "AI summary" title */
+.post-ai__label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-muted);
+}
+
+.post-ai__box p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--text);
+    white-space: pre-wrap; /* keep the line breaks (the translation has a Title line, then the body) */
+}
+
+.post-ai__error {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--upvote);
+}
