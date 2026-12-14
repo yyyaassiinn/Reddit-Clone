@@ -20,5 +20,6 @@ const membershipSchema = new mongoose.Schema(
     },
     { timestamps: { createdAt: 'joinedAt', updatedAt: false } }
 );
-
+// The same user can only have one membership per community
+membershipSchema.index({ user: 1, community: 1 }, { unique: true });
 module.exports = mongoose.model('Membership', membershipSchema);
