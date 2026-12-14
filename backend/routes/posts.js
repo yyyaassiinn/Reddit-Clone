@@ -47,6 +47,8 @@ router.post("/", fakeAuth, async (req, res) => {
   }
 });
 
+// AI buttons: ✨ Summarize and 🌐 Translate (to English).
+
 const MIN_SUMMARY_LENGTH = 300;
 const AI_ERROR = "Couldn't reach the AI right now, try again later";
 
