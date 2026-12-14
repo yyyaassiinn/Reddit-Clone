@@ -7,6 +7,7 @@ import SignupForm from './components/auth/SignupForm'
 import LoginForm from './components/auth/LoginForm'
 import Header from "./components/Header/Header";
 import Sidebar from "./components/Sidebar/Sidebar";
+import CreatePost from './components/create-post/CreatePost';
 
 // Temporary home page. Will be replaced by the real feed (teammate's work)
 function Home() {
@@ -42,6 +43,7 @@ function App() {
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/r/:name" element={<h1 style={{ color: "white" }}>Community page</h1>} />
+        <Route path="/submit" element={<CreatePost />} />
       </Route>
     </Routes>
   )
