@@ -21,6 +21,7 @@ app.use('/api/posts', require('./routes/posts'));
 app.use('/api/moderation', require('./routes/moderation'));
 app.use('/api/communities', require('./routes/communities'));
 app.use('/api/search', require('./routes/search'));
+app.use('/api/comments', require('./routes/comments'));
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
 });
