@@ -3,7 +3,7 @@ import { useState } from 'react';
 const TAGS = [
   { key: 'spoiler', label: 'Spoiler', info: 'May ruin a surprise'},
   { key: 'nsfw', label: 'Not Safe For Work (NSFW)', info: 'Contains mature or adult content'},
-  { key: 'Brand affiliate', label: 'Brand affiliate', info: 'Made for a brand or business' },
+  { key: 'brandAffiliate', label: 'Brand affiliate', info: 'Made for a brand or business' },
 ];
 
 // "Add tags" button. `post` is the whole post, onChange(tagKey, true/false)
