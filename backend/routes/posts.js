@@ -7,8 +7,7 @@ const fakeAuth = require("../middleware/fakeAuth");
 const Membership = require("../models/Membership");
 
 router.post("/", fakeAuth, async (req, res) => {
- const { title, body, community, spoiler, nsfw, brandAffiliate } = req.body;
-
+  const { title, body, community, spoiler, nsfw, brandAffiliate } = req.body;
   if (typeof title !== "string" || !title.trim()) {
     return res.status(400).json({ error: "Title is required" });
   }
@@ -48,4 +47,126 @@ router.post("/", fakeAuth, async (req, res) => {
   }
 });
 
+const MIN_SUMMARY_LENGTH = 300;
+const AI_ERROR = "Couldn't reach the AI right now, try again later";
+
+async function askGemini(prompt) {
+   if (!process.env.GEMINI_API_KEY || !process.env.GEMINI_MODEL) {
+    console.error("GEMINI_API_KEY or GEMINI_MODEL is missing from backend/.env");
+    return null;
+  }
+  // 1. Which model to use, from .env
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL}:generateContent`;
+
+  let response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": process.env.GEMINI_API_KEY,
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          thinkingConfig: { thinkingLevel: "LOW" },
+        },
+      }),
+      signal: AbortSignal.timeout(30000), // give up after 30 seconds
+    });
+  } catch (error) {
+    console.error("Gemini request failed:", error.message);
+    return null;
+  }
+
+  if (!response.ok) {
+    console.error("Gemini error", response.status, await response.text());
+    return null;
+  }
+
+  
+  const data = await response.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+  // 6. Send back the clean text, or null if there wasn't any
+  return typeof text === "string" && text.trim() ? text.trim() : null;
+}
+
+
+router.post("/:id/summarize", fakeAuth, async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return res.status(400).json({ error: "Invalid post id" });
+  }
+  try {
+    const post = await Post.findById(id);
+    if (!post) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+    if (post.removed) {
+      return res.status(400).json({ error: "Post has been removed" });
+    }
+    if (post.summary && post.summary.trim().length > 0) {
+      return res.json({ summary: post.summary });
+    }
+    if ((post.body || "").trim().length < MIN_SUMMARY_LENGTH) {
+      return res.status(400).json({ error: "Post is too short to summarize" });
+    }
+
+    const prompt =
+      "Summarize this Reddit post in 2-3 plain sentences. " +
+      "Only use what the post says. No title, no bullet points.\n\n" +
+      `Title: ${post.title}\n\n${post.body}`;
+
+  const summary = await askGemini(prompt);
+    if (!summary) {
+      return res.status(502).json({ error: AI_ERROR });
+    }
+
+    post.summary = summary;
+    await post.save();
+    res.json({ summary });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.post("/:id/translate", fakeAuth, async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return res.status(400).json({ error: "Invalid post id" });
+  }
+  try {
+    const post = await Post.findById(id);
+    if (!post) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+    if (post.removed) {
+      return res.status(400).json({ error: "Post has been removed" });
+    }
+    if (post.translation && post.translation.trim().length > 0) {
+      return res.json({ translation: post.translation });
+    }
+
+    const prompt =
+      "Translate this Reddit post into English. Keep the meaning and tone, " +
+      "and keep the 'Title:' line at the top. Reply with only the translation.\n" +
+      "If the post is already in English, reply with only the word ALREADY_ENGLISH.\n\n" +
+      `Title: ${post.title}\n\n${post.body || ""}`;
+
+    const translation = await askGemini(prompt);
+    if (!translation) {
+      return res.status(502).json({ error: AI_ERROR });
+    }
+    if (translation.includes("ALREADY_ENGLISH")) {
+      return res.status(400).json({ error: "This post is already in English" });
+    }
+
+    post.translation = translation;
+    await post.save();
+    res.json({ translation });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 module.exports = router;
