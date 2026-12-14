@@ -14,6 +14,11 @@ import CommunityPage from "./pages/CommunityPage";
 import CommunityFeed from "./components/Community/CommunityFeed";
 import { posts } from "./mock/posts";
 
+// Temporary home page. Will be replaced by the real feed (teammate's work)
+function Home() {
+  return <div></div>;
+}
+
 // Layout: Header on top, Sidebar on the left, page content on the right
 function MainLayout() {
   return (
@@ -44,6 +49,7 @@ function App() {
         <Route path="/profile" element={<ProfileView profile={profileMock} />} />
         <Route path="/submit" element={<CreatePost />} />
         <Route path="/r/:name" element={<CommunityPage />} />
+        
       </Route>
     </Routes>
   )
