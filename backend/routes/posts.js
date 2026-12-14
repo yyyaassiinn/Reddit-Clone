@@ -7,7 +7,7 @@ const fakeAuth = require("../middleware/fakeAuth");
 const Membership = require("../models/Membership");
 
 router.post("/", fakeAuth, async (req, res) => {
-  const { title, body, community, spoiler, nsfw } = req.body;
+ const { title, body, community, spoiler, nsfw, brandAffiliate } = req.body;
 
   if (typeof title !== "string" || !title.trim()) {
     return res.status(400).json({ error: "Title is required" });
@@ -38,6 +38,7 @@ router.post("/", fakeAuth, async (req, res) => {
       community,
       spoiler: Boolean(spoiler),
       nsfw: Boolean(nsfw) || Boolean(exists.mature),
+      brandAffiliate: Boolean(brandAffiliate),
     });
 
     await post.save();

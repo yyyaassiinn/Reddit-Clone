@@ -60,6 +60,10 @@ const postSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    brandAffiliate: {
+      type: Boolean,
+      default: false,
+    },
     summary: {
       type: String,
       default: "",

@@ -232,6 +232,11 @@
   color: var(--text);
 }
 
+.mod-chip--brand {
+  background: #0a449b;
+  color: white;
+}
+
 /* blurred spoiler body, click to reveal */
 .mod-post-body--spoiler {
   filter: blur(6px);

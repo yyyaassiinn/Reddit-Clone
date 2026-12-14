@@ -65,7 +65,7 @@ export default function CommunitySelect({ communities, value, onChange }) {
                 <span>
                   <b>r/{c.name}</b>
                   <small className="cp-muted">
-                    {Intl.NumberFormat('en', { notation: 'compact' }).format(c.members)} members
+                    {Intl.NumberFormat('en', { notation: 'compact' }).format(c.memberCount)} members
                   </small>
                 </span>
               </button>
