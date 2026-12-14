@@ -20,6 +20,7 @@ app.use(express.json());
 app.use('/api/posts', require('./routes/posts'));
 app.use('/api/moderation', require('./routes/moderation'));
 app.use('/api/communities', require('./routes/communities'));
+app.use('/api/search', require('./routes/search'));
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
 });
