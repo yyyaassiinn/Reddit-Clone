@@ -1,4 +1,5 @@
 const express = require("express");
+const Post = require("../models/Post");
 const Community = require("../models/Community");
 const Membership = require("../models/Membership");
 const fakeAuth = require("../middleware/fakeAuth");
@@ -119,5 +120,48 @@ router.get("/:name", fakeAuth, async (req, res) => {
     return res.status(500).json({ error: "Could not load community" });
   }
 });
+// GET /api/communities/:name/posts
+// The community's posts, newest first.
+// Moderators (the creator) also get removed posts; everyone else doesn't.
+router.get("/:name/posts", fakeAuth, async (req, res) => {
+  try {
+    const community = await Community.findOne({
+      nameLower: req.params.name.toLowerCase(),
+    });
+    if (!community) {
+      return res
+        .status(404)
+        .json({ error: `r/${req.params.name} doesn't exist` });
+    }
 
+    const isModerator = String(community.creator) === String(req.user.id);
+    const membership = await Membership.findOne({
+      user: req.user.id,
+      community: community._id,
+    });
+    const isJoined = Boolean(membership);
+
+    // Same rule as GET /:name
+    if (community.type === "private" && !isJoined && !isModerator) {
+      return res
+        .status(403)
+        .json({ error: `r/${community.name} is a private community` });
+    }
+
+    const filter = { community: community._id };
+    if (!isModerator) {
+      // $ne also matches old posts that don't have the field
+      filter.removed = { $ne: true };
+    }
+
+    const posts = await Post.find(filter)
+      .populate("author", "username")
+      .sort({ createdAt: -1 });
+
+    return res.json(posts);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Could not load posts" });
+  }
+});
 module.exports = router;
