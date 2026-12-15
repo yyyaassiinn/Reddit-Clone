@@ -27,7 +27,7 @@ export default function ModMenu({ post,isOwnPost,onToggle,onSpam }) {
                   className="mod-dropdown-item"
                   onClick={() => {
                     setIsOpen(false);
-                    onToggle(post.id, option.field);
+                    onToggle(post._id, option.field);
                   }}
                 >
                   <option.icon />
@@ -40,7 +40,7 @@ export default function ModMenu({ post,isOwnPost,onToggle,onSpam }) {
               className="mod-dropdown-item"
               onClick={() => {
                 setIsOpen(false);
-                onSpam(post.id);
+                onSpam(post._id);
               }}
             >
               <PiWarningCircle /> Mark as spam

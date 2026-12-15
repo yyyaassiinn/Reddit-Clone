@@ -243,3 +243,19 @@
   cursor: pointer;
   user-select: none;
 }
+/* Loading / error messages on the mod page */
+.mod-status {
+  margin: 24px auto;
+  max-width: 900px;
+  color: #a8b3bd;
+}
+
+.mod-status--error {
+  margin: 8px 0 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(255, 69, 0, 0.12);
+  border: 1px solid rgba(255, 69, 0, 0.4);
+  color: #ff6b4a;
+  font-size: 14px;
+}

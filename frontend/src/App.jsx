@@ -8,6 +8,7 @@ import LoginForm from './components/auth/LoginForm'
 import Header from "./components/Header/Header";
 import Sidebar from "./components/Sidebar/Sidebar";
 import CreatePost from './components/create-post/CreatePost';
+import ModQueuePage from "./pages/ModQueuePage";
 
 // Temporary home page. Will be replaced by the real feed (teammate's work)
 function Home() {
@@ -43,6 +44,7 @@ function App() {
       <Route element={<MainLayout />}>
         <Route path="/" element={<Home />} />
         <Route path="/r/:name" element={<h1 style={{ color: "white" }}>Community page</h1>} />
+        <Route path="/r/:name/modqueue" element={<ModQueuePage />} />
         <Route path="/submit" element={<CreatePost />} />
       </Route>
     </Routes>
