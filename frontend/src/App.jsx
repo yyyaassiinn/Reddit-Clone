@@ -13,7 +13,6 @@ import { profileMock } from "./components/profile/profileMock";
 import CommunityPage from "./pages/CommunityPage";
 import CommunityFeed from "./components/Community/CommunityFeed";
 import { posts } from "./mock/posts";
-import PostPage from "./pages/PostPage";
 
 // Layout: Header on top, Sidebar on the left, page content on the right
 function MainLayout() {
@@ -44,7 +43,6 @@ function App() {
         <Route path="/" element={<CommunityFeed posts={posts} />} />
         <Route path="/profile" element={<ProfileView profile={profileMock} />} />
         <Route path="/submit" element={<CreatePost />} />
-        <Route path="/post/:postId" element={<PostPage />} />
         <Route path="/r/:name" element={<CommunityPage />} />
       </Route>
     </Routes>
