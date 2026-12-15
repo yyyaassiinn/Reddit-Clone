@@ -1,0 +1,137 @@
+/* ===== Dark background behind the popup ===== */
+.auth-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    font-family: 'Reddit Sans', sans-serif;
+    color: #f2f4f5;
+}
+
+.auth-modal {
+    width: 100%;
+    max-width: 560px;
+    padding: 16px;
+}
+
+/* ===== The card: tall, with the button at the bottom ===== */
+.auth-modal .auth-card {
+    margin-top: 0;
+    min-height: auto;
+    height: calc(100vh - 32px);
+    max-height: 720px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 56px 32px 24px;
+    border-radius: 16px;
+    background-color: #181c1f;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+    scrollbar-width: thin;
+    scrollbar-color: #3e4a50 transparent;
+}
+
+.auth-modal .card-top {
+    gap: 8px;
+}
+
+.auth-modal .auth-card h1 {
+    font-size: 24px;
+    font-weight: 700;
+}
+
+.auth-modal .subtitle {
+    font-size: 14px;
+    line-height: 20px;
+    color: #eef1f3;
+    margin-bottom: 8px;
+}
+
+/* ===== White "Continue with..." buttons ===== */
+.auth-modal .oauth-btn {
+    height: 40px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.auth-modal .oauth-btn:hover {
+    background-color: #e5ebee;
+}
+
+/* ===== "OR" line: only as wide as the buttons ===== */
+.auth-modal .divider {
+    width: 80%;
+    align-self: center;
+    margin: 8px 0;
+    font-size: 12px;
+}
+
+/* ===== Inputs ===== */
+.auth-modal .auth-card input {
+    height: 56px;
+    border: none;
+    border-radius: 20px;
+    background-color: #2a3236;
+    font-family: inherit;
+}
+
+.auth-modal .auth-card input:hover,
+.auth-modal .auth-card input:focus {
+    background-color: #333d42;
+}
+
+/* bigger label when the input is empty */
+.auth-modal .input-group label {
+    font-size: 16px;
+}
+
+/* small label on top when typing or filled */
+.auth-modal .auth-card input:focus+label,
+.auth-modal .auth-card input:not(:placeholder-shown)+label {
+    font-size: 12px;
+}
+
+/* stop Chrome's autofill color and border */
+.auth-modal .auth-card input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px #2a3236 inset;
+    -webkit-text-fill-color: #ffffff;
+    caret-color: #ffffff;
+    border: none;
+}
+
+/* ===== "New to Reddit? Sign Up" line ===== */
+.auth-modal .switch-text {
+    left: 0;
+    width: 80%;
+    align-self: center;
+    font-size: 14px;
+    margin-top: 8px;
+}
+
+.switch-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #629fff;
+    font: inherit;
+    cursor: pointer;
+}
+
+.switch-link:hover {
+    text-decoration: underline;
+}
+
+/* ===== Bottom button ===== */
+.auth-modal .submit-btn {
+    height: 48px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.auth-modal .submit-btn:not(:disabled):hover {
+    background-color: #ae2c00;
+}
