@@ -1,8 +1,9 @@
 import '../../App.css'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 
 function LoginForm({ isCloseable = false }) {
+    const navigate = useNavigate();
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -39,7 +40,7 @@ function LoginForm({ isCloseable = false }) {
                         By continuing, you agree to our <a href='https://redditinc.com/policies/user-agreement' target='blank'>User Agreement</a> and acknowledge that you understand <a href='https://www.reddit.com/policies/privacy-policy' target='blank'>Privacy Policy</a>.
                     </p>
 
-                    <button type="button" className="oauth-btn">Continue with Phone Number</button>
+                    <button type="button" className="oauth-btn" onClick={() => navigate('/phone')}>Continue with Phone Number</button>
                     <button type="button" className="oauth-btn">Continue with Google</button>
                     <button type="button" className="oauth-btn">Continue with Apple</button>
                     <button type="button" className="oauth-btn">Email me a one-time link</button>
