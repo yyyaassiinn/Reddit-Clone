@@ -2,19 +2,19 @@ import { useState } from "react";
 import "./PostAI.css";
 
 function PostAI({ postId, initialSummary = "", initialTranslation = "" }) {
-    // summary state
+    // States
+
     const [summary, setSummary] = useState(initialSummary);
     const [summaryOpen, setSummaryOpen] = useState(false);
     const [summaryLoading, setSummaryLoading] = useState(false);
     const [summaryError, setSummaryError] = useState("");
 
-    // translate state
     const [translation, setTranslation] = useState(initialTranslation);
     const [translationOpen, setTranslationOpen] = useState(false);
     const [translateLoading, setTranslateLoading] = useState(false);
     const [translateError, setTranslateError] = useState("");
 
-    // Calls POST /api/posts/:id/<action> and returns { data } or { error }
+    // Call POST /api/posts/:id/<action> 
     async function callAI(action) {
         try {
             const res = await fetch(`/api/posts/${postId}/${action}`, { method: "POST" });
