@@ -26,4 +26,6 @@ const voteSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
+voteSchema.index({ user: 1, targetType: 1, target: 1 }, { unique: true });
+
 module.exports = mongoose.model('Vote', voteSchema);

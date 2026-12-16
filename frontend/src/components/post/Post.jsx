@@ -2,12 +2,12 @@ import "./Post.css";
 import PostActions from "./PostActions";
 import PostBody from "./PostBody";
 import PostHeader from "./PostHeader";
-function Post() {
+function Post({ post }) {
     return (
         <div className="post-card">
             <PostHeader></PostHeader>
             <PostBody></PostBody>
-            <PostActions></PostActions>
+            <PostActions post={post}></PostActions>
         </div>
     )
 }
