@@ -31,7 +31,8 @@
   background: #000;
 }
 
-.profile-header img {
+.profile-banner img,
+.profile-header-avatar img {
   display: block;
   width: 100%;
   height: 100%;
@@ -50,7 +51,8 @@
   cursor: pointer;
 }
 
-.profile-header .profile-banner-edit {
+.profile-header .profile-banner-edit,
+.profile-editor .profile-banner-edit {
   position: absolute;
   top: 18px;
   right: 16px;
@@ -67,7 +69,8 @@
   padding-right: 16px;
 }
 
-.profile-header .profile-header-avatar {
+.profile-header .profile-header-avatar,
+.profile-editor .profile-header-avatar {
   position: relative;
   width: 88px;
   max-width: 100%;
@@ -469,4 +472,177 @@
   .profile-view {
     padding: 0 20px 20px;
   }
+}
+
+/* Edit profile */
+.profile-editor {
+  margin: auto;
+  width: min(520px, 94vw);
+  max-height: 92dvh;
+  border: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+}
+
+.profile-editor::backdrop {
+  background: #000a;
+}
+
+.profile-editor form {
+  padding: 24px;
+}
+
+.profile-editor header,
+.profile-editor footer,
+.profile-editor button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-editor header {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.profile-editor form button,
+.profile-removed button {
+  cursor: pointer;
+  border: 0;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 24px;
+  font: inherit;
+  font-weight: 600;
+}
+
+.profile-editor form button:not(.profile-create, .profile-delete) {
+  background: var(--pill);
+  color: inherit;
+}
+
+.profile-editor form button:hover {
+  filter: brightness(1.15);
+}
+
+.profile-editor header button {
+  padding: 0 10px;
+}
+
+.profile-editor .profile-banner {
+  height: 92px;
+  background: var(--bg);
+}
+
+.profile-editor .profile-banner-edit {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.profile-editor .profile-header-avatar {
+  margin-left: 12px;
+  border-radius: 50%;
+}
+
+.profile-editor .profile-header-avatar svg {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 30px;
+  height: 30px;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--pill);
+}
+
+.profile-editor input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.profile-editor label:has(input[type="file"]:focus-visible) {
+  outline: 2px solid currentColor;
+}
+
+.profile-editor strong {
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+
+.profile-field {
+  display: grid;
+  gap: 8px;
+  margin-top: 20px;
+  font-weight: 600;
+}
+
+.profile-field input,
+.profile-field textarea {
+  min-width: 0;
+  background: var(--bg);
+  color: inherit;
+  font: 400 14px/20px system-ui, sans-serif;
+  padding: 12px;
+  border: 1px solid #ffffff40;
+  border-radius: 12px;
+  resize: vertical;
+}
+
+.profile-field small {
+  text-align: right;
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.profile-editor footer {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding-top: 16px;
+  margin-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.profile-editor .profile-delete,
+.profile-editor [role="alert"] {
+  color: #ff8d79;
+  background: none;
+  margin-right: auto;
+  padding-left: 0;
+}
+
+.profile-editor:has(.confirm-modal) {
+  max-width: min(420px, 94vw);
+}
+
+.profile-editor .confirm-modal {
+  position: static;
+  padding: 0;
+  background: transparent;
+}
+
+@media (max-width: 400px) {
+  .profile-editor form {
+    padding: 16px;
+  }
+
+  .profile-editor .confirm-modal-actions {
+    flex-wrap: wrap;
+  }
+}
+
+.profile-removed {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  padding: 80px 16px;
+  text-align: center;
+  color: var(--text);
+  font: 14px system-ui, sans-serif;
 }

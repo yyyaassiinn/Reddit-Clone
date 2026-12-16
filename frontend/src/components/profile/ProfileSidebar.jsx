@@ -3,17 +3,17 @@ import { LuEye, LuShield } from "react-icons/lu";
 import { PiCaretRightBold, PiTShirt } from "react-icons/pi";
 
 const settings = [
-  { title: "Profile", description: "Customize your profile" },
+  { title: "Profile", description: "Customize your profile", editable: true },
   {
     title: "Curate your profile",
     description: "Manage what people see when they visit your profile",
     icon: LuEye,
   },
-  { title: "Avatar", description: "Style your avatar", icon: PiTShirt },
+  { title: "Avatar", description: "Style your avatar", icon: PiTShirt, editable: true },
   { title: "Mod Tools", description: "Moderate your profile", icon: LuShield },
 ];
 
-export default function ProfileSidebar({ profile }) {
+export default function ProfileSidebar({ profile, onEdit }) {
   const { achievements = [], trophies = [] } = profile;
   const stats = [
     { label: "Karma", value: profile.karma },
@@ -56,14 +56,20 @@ export default function ProfileSidebar({ profile }) {
 
       <section className="profile-settings">
         <h2>Settings</h2>
-        {settings.map(({ title, description, icon: Icon }) => (
+        {settings.map(({ title, description, icon: Icon, editable }) => (
           <div className="profile-sidebar-row profile-setting" key={title}>
             {Icon ? <Icon size={20} aria-hidden="true" /> : <img src={profile.avatarUrl} alt="" />}
             <div>
               {title}
               <p>{description}</p>
             </div>
-            <button type="button" aria-label={`Update ${title}`}>Update</button>
+            <button
+              type="button"
+              aria-label={`Update ${title}`}
+              onClick={editable ? onEdit : undefined}
+            >
+              Update
+            </button>
           </div>
         ))}
       </section>
