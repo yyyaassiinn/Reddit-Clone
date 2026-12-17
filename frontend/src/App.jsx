@@ -42,12 +42,12 @@ function App() {
 
       {/* Pages with header and sidebar */}
       <Route element={<MainLayout />}>
-        <Route path="/" element={<CommunityFeed posts={posts} />} />
+        {/*<Route path="/" element={<CommunityFeed posts={posts} />} />*/}
         <Route path="/profile" element={<ProfileView profile={profileMock} />} />
         <Route path="/submit" element={<CreatePost />} />
         <Route path="/r/:name" element={<CommunityPage />} />
         <Route path="/r/:name/modqueue" element={<ModQueuePage />} />
-        <Route path="/feed" element={<FeedPage />} />
+        <Route path="/" element={<FeedPage />} />
       </Route>
     </Routes>
   )
