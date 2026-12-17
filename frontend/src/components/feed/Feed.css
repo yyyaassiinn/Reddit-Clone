@@ -11,3 +11,46 @@
     font-size: 14px;
     padding: 16px 0;
 }
+
+.feed-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.feed-tab {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.feed-tab:hover {
+    background: var(--pill-hover);
+}
+
+.feed-tab.active {
+    background: var(--pill-hover);
+    color: var(--text);
+}
+
+.feed-select {
+    margin-bottom: 12px;
+    margin-right: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--pill-hover);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.feed-select option {
+    background: #1a1a1b;
+    color: var(--text);
+}

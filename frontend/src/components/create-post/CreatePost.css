@@ -213,3 +213,66 @@ button.cp-option { justify-content: flex-start; }
 /* ---------- Bottom buttons ---------- */
 .cp-actions { display: flex; align-items: center; gap: 8px; }
 .cp-actions .cp-muted { margin-right: auto; font-size: 14px; }
+/* ---------- Write / Preview tabs ---------- */
+.cp-tabs {
+  display: flex;
+  gap: 4px;
+  margin-left: auto; /* pushes the tabs to the right of the toolbar */
+}
+/* override the round toolbar-button style for the two tabs */
+.cp-page .cp-toolbar .cp-tab {
+  width: auto;
+  min-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+.cp-page .cp-toolbar .cp-tab--active {
+  background: var(--hover);
+  color: var(--text);
+}
+
+/* ---------- Preview box (same size and padding as the textarea) ---------- */
+.cp-preview {
+  min-height: 180px;
+  padding: 14px 18px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.cp-preview > :first-child { margin-top: 0; }
+.cp-preview > :last-child { margin-bottom: 0; }
+.cp-preview p { margin: 0 0 10px; }
+.cp-preview h1,
+.cp-preview h2,
+.cp-preview h3 { margin: 12px 0 8px; font-size: 20px; }
+.cp-preview a { color: #648efc; }
+.cp-preview ul,
+.cp-preview ol { margin: 0 0 10px; padding-left: 24px; }
+.cp-preview blockquote {
+  margin: 0 0 10px;
+  padding-left: 12px;
+  border-left: 3px solid var(--border);
+  color: var(--muted);
+}
+.cp-preview code {
+  background: var(--hover);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-family: Consolas, Menlo, monospace;
+  font-size: 13px;
+}
+.cp-preview pre {
+  margin: 0 0 10px;
+  padding: 12px;
+  background: var(--hover);
+  border-radius: 8px;
+  overflow-x: auto;
+}
+.cp-preview pre code { padding: 0; background: none; }
+.cp-preview-empty { color: var(--muted); }
+

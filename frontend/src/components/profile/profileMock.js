@@ -2,11 +2,21 @@
 export const profileMock = {
   displayName: "Omar",
   username: "omar_dev",
-  avatarUrl: "",
+  avatarUrl: "/default-avatar.png",
   bannerUrl: "",
-  bio: "Learning web development and sharing what I build.",
-  postKarma: 0,
-  commentKarma: 0,
+  bio: "",
   followers: 0,
-  cakeDay: "Nov 1, 2026",
+  karma: 1,
+  contributions: 0,
+  redditAge: "5y",
+  activeIn: 0,
+  goldEarned: 0,
+  achievements: [
+    { name: "Feed Finder", image: "/profile/feed-finder.png" },
+    { name: "Joined Reddit", image: "/profile/joined-reddit.png" },
+    { name: "Secured Account", image: "/profile/secured-account.png" },
+  ],
+  trophies: [
+    { name: "Five-Year Club", image: "/profile/five-year.png" },
+  ],
 };
