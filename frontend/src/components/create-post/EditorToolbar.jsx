@@ -1,9 +1,8 @@
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
-// Each button adds Markdown.
-// wrap   = text put before and after the selected text
-// prefix = text put at the start of the line
-// Small line drawings for the toolbar icons
+
 const icon = (path) => (
   <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor"
     strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -32,7 +31,7 @@ const TOOLS = [
 // The body editor: the row of icons + the textarea under it
 export default function EditorToolbar({ value, onChange, maxLength }) {
   const textareaRef = useRef(null);
-
+  const [preview, setPreview] = useState(false);
   const applyTool = (tool) => {
     const ta = textareaRef.current;
     const start = ta.selectionStart;
@@ -70,35 +69,65 @@ export default function EditorToolbar({ value, onChange, maxLength }) {
     }
   };
 
-  return (
+ return (
     <div className="cp-editor">
       <div className="cp-toolbar">
-        {TOOLS.map((tool, i) =>
-          tool === 'divider' ? (
-            <span key={i} className="cp-divider" />
-          ) : (
+        {/* formatting buttons only in the Write tab */}
+        {!preview &&
+          TOOLS.map((tool, i) =>
+            tool === 'divider' ? (
+              <span key={i} className="cp-divider" />
+            ) : (
+              <button
+                key={tool.title}
+                type="button"
+                title={tool.title}
+                onMouseDown={(e) => e.preventDefault()} // keeps the text selected
+                onClick={() => applyTool(tool)}
+              >
+                {tool.label}
+              </button>
+            )
+          )}
+
+        {/* Write / Preview tabs on the right */}
+        <div className="cp-tabs">
           <button
-            key={tool.title}
             type="button"
-            title={tool.title}
-            onMouseDown={(e) => e.preventDefault()} // keeps the text selected
-            onClick={() => applyTool(tool)}
+            className={!preview ? 'cp-tab cp-tab--active' : 'cp-tab'}
+            onClick={() => setPreview(false)}
           >
-            {tool.label}
+            Write
           </button>
-          )
-        )}
+          <button
+            type="button"
+            className={preview ? 'cp-tab cp-tab--active' : 'cp-tab'}
+            onClick={() => setPreview(true)}
+          >
+            Preview
+          </button>
+        </div>
       </div>
 
-      <textarea
-        ref={textareaRef}
-        placeholder="Body text (optional)"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onKeyDown={handleKeyDown}
-        maxLength={maxLength}
-        rows={8}
-      />
+      {preview ? (
+        <div className="cp-preview">
+          {value.trim() ? (
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>{value}</ReactMarkdown>
+          ) : (
+            <p className="cp-preview-empty">Nothing to preview</p>
+          )}
+        </div>
+      ) : (
+        <textarea
+          ref={textareaRef}
+          placeholder="Body text (optional)"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={handleKeyDown}
+          maxLength={maxLength}
+          rows={8}
+        />
+      )}
     </div>
   );
 }

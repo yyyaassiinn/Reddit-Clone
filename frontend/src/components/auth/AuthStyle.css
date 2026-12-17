@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&display=swap');
+
 .auth-page {
   min-height: 100vh;
   background: #060a0b;
@@ -28,29 +29,29 @@
 }
 
 .close-btn {
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    border: none;
-    background-color: #2a3236;
-    color: #ffffff;
-    display: inline-flex;
-		position: absolute;
-		top: 16px;
-		right: 16px;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    cursor: pointer;
-    transition: background-color 0.15s ease;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: none;
+  background-color: #2a3236;
+  color: #ffffff;
+  display: inline-flex;
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
 }
 
 .close-btn:hover {
-    background-color: #364045;
+  background-color: #364045;
 }
 
 .close-btn:active {
-    background-color: #424e54;
+  background-color: #424e54;
 }
 
 /* Centering Wrapper */
@@ -64,7 +65,7 @@
 
 /* Dark Card */
 .auth-card {
-	position: relative;
+  position: relative;
   width: 100%;
   max-width: 525px;
   min-height: 700px;
@@ -127,14 +128,16 @@
   height: 1px;
   background: #2b3236;
 }
+
 .input-group {
   position: relative;
-	display: flex;
-	align-self: center;
-	width: 80%;
-	margin-top: 8px;
+  display: flex;
+  align-self: center;
+  width: 80%;
+  margin-top: 8px;
 
 }
+
 /* Dark Rounded Inputs */
 .auth-card input {
   height: 56px;
@@ -153,6 +156,7 @@
   border-color: #629fff;
   background: #22272a;
 }
+
 .input-group label {
   position: absolute;
   left: 16px;
@@ -163,9 +167,10 @@
   pointer-events: none;
   transition: 0.15s ease all;
 }
+
 /* Move to top-left when focused OR when the input has text */
-.auth-card input:focus + label,
-.auth-card input:not(:placeholder-shown) + label {
+.auth-card input:focus+label,
+.auth-card input:not(:placeholder-shown)+label {
   top: 8px;
   transform: translateY(0);
   font-size: 11px;
@@ -178,8 +183,8 @@
 .switch-text {
   font-size: 13px;
   color: #d7dadc;
-	position: relative;
-	left: 10%;
+  position: relative;
+  left: 10%;
 }
 
 .switch-text a {
@@ -196,8 +201,8 @@
 .submit-btn {
   height: 44px;
   border-radius: 999px;
-	width: 80%;
-	align-self: center;
+  width: 80%;
+  align-self: center;
   border: none;
   background: #d93a00;
   color: #ffffff;
@@ -235,4 +240,56 @@ a {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Cg fill='%2313171b'%3E%3Crect x='6' y='6' width='96' height='124' rx='18'/%3E%3Crect x='114' y='6' width='156' height='76' rx='18'/%3E%3Crect x='282' y='6' width='112' height='172' rx='18'/%3E%3Crect x='6' y='142' width='96' height='116' rx='18'/%3E%3Crect x='114' y='94' width='72' height='164' rx='18'/%3E%3Crect x='198' y='94' width='72' height='84' rx='18'/%3E%3Crect x='198' y='190' width='196' height='68' rx='18'/%3E%3Crect x='6' y='270' width='144' height='124' rx='18'/%3E%3Crect x='162' y='270' width='108' height='124' rx='18'/%3E%3Crect x='282' y='270' width='112' height='124' rx='18'/%3E%3C/g%3E%3C/svg%3E");
   background-repeat: repeat;
   background-size: 400px 400px;
+}
+
+/* ===== Icons inside the white buttons ===== */
+.oauth-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.oauth-icon {
+  position: absolute;
+  left: 16px;
+  font-size: 20px;
+}
+
+/* ===== Eye button in the password field ===== */
+.input-group--password input {
+  padding-right: 48px;
+}
+
+.password-toggle {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #eef1f3;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+/* ===== "Forgot password?" ===== */
+.forgot-link {
+  align-self: center;
+  width: 80%;
+  margin-top: 8px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #629fff;
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.forgot-link:hover {
+  text-decoration: underline;
 }
