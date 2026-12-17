@@ -9,13 +9,10 @@ const BEST_WINDOW_MS = 7 * DAY_MS;
 const QUERY_LIMIT = 1000;
 
 const SORTS = ['best', 'hot', 'new', 'top'];
-const TOP_WINDOWS = { day: DAY_MS, week: 7 * DAY_MS, all: null };
+const TOP_WINDOW_MS = 7 * DAY_MS; // Top = highest score in the past week
 
 function normalizeSort(sort) {
     return SORTS.includes(sort) ? sort : 'best';
-}
-function normalizeWindow(t) {
-    return Object.prototype.hasOwnProperty.call(TOP_WINDOWS, t) ? t : 'week';
 }
 
 function allocateQuotas(available, weights, pageSize = PAGE_SIZE) {
@@ -130,12 +127,9 @@ async function buildHotIds({ joinedIds, sessionStart, showNSFW }) {
         .map((p) => p.id);
 }
 
-async function buildTopIds({ joinedIds, sessionStart, showNSFW, t }) {
-    const windowMs = TOP_WINDOWS[t];
-    const since = windowMs == null ? undefined : sessionStart - windowMs;
-
+async function buildTopIds({ joinedIds, sessionStart, showNSFW }) {
     const posts = await Post.find({
-        ...baseFilter({ sessionStart, showNSFW, since }),
+        ...baseFilter({ sessionStart, showNSFW, since: sessionStart - TOP_WINDOW_MS }),
         community: { $in: joinedIds },
     })
         .select('_id')
@@ -159,11 +153,11 @@ async function buildNewIds({ joinedIds, sessionStart, showNSFW }) {
     return posts.map((p) => p._id);
 }
 
-async function buildFollowingIds({ userId, sort, t, sessionStart, showNSFW = false }) {
+async function buildFollowingIds({ userId, sort, sessionStart, showNSFW = false }) {
     const joinedIds = await getJoinedIds(userId);
     if (joinedIds.length === 0) return [];
 
-    const args = { userId, joinedIds, sessionStart, showNSFW, t: normalizeWindow(t) };
+    const args = { userId, joinedIds, sessionStart, showNSFW };
     switch (normalizeSort(sort)) {
         case 'hot':
             return buildHotIds(args);
@@ -179,7 +173,6 @@ async function buildFollowingIds({ userId, sort, t, sessionStart, showNSFW = fal
 module.exports = {
     SORTS,
     normalizeSort,
-    normalizeWindow,
     allocateQuotas,
     buildFollowingIds,
 };

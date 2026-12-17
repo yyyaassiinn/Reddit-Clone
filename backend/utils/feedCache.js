@@ -4,8 +4,8 @@ const CLEANUP_EVERY_MS = 5 * 60 * 1000;
 
 const store = new Map();
 
-function makeKey({ tab, sort = 'default', t = 'none', userId = 'guest', sessionStart }) {
-    return `feed:${tab}:${sort}:${t}:${userId}:${sessionStart}`;
+function makeKey({ tab, sort = 'default', userId = 'guest', sessionStart }) {
+    return `feed:${tab}:${sort}:${userId}:${sessionStart}`;
 }
 
 function get(key) {

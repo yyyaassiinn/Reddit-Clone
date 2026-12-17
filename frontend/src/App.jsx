@@ -14,6 +14,7 @@ import CommunityPage from "./pages/CommunityPage";
 import CommunityFeed from "./components/Community/CommunityFeed";
 import { posts } from "./mock/posts";
 import ModQueuePage from "./pages/ModQueuePage";
+import FeedPage from "./pages/FeedPage";
 
 // Layout: Header on top, Sidebar on the left, page content on the right
 function MainLayout() {
@@ -46,6 +47,7 @@ function App() {
         <Route path="/submit" element={<CreatePost />} />
         <Route path="/r/:name" element={<CommunityPage />} />
         <Route path="/r/:name/modqueue" element={<ModQueuePage />} />
+        <Route path="/feed" element={<FeedPage />} />
       </Route>
     </Routes>
   )

@@ -5,7 +5,9 @@ function FeedPage() {
     const [posts, setPosts] = useState([]);
     const [loading, setLoading] = useState(false);
     const [hasMore, setHasMore] = useState(true);
-
+    const [tab, setTab] = useState("foryou");   // "foryou" | "following"
+    const [sort, setSort] = useState("best");   // "best" | "hot" | "new" | "top"
+    const [t, setT] = useState("day");          // "day" | "week" | "all"
     const bottomRef = useRef(null);
     const pageRef = useRef(1);
     const hasMoreRef = useRef(true);
@@ -49,6 +51,32 @@ function FeedPage() {
 
     return (
         <div className="feed-page">
+            <div className="feed-tabs">
+                <button
+                    className={tab === "foryou" ? "feed-tab active" : "feed-tab"}
+                    onClick={() => setTab("foryou")}
+                >
+                    For You
+                </button>
+                <button
+                    className={tab === "following" ? "feed-tab active" : "feed-tab"}
+                    onClick={() => setTab("following")}
+                >
+                    Following
+                </button>
+            </div>
+            {tab === "following" && (
+                <select
+                    className="feed-select"
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value)}
+                >
+                    <option value="best">Best</option>
+                    <option value="hot">Hot</option>
+                    <option value="new">New</option>
+                    <option value="top">Top</option>
+                </select>
+            )}
             <Feed posts={posts} />
 
             {loading && <p className="feed-status">Loading...</p>}

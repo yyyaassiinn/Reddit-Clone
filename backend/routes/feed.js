@@ -7,7 +7,6 @@ const feedCache = require('../utils/feedCache');
 const { buildForYouIds } = require('../services/forYouFeed');
 const {
     normalizeSort,
-    normalizeWindow,
     buildFollowingIds,
 } = require('../services/followingFeed');
 
@@ -29,7 +28,6 @@ async function loadPosts(ids, userId) {
             : [],
     ]);
 
-    // myVote (1, -1 or 0) lets the vote buttons start in the right state
     const myVotes = new Map(votes.map((v) => [String(v.target), v.value]));
     const byId = new Map(posts.map((p) => [String(p._id), p]));
     return ids
@@ -80,11 +78,9 @@ router.get('/following', fakeAuth, feedSession, async (req, res) => {
         const showNSFW = Boolean(req.user && req.user.showNSFW);
         const sort = normalizeSort(req.query.sort);
 
-        // Every sort: cached id list, page by page (t only matters for Top)
-        const t = sort === 'top' ? normalizeWindow(req.query.t) : 'none';
-        const key = feedCache.makeKey({ tab: 'following', sort, t, userId: userId || 'guest', sessionStart });
+        const key = feedCache.makeKey({ tab: 'following', sort, userId: userId || 'guest', sessionStart });
         const ids = await getRankedIds(key, () =>
-            buildFollowingIds({ userId, sort, t, sessionStart, showNSFW }),
+            buildFollowingIds({ userId, sort, sessionStart, showNSFW }),
         );
 
         const { posts, nextPage } = await servePage(ids, page, userId);
