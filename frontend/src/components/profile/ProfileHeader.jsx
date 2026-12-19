@@ -1,29 +1,44 @@
-export default function ProfileHeader({ profile }) {
+import { Link } from "react-router-dom";
+import { PiCaretRight, PiImageSquare, PiPencilSimple, PiPlusSquare } from "react-icons/pi";
+import { IoArrowRedoOutline } from "react-icons/io5";
+
+export default function ProfileHeader({ profile, onEdit }) {
   const displayName = profile.displayName?.trim() || profile.username;
-  const initial = displayName.charAt(0).toUpperCase();
+  const followers = profile.followers ?? 0;
 
   return (
     <header className="profile-header">
-      {profile.avatarUrl ? (
-        <img
-          className="profile-header-avatar"
-          src={profile.avatarUrl}
-          alt={`${displayName}'s avatar`}
-          width="80"
-          height="80"
-        />
-      ) : (
-        <div
-          className="profile-header-avatar profile-header-avatar-fallback"
-          aria-hidden="true"
-        >
-          {initial}
-        </div>
-      )}
+      <div className="profile-banner">
+        {profile.bannerUrl && <img src={profile.bannerUrl} alt="" />}
+        <button type="button" className="profile-banner-edit" aria-label="Edit profile banner" onClick={onEdit}>
+          <PiImageSquare />
+        </button>
+      </div>
 
-      <div className="profile-header-info">
-        <h1 className="profile-header-name">{displayName}</h1>
-        <p className="profile-header-username">u/{profile.username}</p>
+      <div className="profile-header-row">
+        <button type="button" className="profile-header-avatar" aria-label="Edit profile avatar" onClick={onEdit}>
+          <img src={profile.avatarUrl} alt="" />
+        </button>
+
+        <div className="profile-header-info">
+          <h1>{displayName}</h1>
+          <p>
+            u/{profile.username} · {followers} {followers === 1 ? "follower" : "followers"}
+            <PiCaretRight size={12} aria-hidden="true" />
+          </p>
+        </div>
+
+        <div className="profile-header-actions">
+          <Link to="/submit" className="profile-create">
+            <PiPlusSquare size={20} aria-hidden="true" /> Create
+          </Link>
+          <button type="button" aria-label="Edit profile" onClick={onEdit}>
+            <PiPencilSimple />
+          </button>
+          <button type="button" aria-label="Share profile">
+            <IoArrowRedoOutline />
+          </button>
+        </div>
       </div>
     </header>
   );

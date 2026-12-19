@@ -1,0 +1,90 @@
+/* ===== Whole comments area ===== */
+.comment-section {
+    max-width: 740px;
+    padding: 16px;
+    color: #eef1f3;
+    font-family: "Reddit Sans", sans-serif;
+}
+
+/* ===== The comment box ===== */
+.comment-section .comment-form {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid #3e4a50;
+    border-radius: 20px;
+    margin: 16px 0;
+    overflow: hidden;
+}
+
+.comment-section .comment-form:focus-within {
+    border-color: #eef1f3;
+}
+
+.comment-section .comment-form textarea {
+    min-height: 80px;
+    padding: 12px 16px;
+    border: none;
+    outline: none;
+    background: none;
+    color: #eef1f3;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    resize: vertical;
+}
+
+.comment-section .comment-form textarea::placeholder {
+    color: #8ba2ad;
+}
+
+.comment-section .comment-form button {
+    align-self: flex-end;
+    height: 32px;
+    margin: 0 8px 8px 0;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background-color: #0045ac;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.comment-section .comment-form button:hover {
+    background-color: #115bca;
+}
+
+.comment-section .comment-form button:disabled {
+    background-color: #2a3236;
+    color: #5c6c74;
+    cursor: not-allowed;
+}
+
+/* ===== One comment ===== */
+.comment-section .comment {
+    padding: 8px 0 8px 12px;
+    margin: 8px 0;
+    border-left: 2px solid #2a3236;
+}
+
+.comment-section .comment:hover {
+    border-left-color: #3e4a50;
+}
+
+/* first <p> = the author */
+.comment-section .comment p:first-child {
+    margin: 0 0 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #b7cad4;
+}
+
+/* second <p> = the comment text */
+.comment-section .comment p:last-child {
+    margin: 0;
+    font-size: 14px;
+    line-height: 20px;
+    white-space: pre-wrap;
+}

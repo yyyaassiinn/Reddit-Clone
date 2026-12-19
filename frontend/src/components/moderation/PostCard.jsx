@@ -2,8 +2,7 @@ import ModMenu from "./ModMenu";
 import { useState } from "react";
 import "./Moderation.css";
 import ConfirmModal from "./ConfirmModal";
-import { CURRENT_USER } from "../../mock/currentUser";
-import { PiX, PiCheck } from "react-icons/pi";
+import { PiX, PiCheck,PiLock } from "react-icons/pi";
 export default function PostCard({
   post,
   isMod,
@@ -11,19 +10,20 @@ export default function PostCard({
   onApprove,
   onToggle,
   onSpam,
+  communityName
 }) {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [showSpoiler, setShowSpoiler] = useState(false);
   const removedMessage = post.spam
     ? "[ Removed as spam ]"
-    : `[ Sorry, this post was removed by the moderators of r/${post.community} ]`;
+    : `[ Sorry, this post was removed by the moderators of r/${communityName} ]`;
 
   const isBlurred = post.spoiler && !showSpoiler && !post.removed;
 
   return (
     <li className={`mod-post ${post.removed ? "mod-post--removed" : ""}`}>
       <div className="mod-post-header">
-        <span className="mod-post-author">u/{post.author}</span>
+        <span className="mod-post-author">u/{post.author?.username ?? "[deleted]"}</span>
         {post.modLabel && <span className="mod-badge-mod">MOD</span>}
       </div>
 
@@ -64,7 +64,7 @@ export default function PostCard({
           message="Are you sure you want to remove this post?"
           confirmText="Remove"
           onConfirm={() => {
-            onRemove(post.id);
+            onRemove(post._id);
             setConfirmOpen(false);
           }}
           onCancel={() => setConfirmOpen(false)}
@@ -77,7 +77,7 @@ export default function PostCard({
             type="button"
             title="Approve"
             className={`mod-icon-btn ${post.approved ? "mod-icon-btn--approved" : ""}`}
-            onClick={() => onApprove(post.id)}
+            onClick={() => onApprove(post._id)}
           >
             <PiCheck />
           </button>
@@ -97,7 +97,7 @@ export default function PostCard({
         {isMod && !post.removed && (
           <ModMenu
             post={post}
-            isOwnPost={post.author === CURRENT_USER.username}
+            isOwnPost={post.author?._id === "000000000000000000000001"}
             onToggle={onToggle}
             onSpam={onSpam}
           />
