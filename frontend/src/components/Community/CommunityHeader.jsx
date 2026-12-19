@@ -2,10 +2,13 @@ import { useState } from "react";
 import { FiPlus, FiBell, FiMoreHorizontal } from "react-icons/fi";
 import { FaRedditAlien } from "react-icons/fa";
 import "./CommunityHeader.css";
+import { useNavigate } from "react-router-dom";
 
 function CommunityHeader({ community, onMembershipChange }) {
-    const [loading, setLoading] = useState(false); 
-    const [error, setError] = useState("");          
+    const [loading, setLoading] = useState(false);
+    const [error, setError] = useState("");
+
+      const navigate = useNavigate();
 
     async function handleJoinClick() {
         setLoading(true);
@@ -24,7 +27,8 @@ function CommunityHeader({ community, onMembershipChange }) {
                 return;
             }
 
-            onMembershipChange(data);   
+            onMembershipChange(data);
+            window.dispatchEvent(new Event("communities-changed"));
         } catch {
             setError("Could not reach the server");
         } finally {
@@ -35,7 +39,7 @@ function CommunityHeader({ community, onMembershipChange }) {
     return (
         <div className="ch-header">
             <div className="ch-banner" />
-            {}
+
             <div className="ch-info">
                 <div className="ch-icon">
                     <FaRedditAlien />
@@ -44,14 +48,15 @@ function CommunityHeader({ community, onMembershipChange }) {
                 <h1 className="ch-name">r/{community.name}</h1>
 
                 <div className="ch-actions">
-                    <button className="ch-btn">
+                <button className="ch-btn"
+                        onClick={() => navigate(`/submit?community=${encodeURIComponent(community.name)}`)}>
                         <FiPlus /> Create Post
                     </button>
 
                     <button className="ch-btn ch-btn--round" title="Notifications">
                         <FiBell />
                     </button>
-                    {}
+
                     {community.isModerator ? (
                         <button className="ch-btn ch-btn--join">Mod Tools</button>
                     ) : (
