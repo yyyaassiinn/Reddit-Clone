@@ -2,10 +2,13 @@ import '../../App.css'
 import { Link, useNavigate } from 'react-router-dom'
 import { GoogleLogin } from '@react-oauth/google'
 import { useState } from 'react'
+import { FiSmartphone, FiLink, FiEye, FiEyeOff } from 'react-icons/fi'
+import { FaApple } from 'react-icons/fa'
+import { LuX } from 'react-icons/lu'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
-function LoginForm({ isCloseable = false }) {
+function LoginForm({ isCloseable = false, onClose, onSwitch }) {
     const navigate = useNavigate();
     const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
@@ -36,6 +39,7 @@ function LoginForm({ isCloseable = false }) {
                 return;
             }
             localStorage.setItem('token', data.accessToken);
+            onClose?.();
             navigate('/');
         } catch {
             setError('Network error. Please try again.');
@@ -60,6 +64,7 @@ function LoginForm({ isCloseable = false }) {
                 return;
             }
             localStorage.setItem('token', data.accessToken);
+            onClose?.();
             navigate('/');
         } catch {
             setError('Network error. Please try again.');
@@ -71,30 +76,25 @@ function LoginForm({ isCloseable = false }) {
     return (
         <form className="auth-card" onSubmit={handleSubmit}>
             {isCloseable && (
-                <button type="button" className="close-btn" aria-label="Close">
-                    <svg
-                        width="18"
-                        height="18"
-                        viewBox="0 0 20 20"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                    >
-                        <path
-                            d="M15 5L5 15M5 5L15 15"
-                            stroke="currentColor"
-                            strokeWidth="1.5"
-                            strokeLinecap="round"
-                        />
-                    </svg>
+                <button type="button" className="close-btn" onClick={onClose} aria-label="Close">
+                    <LuX size={20} />
                 </button>
             )}
             <div className="card-top">
                 <h1>Log In</h1>
                 <p className="subtitle">
-                    By continuing, you agree to our <a href='https://redditinc.com/policies/user-agreement' target='_blank' rel='noreferrer'>User Agreement</a> and acknowledge that you understand <a href='https://www.reddit.com/policies/privacy-policy' target='_blank' rel='noreferrer'>Privacy Policy</a>.
+                    By continuing, you agree to our <a href='https://redditinc.com/policies/user-agreement' target='_blank' rel='noreferrer'>User Agreement</a> and acknowledge that you understand the <a href='https://www.reddit.com/policies/privacy-policy' target='_blank' rel='noreferrer'>Privacy Policy</a>.
                 </p>
 
-                <button type="button" className="oauth-btn" onClick={() => navigate('/phone')}>
+                <button
+                    type="button"
+                    className="oauth-btn"
+                    onClick={() => {
+                        onClose?.();
+                        navigate('/phone');
+                    }}
+                >
+                    <FiSmartphone className="oauth-icon" />
                     Continue with Phone Number
                 </button>
                 <div style={{ alignSelf: 'center' }}>
@@ -106,8 +106,14 @@ function LoginForm({ isCloseable = false }) {
                         width="320"
                     />
                 </div>
-                <button type="button" className="oauth-btn">Continue with Apple</button>
-                <button type="button" className="oauth-btn">Email me a one-time link</button>
+                <button type="button" className="oauth-btn">
+                    <FaApple className="oauth-icon" />
+                    Continue with Apple
+                </button>
+                <button type="button" className="oauth-btn">
+                    <FiLink className="oauth-icon" />
+                    Email me a one-time link
+                </button>
 
                 <div className="divider"><span>OR</span></div>
 
@@ -127,7 +133,7 @@ function LoginForm({ isCloseable = false }) {
                     </label>
                 </div>
 
-                <div className="input-group">
+                <div className="input-group input-group--password">
                     <input
                         type={showPassword ? 'text' : 'password'}
                         id="login-password"
@@ -135,7 +141,7 @@ function LoginForm({ isCloseable = false }) {
                         placeholder=" "
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        className='auth-input auth-input-with-icon'
+                        className='auth-input'
                         minLength={8}
                         required
                     />
@@ -144,18 +150,25 @@ function LoginForm({ isCloseable = false }) {
                     </label>
                     <button
                         type="button"
-                        className="input-icon-btn"
+                        className="password-toggle"
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
                         onClick={() => setShowPassword((prev) => !prev)}
                     >
-                        {showPassword ? '🙈' : '👁'}
+                        {showPassword ? <FiEyeOff /> : <FiEye />}
                     </button>
                 </div>
 
                 {error && <p className="error-text">{error}</p>}
 
+                <button type="button" className="forgot-link">Forgot password?</button>
+
                 <p className="switch-text">
-                    New to Reddit? <Link to="/signup">Sign Up</Link>
+                    New to Reddit?{" "}
+                    {onSwitch ? (
+                        <button type="button" className="switch-link" onClick={onSwitch}>Sign Up</button>
+                    ) : (
+                        <Link to="/signup">Sign Up</Link>
+                    )}
                 </p>
             </div>
 

@@ -356,3 +356,37 @@
 .header-toggle.on::after {
   left: 12px;
 }
+
+.header-login-btn {
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background-color: #d93900;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.header-login-btn:hover {
+  background-color: #ae2c00;
+}
+
+.header-signup-btn {
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 999px;
+  background-color: #2a3236;
+  color: #eef1f3;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.header-signup-btn:hover {
+  background-color: #333d42;
+}

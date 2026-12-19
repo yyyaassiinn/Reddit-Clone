@@ -8,7 +8,7 @@ const userSchema = new mongoose.Schema(
       unique: true,
       trim: true,
       minlength: 3,
-      maxlength: 20,
+      maxlength: 30,
     },
     email: {
       type: String,
@@ -40,6 +40,15 @@ const userSchema = new mongoose.Schema(
     isVerified: {
       type: Boolean,
       default: false,
+    },
+    bio: {
+      type: String,
+      default: '',
+      maxlength: 500,
+    },
+    avatar: {
+      type: String,
+      default: '',
     },
   },
   { timestamps: true }

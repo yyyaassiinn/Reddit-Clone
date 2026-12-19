@@ -4,9 +4,19 @@ dns.setServers(['8.8.8.8', '1.1.1.1']);
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
+const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const { apiLimiter } = require('./middleware/rateLimiter');
+
+require('./models/User');
+require('./models/Community');
+require('./models/Membership');
+require('./models/Post');
+require('./models/Comment');
+require('./models/Vote');
+
 const app = express();
+const PORT = process.env.PORT || 8888;
 
 // Middleware
 app.use(
@@ -17,6 +27,7 @@ app.use(
 );
 app.use(express.json());
 app.use('/api/auth', authRoutes);
+app.use('/api/posts', require('./routes/posts'));
 app.use('/api', apiLimiter);
 
 // Health check route
@@ -27,21 +38,8 @@ app.get('/api/health', (req, res) => {
   });
 });
 
-// Connect to MongoDB, then start server
-const PORT = process.env.PORT || 5000;
-
-async function startServer() {
-  try {
-    await mongoose.connect(process.env.MONGO_URI);
-    console.log('Connected to MongoDB');
-
-    app.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}`);
-    });
-  } catch (err) {
-    console.error('Failed to start server:', err.message);
-    process.exit(1);
-  }
-}
-
-startServer();
+connectDB().then(() => {
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+});

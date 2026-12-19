@@ -2,8 +2,11 @@ import '../../App.css'
 import { Link, useNavigate } from 'react-router-dom'
 import { GoogleLogin } from '@react-oauth/google'
 import { useEffect, useState } from 'react'
+import { FiSmartphone, FiEye, FiEyeOff } from 'react-icons/fi'
+import { FaApple } from 'react-icons/fa'
+import { LuX } from 'react-icons/lu'
 
-const API_BASE_URL = 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
 const ADJECTIVES = ['Strong', 'Clever', 'Brave', 'Swift', 'Calm', 'Bold', 'Bright', 'Sharp'];
 const NOUNS = ['Baseball', 'Falcon', 'River', 'Summit', 'Cedar', 'Comet', 'Anchor', 'Beacon'];
@@ -15,7 +18,7 @@ function generateRandomUsername() {
     return `${adj}-${noun}-${num}`.slice(0, 20);
 }
 
-function SignupForm({ isCloseable = false }) {
+function SignupForm({ isCloseable = false, onClose, onSwitch }) {
     const navigate = useNavigate();
     const [step, setStep] = useState(1); // 1: email, 2: verification, 3: username & password
     const [email, setEmail] = useState('');
@@ -124,6 +127,7 @@ function SignupForm({ isCloseable = false }) {
                 return;
             }
             localStorage.setItem('token', data.accessToken);
+            onClose?.();
             navigate('/');
         } catch {
             setError('Network error. Please try again.');
@@ -148,6 +152,7 @@ function SignupForm({ isCloseable = false }) {
                 return;
             }
             localStorage.setItem('token', data.accessToken);
+            onClose?.();
             navigate('/');
         } catch {
             setError('Network error. Please try again.');
@@ -181,8 +186,8 @@ function SignupForm({ isCloseable = false }) {
                 </button>
             )}
             {isCloseable && (
-                <button type="button" className="close-btn">
-                    X
+                <button type="button" className="close-btn" onClick={onClose} aria-label="Close">
+                    <LuX size={20} />
                 </button>
             )}
 
@@ -191,9 +196,19 @@ function SignupForm({ isCloseable = false }) {
                     <div className="card-top">
                         <h1>Sign Up</h1>
                         <p className="subtitle">
-                            By continuing, you agree to our <a href='https://redditinc.com/policies/user-agreement' target='blank'>User Agreement</a> and acknowledge that you understand <a href='https://www.reddit.com/policies/privacy-policy' target='blank'>Privacy Policy</a>.
+                            By continuing, you agree to our <a href='https://redditinc.com/policies/user-agreement' target='_blank' rel='noreferrer'>User Agreement</a> and acknowledge that you understand the <a href='https://www.reddit.com/policies/privacy-policy' target='_blank' rel='noreferrer'>Privacy Policy</a>.
                         </p>
-                        <button type="button" className="oauth-btn" onClick={() => navigate('/phone')}>Continue with Phone Number</button>
+                        <button
+                            type="button"
+                            className="oauth-btn"
+                            onClick={() => {
+                                onClose?.();
+                                navigate('/phone');
+                            }}
+                        >
+                            <FiSmartphone className="oauth-icon" />
+                            Continue with Phone Number
+                        </button>
                         <div style={{ alignSelf: 'center' }}>
                             <GoogleLogin
                                 onSuccess={handleGoogleSuccess}
@@ -203,7 +218,10 @@ function SignupForm({ isCloseable = false }) {
                                 width="370"
                             />
                         </div>
-                        <button type="button" className="oauth-btn">Continue with Apple</button>
+                        <button type="button" className="oauth-btn">
+                            <FaApple className="oauth-icon" />
+                            Continue with Apple
+                        </button>
 
                         <div className="divider"><span>OR</span></div>
 
@@ -225,7 +243,12 @@ function SignupForm({ isCloseable = false }) {
                         {error && <p className="error-text">{error}</p>}
 
                         <p className="switch-text">
-                            Already a redditor? <Link to="/login">Login</Link>
+                            Already a redditor?{" "}
+                            {onSwitch ? (
+                                <button type="button" className="switch-link" onClick={onSwitch}>Log In</button>
+                            ) : (
+                                <Link to="/login">Log In</Link>
+                            )}
                         </p>
                     </div>
 
@@ -318,14 +341,14 @@ function SignupForm({ isCloseable = false }) {
                             </button>
                         </div>
 
-                        <div className="input-group">
+                        <div className="input-group input-group--password">
                             <input
                                 key="signup-password"
                                 type={showPassword ? 'text' : 'password'}
                                 id="password"
                                 autoComplete="new-password"
                                 placeholder=" "
-                                className='auth-input auth-input-with-icon'
+                                className='auth-input'
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 minLength={8}
@@ -334,11 +357,11 @@ function SignupForm({ isCloseable = false }) {
                             <label htmlFor="password" className="auth-label">Password<span className="required">*</span></label>
                             <button
                                 type="button"
-                                className="input-icon-btn"
+                                className="password-toggle"
                                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                                 onClick={() => setShowPassword((prev) => !prev)}
                             >
-                                {showPassword ? 'hide' : '👁'}
+                                {showPassword ? <FiEyeOff /> : <FiEye />}
                             </button>
                         </div>
 

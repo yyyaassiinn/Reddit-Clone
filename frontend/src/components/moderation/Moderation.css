@@ -232,9 +232,57 @@
   color: var(--text);
 }
 
+.mod-chip--brand {
+  background: #0a449b;
+  color: white;
+}
+
 /* blurred spoiler body, click to reveal */
 .mod-post-body--spoiler {
   filter: blur(6px);
   cursor: pointer;
   user-select: none;
+}
+/* Loading / error messages on the mod page */
+.mod-status {
+  margin: 24px auto;
+  max-width: 900px;
+  color: #a8b3bd;
+}
+
+.mod-status--error {
+  margin: 8px 0 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: rgba(255, 69, 0, 0.12);
+  border: 1px solid rgba(255, 69, 0, 0.4);
+  color: #ff6b4a;
+  font-size: 14px;
+}
+/* Tabs on the mod page: All / Removed / Spam */
+.mod-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+
+.mod-tab {
+  padding: 6px 14px;
+  border: 1px solid #343536;
+  border-radius: 999px;
+  background: transparent;
+  color: #d7dadc;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.mod-tab:hover {
+  background: #272729;
+}
+
+.mod-tab--active {
+  background: #d7dadc;
+  border-color: #d7dadc;
+  color: #1a1a1b;
+  font-weight: 600;
 }
