@@ -38,7 +38,7 @@ const communitySchema = new mongoose.Schema(
     creator: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required() { return this.isNew; }, // Account deletion clears this reference.
     },
     memberCount: {
       type: Number,

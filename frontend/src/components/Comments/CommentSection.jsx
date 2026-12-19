@@ -3,7 +3,7 @@ import Comment from "./Comment";
 import CommentForm from "./CommentForm";
 import "./Comments.css";
 
-function CommentSection({ postId, onAdd, children }) {
+function CommentSection({ postId, onCountChange, children }) {
     const [comments, setComments] = useState(null);
     const [error, setError] = useState("");
 
@@ -25,7 +25,12 @@ function CommentSection({ postId, onAdd, children }) {
 
     function addComment(comment) {
         setComments(previous => [comment, ...previous]);
-        onAdd?.();
+        onCountChange?.(1);
+    }
+
+    function removeComment(id) {
+        setComments(previous => previous.filter(comment => comment._id !== id));
+        onCountChange?.(-1);
     }
 
     function updateComment(changes) {
@@ -42,7 +47,7 @@ function CommentSection({ postId, onAdd, children }) {
         <section className="comment-section" aria-label="Comments">
             {postId && <CommentForm postId={postId} onSave={addComment} />}
             {comments.map(comment => (
-                <Comment key={comment._id} comment={comment} onEdit={updateComment} />
+                <Comment key={comment._id} comment={comment} onEdit={updateComment} onDelete={removeComment} />
             ))}
         </section>
     );

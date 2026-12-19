@@ -8,6 +8,7 @@ export default function EditProfile({ profile, onSave, onCancel, onDelete }) {
   const dialog = useRef(null);
   const [draft, setDraft] = useState(profile);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -43,13 +44,30 @@ export default function EditProfile({ profile, onSave, onCancel, onDelete }) {
     reader.readAsDataURL(file);
   }
 
-  function handleSave(event) {
+  async function submit(event) {
     event.preventDefault();
-    onSave({ ...draft, displayName: draft.displayName.trim(), bio: draft.bio.trim() });
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (confirmDelete) {
+        await onDelete();
+      } else {
+        const changes = {};
+        for (const key of ["displayName", "bio", "avatarUrl", "bannerUrl"]) {
+          if (draft[key] !== profile[key]) changes[key] = draft[key].trim();
+        }
+        await onSave(changes);
+      }
+    } catch (err) {
+      setConfirmDelete(false);
+      setError(err.message || "Could not update your profile. Try again.");
+      setBusy(false);
+    }
   }
 
   function handleEscape(event) {
     event.preventDefault();
+    if (busy) return;
     if (confirmDelete) setConfirmDelete(false);
     else onCancel();
   }
@@ -64,16 +82,17 @@ export default function EditProfile({ profile, onSave, onCancel, onDelete }) {
       {confirmDelete ? (
         <ConfirmModal
           title="Delete account?"
-          message={`Remove u/${profile.username} from this preview? This discards your local edits. Your real account won’t change.`}
+          message={`Permanently delete the local account u/${profile.username}? Posts and comments will remain without your username. This cannot be undone.`}
           confirmText="Delete account"
-          onConfirm={onDelete}
+          busy={busy}
+          onConfirm={submit}
           onCancel={() => setConfirmDelete(false)}
         />
       ) : (
-        <form onSubmit={handleSave}>
+        <form onSubmit={submit}>
           <header>
             <h2>Edit profile</h2>
-            <button type="button" aria-label="Close" onClick={onCancel}><LuX size={20} /></button>
+            <button type="button" aria-label="Close" disabled={busy} onClick={onCancel}><LuX size={20} /></button>
           </header>
 
           <div className="profile-banner">
@@ -93,6 +112,7 @@ export default function EditProfile({ profile, onSave, onCancel, onDelete }) {
             </label>
             <strong>u/{profile.username}</strong>
           </div>
+          {!onDelete && <p>Preview only. Changes won’t be saved to the database.</p>}
           {error && <p role="alert">{error}</p>}
 
           <label className="profile-field">
@@ -102,17 +122,19 @@ export default function EditProfile({ profile, onSave, onCancel, onDelete }) {
           </label>
           <label className="profile-field">
             About
-            <textarea value={draft.bio} placeholder="Tell people a little about yourself" maxLength={200}
+            <textarea value={draft.bio} placeholder="Tell people a little about yourself" maxLength={500}
               rows={3} onChange={(e) => update("bio", e.target.value)} />
-            <small>{draft.bio.length}/200</small>
+            <small>{draft.bio.length}/500</small>
           </label>
 
           <footer>
-            <button type="button" className="profile-delete" onClick={() => setConfirmDelete(true)}>
-              <LuTrash2 size={16} /> Delete account
-            </button>
-            <button type="button" onClick={onCancel}>Cancel</button>
-            <button type="submit" className="profile-create">Save</button>
+            {onDelete && (
+              <button type="button" className="profile-delete" disabled={busy} onClick={() => setConfirmDelete(true)}>
+                <LuTrash2 size={16} /> Delete account
+              </button>
+            )}
+            <button type="button" disabled={busy} onClick={onCancel}>Cancel</button>
+            <button type="submit" disabled={busy} className="profile-create">{busy ? "Saving…" : "Save"}</button>
           </footer>
         </form>
       )}

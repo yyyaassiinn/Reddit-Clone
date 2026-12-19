@@ -85,7 +85,8 @@
 }
 
 .comment-section .comment-form button[type="button"]:hover,
-.comment-menu button:hover {
+.comment-options:hover,
+.comment-dropdown button:hover {
     background: var(--pill-hover);
 }
 
@@ -123,13 +124,14 @@
     margin-left: 36px;
 }
 
-.comment-menu {
+.comment-controls {
     position: relative;
     width: fit-content;
     margin: 4px 0 0 28px;
 }
 
-.comment-menu button {
+.comment-options,
+.comment-dropdown button {
     display: flex;
     align-items: center;
     gap: 10px;
@@ -143,14 +145,20 @@
     cursor: pointer;
 }
 
-.comment-menu .comment-edit {
+.comment-dropdown {
     position: absolute;
     z-index: 1;
     left: calc(100% + 4px);
     top: 0;
-    padding: 12px 16px;
+    padding: 4px;
     border-radius: 12px;
     white-space: nowrap;
     background: var(--surface);
     box-shadow: 0 2px 12px #0008;
+}
+
+.comment-dropdown button {
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 8px;
 }

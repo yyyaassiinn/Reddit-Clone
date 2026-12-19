@@ -3,6 +3,7 @@ const User = require("../models/User");
 const Post = require("../models/Post");
 const Comment = require("../models/Comment");
 const fakeAuth = require("../middleware/fakeAuth");
+const deleteAccount = require("../services/deleteAccount");
 
 const router = express.Router();
 
@@ -66,6 +67,7 @@ async function sendProfile(req, res) {
 
   res.json({
     username: user.username,
+    canEdit: req.user.canEdit,
     displayName: user.displayName || user.username,
     bio: user.bio ?? "",
     avatarUrl: user.avatar ?? "",
@@ -114,9 +116,18 @@ router.patch("/", express.json({ limit: "5mb" }), async (req, res) => {
   return sendProfile(req, res);
 });
 
+router.delete("/", async (req, res) => {
+  if (!req.user.canEdit) {
+    return res.status(403).json({ error: "Account deletion requires a local test database" });
+  }
+  const deleted = await deleteAccount(req.user.id);
+  if (!deleted) return res.status(404).json({ error: "Profile not found" });
+  res.sendStatus(204);
+});
+
 router.get("/posts", async (req, res) => {
   const posts = await getPosts(req.user.id, "title body community score commentCount createdAt");
-  res.json(posts);
+  res.json(posts.map(post => ({ ...post, author: { username: res.locals.profile.username } })));
 });
 
 router.get("/comments", async (req, res) => {

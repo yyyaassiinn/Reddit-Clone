@@ -16,7 +16,7 @@ function PostActions({ post }) {
                 <CommentButton count={count} expanded={open} onClick={() => setOpen(!open)} />
                 <ShareButton />
             </div>
-            {open && <CommentSection postId={post._id} onAdd={() => setCount(n => n + 1)} />}
+            {open && <CommentSection postId={post._id} onCountChange={delta => setCount(n => Math.max(0, n + delta))} />}
         </>
     );
 }

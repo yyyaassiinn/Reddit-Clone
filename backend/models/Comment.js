@@ -10,7 +10,7 @@ const commentSchema = new mongoose.Schema(
         author: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'User',
-            required: true,
+            required() { return this.isNew; }, // Account deletion clears this reference.
         },
         editedAt: Date,
         parent: {

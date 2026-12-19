@@ -3,6 +3,8 @@ const router = express.Router();
 const mongoose = require("mongoose");
 const Comment = require("../models/Comment");
 const Post = require("../models/Post");
+const Vote = require("../models/Vote");
+const withTransaction = require("../utils/withTransaction");
 const fakeAuth = require("../middleware/fakeAuth");
 
 function validateBody(req, res, next) {
@@ -65,56 +67,61 @@ router.post("/posts/:postId", fakeAuth, validateBody, async (req, res) => {
     }
 });
 
-router.patch("/:commentId", fakeAuth, validateBody, async (req, res) => {
+async function ownedComment(req, res, next) {
     const { commentId } = req.params;
     if (!req.user.canEdit) {
-        return res.status(403).json({ error: "Comment edits require a local test database" });
+        return res.status(403).json({ error: "Comment changes require a local test database" });
     }
     if (!mongoose.isValidObjectId(commentId)) {
         return res.status(400).json({ error: "Invalid comment id" });
     }
+    const comment = await Comment.findById(commentId);
+    if (!comment) {
+        return res.status(404).json({ error: "Comment not found" });
+    }
+    if (!req.user.id.equals(comment.author)) {
+        return res.status(403).json({ error: "You can only change your own comments" });
+    }
+    res.locals.comment = comment;
+    next();
+}
 
+router.patch("/:commentId", fakeAuth, validateBody, ownedComment, async (req, res) => {
     if (Object.keys(req.body).some(key => key !== "body")) {
         return res.status(400).json({ error: "Only comment text can be edited" });
     }
-
-    try {
-        const comment = await Comment.findById(commentId);
-        if (!comment) {
-            return res.status(404).json({ error: "Comment not found" });
-        }
-        if (!comment.author.equals(req.user.id)) {
-            return res.status(403).json({ error: "You can only edit your own comments" });
-        }
-        if (comment.body !== res.locals.body) {
-            comment.body = res.locals.body;
-            comment.editedAt = new Date();
-            await comment.save();
-        }
-        res.json({ _id: comment._id, body: comment.body, editedAt: comment.editedAt });
-    } catch (error) {
-        res.status(500).json({ error: "Could not edit comment" });
+    const { comment } = res.locals;
+    if (comment.body !== res.locals.body) {
+        comment.body = res.locals.body;
+        comment.editedAt = new Date();
+        await comment.save();
     }
+    res.json({ _id: comment._id, body: comment.body, editedAt: comment.editedAt });
 });
 
-/*
-router.delete("/", async (req, res) => {
-    const postId = req.params.postId;
-    if (!mongoose.isValidObjectId(postId)) {
-        return res.status(400).json({ error: "Invalid post id" });
-    }
-    try {
-        const post = await Post.findById(postId);
-        if (!post || post.removed) {
-            return res.status(404).json({ error: "Post not found" });
-        }
+router.delete("/:commentId", fakeAuth, ownedComment, async (req, res) => {
+    const deleted = await withTransaction(async (session) => {
+        const comment = await Comment.findOneAndDelete(
+            { _id: req.params.commentId, author: req.user.id }, { session }
+        );
+        if (!comment) return false;
 
-        await Comment.deleteOne({ post: postId, author: req.user.id });
-        res.status(200).json({ message: "Comment deleted successfully" });
-    } catch (error) {
-        res.status(500).json({ error: error.message });
-    }
+        // Keep replies in the thread, one level closer to the root.
+        await Comment.updateMany({ parent: comment._id }, { parent: comment.parent }, { session });
+        await Vote.deleteMany({ targetType: "Comment", target: comment._id }, { session });
+        await Post.updateOne(
+            { _id: comment.post, commentCount: { $gt: 0 } },
+            { $inc: { commentCount: -1 } }, { session }
+        );
+        return true;
+    });
+    if (!deleted) return res.status(404).json({ error: "Comment not found" });
+    res.sendStatus(204);
 });
-*/
+
+router.use((err, req, res, next) => {
+    console.error(err);
+    res.status(500).json({ error: "Could not process comment request" });
+});
 
 module.exports = router;

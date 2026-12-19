@@ -13,7 +13,7 @@ const emptyMessages = {
 };
 const tabs = ["Overview", "Posts", "Comments", ...Object.keys(emptyMessages)];
 
-export default function ProfileContent({ posts = [] }) {
+export default function ProfileContent({ posts = [], onActivityChange }) {
   const [activeTab, setActiveTab] = useState("Overview");
   const [sortBy, setSortBy] = useState("New");
   const [canScroll, setCanScroll] = useState({ left: false, right: false });
@@ -126,7 +126,7 @@ export default function ProfileContent({ posts = [] }) {
       {showPosts && posts.length > 0 ? (
         <Feed posts={posts} />
       ) : isComments ? (
-        <CommentSection>{empty}</CommentSection>
+        <CommentSection onCountChange={onActivityChange}>{empty}</CommentSection>
       ) : empty}
     </section>
   );
