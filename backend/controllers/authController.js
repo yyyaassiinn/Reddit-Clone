@@ -230,6 +230,14 @@ async function loginWithGoogle(req, res) {
 
     user = await User.findOne({ email });
     if (user) {
+      if (!user.googleId && user.isVerified) {
+        user.googleId = payload.sub;
+        await user.save();
+        return res.status(200).json({
+          user: getPublicUser(user),
+          accessToken: signAccessToken(String(user._id)),
+        });
+      }
       return res.status(409).json({
         error: 'An account already uses this email. Sign in with that account instead.',
       });
