@@ -39,6 +39,7 @@
 
 /* buttons on the right */
 .confirm-modal-actions {
+  flex-wrap: wrap;
   display: flex;
   justify-content: flex-end;
   gap: 8px;
@@ -70,4 +71,24 @@
 }
 .confirm-modal-confirm:hover {
   background: #ff4500;
+}
+
+/* Native dialogs already provide a centered overlay and backdrop. */
+dialog:has(> .confirm-modal) {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  width: min(420px, 94vw);
+  background: transparent;
+}
+
+dialog:has(> .confirm-modal)::backdrop {
+  background: #000a;
+}
+
+dialog > .confirm-modal {
+  position: static;
+  padding: 0;
+  background: transparent;
 }
