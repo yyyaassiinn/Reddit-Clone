@@ -12,6 +12,7 @@ const commentSchema = new mongoose.Schema(
             ref: 'User',
             required: true,
         },
+        editedAt: Date,
         parent: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'Comment',

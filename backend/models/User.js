@@ -22,6 +22,11 @@ const userSchema = new mongoose.Schema(
             required: true,
             select: false,
         },
+        displayName: {
+            type: String,
+            trim: true,
+            maxlength: 30,
+        },
         bio: {
             type: String,
             default: '',
@@ -31,6 +36,7 @@ const userSchema = new mongoose.Schema(
             type: String,
             default: '',
         },
+        bannerUrl: String,
     },
     { timestamps: true }
 );

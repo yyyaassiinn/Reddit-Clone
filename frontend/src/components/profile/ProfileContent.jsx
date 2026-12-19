@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { PiCaretDown, PiCaretLeftBold, PiCaretRightBold } from "react-icons/pi";
 import { LuEye, LuSettings2 } from "react-icons/lu";
+import CommentSection from "../Comments/CommentSection";
 import Feed from "../feed/Feed";
 
 const emptyMessages = {
@@ -46,6 +47,22 @@ export default function ProfileContent({ posts = [] }) {
   function scrollTabs(direction) {
     tabList.current.scrollBy({ left: direction * 240, behavior: "smooth" });
   }
+
+  const empty = (
+    <div className="profile-empty">
+      <img src="/profile-empty.png" alt="" width="128" height="128" />
+      <h2>{emptyMessages[activeTab] || `You don't have any ${activity} yet`}</h2>
+      {showControls && (
+        <>
+          <p>
+            Once you {isComments ? "comment in" : "post to"} a community, it'll show up here.
+            If you'd rather hide your {activity}, update your settings.
+          </p>
+          <button aria-disabled="true">Update Settings</button>
+        </>
+      )}
+    </div>
+  );
 
   return (
     <section className="profile-content" aria-label="Profile activity">
@@ -108,21 +125,9 @@ export default function ProfileContent({ posts = [] }) {
 
       {showPosts && posts.length > 0 ? (
         <Feed posts={posts} />
-      ) : (
-        <div className="profile-empty">
-          <img src="/profile-empty.png" alt="" width="128" height="128" />
-          <h2>{emptyMessages[activeTab] || `You don't have any ${activity} yet`}</h2>
-          {showControls && (
-            <>
-              <p>
-                Once you {isComments ? "comment in" : "post to"} a community, it'll show up here.
-                If you'd rather hide your {activity}, update your settings.
-              </p>
-              <button aria-disabled="true">Update Settings</button>
-            </>
-          )}
-        </div>
-      )}
+      ) : isComments ? (
+        <CommentSection>{empty}</CommentSection>
+      ) : empty}
     </section>
   );
 }

@@ -1,30 +1,51 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import Comment from "./Comment";
 import CommentForm from "./CommentForm";
 import "./Comments.css";
-function CommentSection({ postId }) {
-    const [comments, setComments] = useState([]);
-    async function fetchComments() {
-        const response = await fetch('/api/comments/posts/' + postId);
-        const data = await response.json();
-        setComments(data);
 
-    }
-    function handleCommentAdded(newComment) {
-        setComments((prevComments) => [newComment, ...prevComments]);
-    }
+function CommentSection({ postId, onAdd, children }) {
+    const [comments, setComments] = useState(null);
+    const [error, setError] = useState("");
+
     useEffect(() => {
-        fetchComments();
+        const controller = new AbortController();
+        const url = postId ? `/api/comments/posts/${postId}` : "/api/profile/comments";
+        async function loadComments() {
+            try {
+                const response = await fetch(url, { signal: controller.signal });
+                if (!response.ok) throw new Error();
+                setComments(await response.json());
+            } catch {
+                if (!controller.signal.aborted) setError("Could not load comments.");
+            }
+        }
+        loadComments();
+        return () => controller.abort();
     }, [postId]);
+
+    function addComment(comment) {
+        setComments(previous => [comment, ...previous]);
+        onAdd?.();
+    }
+
+    function updateComment(changes) {
+        setComments(previous => previous.map(comment =>
+            comment._id === changes._id ? { ...comment, ...changes } : comment
+        ));
+    }
+
+    if (error) return <p role="alert">{error}</p>;
+    if (!comments) return <p role="status">Loading comments…</p>;
+    if (!postId && !comments.length) return children;
+
     return (
-        <div className="comment-section">
-            <CommentForm postId={postId} onCommentAdded={handleCommentAdded} />
-            {comments.map((comment) => (
-                <div key={comment._id} className="comment">
-                    <p>u/{comment.author?.username}</p>
-                    <p>{comment.body}</p>
-                </div>
+        <section className="comment-section" aria-label="Comments">
+            {postId && <CommentForm postId={postId} onSave={addComment} />}
+            {comments.map(comment => (
+                <Comment key={comment._id} comment={comment} onEdit={updateComment} />
             ))}
-        </div>
+        </section>
     );
 }
+
 export default CommentSection;
