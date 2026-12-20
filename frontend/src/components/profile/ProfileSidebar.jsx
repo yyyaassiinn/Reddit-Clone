@@ -18,9 +18,8 @@ export default function ProfileSidebar({ profile, onEdit }) {
   const stats = [
     { label: "Karma", value: profile.karma },
     { label: "Contributions", value: profile.contributions, arrow: true },
-    { label: "Reddit Age", value: profile.redditAge },
+    { label: "Joined", value: profile.createdAt ? new Date(profile.createdAt).toLocaleDateString() : "—" },
     { label: "Active in", value: profile.activeIn, arrow: true },
-    { label: "Gold earned", value: profile.goldEarned },
   ];
 
   return (
@@ -38,55 +37,63 @@ export default function ProfileSidebar({ profile, onEdit }) {
         </dl>
       </section>
 
-      <section className="profile-achievements">
-        <h2>Achievements</h2>
-        <div className="profile-sidebar-row">
-          <div className="profile-badges">
-            {achievements.map(({ name, image }, index) => (
-              <img key={name} src={image} alt="" style={{ zIndex: achievements.length - index }} />
-            ))}
-          </div>
-          <p>{achievements.map(({ name }) => name).join(", ")}</p>
-        </div>
-        <div className="profile-sidebar-row">
-          <span>{achievements.length} unlocked</span>
-          <button type="button">View All</button>
-        </div>
-      </section>
-
-      <section className="profile-settings">
-        <h2>Settings</h2>
-        {settings.map(({ title, description, icon: Icon, editable }) => (
-          <div className="profile-sidebar-row profile-setting" key={title}>
-            {Icon ? <Icon size={20} aria-hidden="true" /> : <img src={profile.avatarUrl} alt="" />}
-            <div>
-              {title}
-              <p>{description}</p>
+      {achievements.length > 0 && (
+        <section className="profile-achievements">
+          <h2>Achievements</h2>
+          <div className="profile-sidebar-row">
+            <div className="profile-badges">
+              {achievements.map(({ name, image }, index) => (
+                <img key={name} src={image} alt="" style={{ zIndex: achievements.length - index }} />
+              ))}
             </div>
-            <button
-              type="button"
-              aria-label={`Update ${title}`}
-              onClick={editable ? onEdit : undefined}
-            >
-              Update
-            </button>
+            <p>{achievements.map(({ name }) => name).join(", ")}</p>
           </div>
-        ))}
-      </section>
-
-      <section>
-        <h2>Social Links</h2>
-        <button type="button"><FiPlus size={16} aria-hidden="true" /> Add Social Link</button>
-      </section>
-
-      <section>
-        <h2>Trophy Case</h2>
-        {trophies.map(({ name, image }) => (
-          <div className="profile-sidebar-row profile-trophy" key={name}>
-            <img src={image} alt="" /> {name}
+          <div className="profile-sidebar-row">
+            <span>{achievements.length} unlocked</span>
+            <button type="button">View All</button>
           </div>
-        ))}
-      </section>
+        </section>
+      )}
+
+      {onEdit && (
+        <section className="profile-settings">
+          <h2>Settings</h2>
+          {settings.map(({ title, description, icon: Icon, editable }) => (
+            <div className="profile-sidebar-row profile-setting" key={title}>
+              {Icon ? <Icon size={20} aria-hidden="true" /> : <img src={profile.avatarUrl} alt="" />}
+              <div>
+                {title}
+                <p>{description}</p>
+              </div>
+              <button
+                type="button"
+                aria-label={`Update ${title}`}
+                onClick={editable ? onEdit : undefined}
+              >
+                Update
+              </button>
+            </div>
+          ))}
+        </section>
+      )}
+
+      {onEdit && (
+        <section>
+          <h2>Social Links</h2>
+          <button type="button"><FiPlus size={16} aria-hidden="true" /> Add Social Link</button>
+        </section>
+      )}
+
+      {trophies.length > 0 && (
+        <section>
+          <h2>Trophy Case</h2>
+          {trophies.map(({ name, image }) => (
+            <div className="profile-sidebar-row profile-trophy" key={name}>
+              <img src={image} alt="" /> {name}
+            </div>
+          ))}
+        </section>
+      )}
     </aside>
   );
 }

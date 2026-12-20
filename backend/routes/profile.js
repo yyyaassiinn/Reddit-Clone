@@ -3,12 +3,12 @@ const User = require("../models/User");
 const Post = require("../models/Post");
 const Comment = require("../models/Comment");
 const Vote = require("../models/Vote");
-const fakeAuth = require("../middleware/fakeAuth");
+const authMiddleware = require("../middleware/authMiddleware");
 const deleteAccount = require("../services/deleteAccount");
 
 const router = express.Router();
 
-// Until real authentication is connected, only show publicly readable activity.
+// Profile activity excludes removed posts, spam and private communities.
 const visiblePost = { removed: { $ne: true }, spam: { $ne: true } };
 const community = {
   path: "community",
@@ -41,15 +41,25 @@ async function getComments(author, fields) {
   return comments.filter((comment) => comment.post?.community);
 }
 
-router.use(fakeAuth, async (req, res, next) => {
-  const user = await User.findById(req.user.id)
-    .select("username bio avatar createdAt displayName bannerUrl");
+router.use(authMiddleware, async (req, res, next) => {
+  const { username } = req.query;
+  if (username !== undefined && (typeof username !== "string" || !username.trim())) {
+    return res.status(400).json({ error: "Invalid username" });
+  }
+
+  // Only reads can select a profile by name. Writes always use the signed-in user.
+  if (username !== undefined && req.method !== "GET") {
+    return res.status(403).json({ error: "You can only change your own profile" });
+  }
+  const filter = username ? { username } : { _id: req.user.id };
+  const user = await User.findOne(filter).select("username bio avatar createdAt displayName bannerUrl");
 
   if (!user) {
     return res.status(404).json({ error: "Profile not found" });
   }
 
   res.locals.profile = user;
+  res.locals.isOwner = user._id.equals(req.user.id);
   next();
 });
 
@@ -68,7 +78,7 @@ async function sendProfile(req, res) {
 
   res.json({
     username: user.username,
-    canEdit: req.user.canEdit,
+    canEdit: res.locals.isOwner,
     displayName: user.displayName || user.username,
     bio: user.bio ?? "",
     avatarUrl: user.avatar ?? "",
@@ -91,11 +101,6 @@ function isImageSource(value) {
 }
 
 router.patch("/", express.json({ limit: "5mb" }), async (req, res) => {
-  // fakeAuth always selects the same user. Keep edits local until real login is connected.
-  if (!req.user.canEdit) {
-    return res.status(403).json({ error: "Profile edits require a local test database" });
-  }
-
   const fields = Object.entries(req.body ?? {});
   if (!fields.length) {
     return res.status(400).json({ error: "Provide at least one profile field" });
@@ -118,35 +123,35 @@ router.patch("/", express.json({ limit: "5mb" }), async (req, res) => {
 });
 
 router.delete("/", async (req, res) => {
-  if (!req.user.canEdit) {
-    return res.status(403).json({ error: "Account deletion requires a local test database" });
-  }
   const deleted = await deleteAccount(req.user.id);
   if (!deleted) return res.status(404).json({ error: "Profile not found" });
   res.sendStatus(204);
 });
 
+async function withViewerVotes(items, targetType, viewerId) {
+  if (!items.length) return [];
+  const votes = await Vote.find({
+    user: viewerId, targetType, target: { $in: items.map(item => item._id) },
+  }).select("target value").lean();
+  const byTarget = new Map(votes.map(vote => [String(vote.target), vote.value]));
+  return items.map(item => ({ ...item, myVote: byTarget.get(String(item._id)) ?? 0 }));
+}
+
 router.get("/posts", async (req, res) => {
-  const posts = await getPosts(req.user.id, "title body community score commentCount createdAt");
-  res.json(posts.map(post => ({ ...post, author: { username: res.locals.profile.username } })));
+  const { _id, username } = res.locals.profile;
+  const posts = await getPosts(_id, "title body community score commentCount createdAt image spoiler nsfw");
+  const results = await withViewerVotes(posts, "Post", req.user.id);
+  res.json(results.map(post => ({ ...post, author: { username } })));
 });
 
 router.get("/comments", async (req, res) => {
-  const { username, avatar } = res.locals.profile;
-  const comments = await getComments(req.user.id, "body post score createdAt editedAt");
-  const commentIds = comments.map((c) => c._id);
-  const votes = commentIds.length
-    ? await Vote.find({ user: req.user.id, targetType: "Comment", target: { $in: commentIds } })
-      .select("target value")
-      .lean()
-    : [];
-  const myVotes = new Map(votes.map((v) => [String(v.target), v.value]));
-
-  res.json(comments.map(comment => ({
+  const { _id, username, avatar } = res.locals.profile;
+  const comments = await getComments(_id, "body post score createdAt editedAt");
+  const results = await withViewerVotes(comments, "Comment", req.user.id);
+  res.json(results.map(comment => ({
     ...comment,
     author: { username, avatar },
-    myVote: myVotes.get(String(comment._id)) || 0,
-    canEdit: req.user.canEdit,
+    canEdit: res.locals.isOwner,
   })));
 });
 
