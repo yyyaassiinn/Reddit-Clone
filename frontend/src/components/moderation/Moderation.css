@@ -1,11 +1,8 @@
 /* Reddit dark colours (same as Create Post) */
 .mod-community {
-  --bg: #0e1113;
-  --hover: #181c1f;
-  --button: #2a3236;
-  --border: #ffffff1a;
-  --text: #eef1f3;
-  --muted: #8ba2ad;
+  --hover: var(--surface);
+  --button: var(--pill);
+  --muted: var(--text-muted);
   --red: #ff585b;
 
   max-width: 756px;

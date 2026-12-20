@@ -51,6 +51,6 @@
 }
 
 .feed-select option {
-    background: #1a1a1b;
+    background: var(--surface-elevated);
     color: var(--text);
 }

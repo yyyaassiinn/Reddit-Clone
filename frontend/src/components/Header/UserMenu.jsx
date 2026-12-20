@@ -4,11 +4,12 @@ import {
     PiSignOut, PiMegaphone, PiChartPieSlice, PiGear,
 } from "react-icons/pi";
 import { useAuth } from "../../context/AuthContext";
+import { useTheme } from "../../context/ThemeContext";
 
 function UserMenu() {
     const { user, logout } = useAuth();
+    const { isDark, toggleTheme } = useTheme();
     const [isOpen, setIsOpen] = useState(false);
-    const [darkMode, setDarkMode] = useState(true);
 
     const username = user?.username || "user";
     const avatarInitial = username.charAt(0).toUpperCase();
@@ -68,9 +69,9 @@ function UserMenu() {
                             </a>
                         </li>
                         <li>
-                            <button className="header-user-item" onClick={() => setDarkMode(!darkMode)}>
-                                <span className={darkMode ? "header-toggle on" : "header-toggle"}></span>
-                                <p>Display Mode</p>
+                            <button className="header-user-item" type="button" onClick={toggleTheme}>
+                                <span className={isDark ? "header-toggle on" : "header-toggle"}></span>
+                                <p>Dark Mode</p>
                             </button>
                         </li>
                         <li>

@@ -1,11 +1,7 @@
 /* Reddit dark colours — change them here and they change everywhere */
 .cp-page {
-  --bg: #0e1113;
-  --surface: #181c1f;
-  --hover: #2a3236;
-  --border: #3e4547;
-  --text: #eef1f3;
-  --muted: #8ba2ad;
+  --hover: var(--pill);
+  --muted: var(--text-muted);
   --blue: #115bca;
   --red: #ff585b;
 
