@@ -11,7 +11,7 @@ import { useAuth } from "../../context/AuthContext";
 import "./Sidebar.css";
 
 function Sidebar() {
-    const { user, openAuthModal } = useAuth();
+    const { user, token, openAuthModal } = useAuth();
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [isCustomFeedOpen, setIsCustomFeedOpen] = useState(false);
@@ -20,10 +20,13 @@ function Sidebar() {
 
     useEffect(() => {
         async function loadJoined() {
+            if (!token) {
+                setJoined([]);
+                return;
+            }
             try {
-                const token = localStorage.getItem("token");
                 const res = await fetch("/api/communities/joined", {
-                    headers: token ? { Authorization: `Bearer ${token}` } : {},
+                    headers: { Authorization: `Bearer ${token}` },
                 });
                 if (!res.ok) return;
                 const data = await res.json();
@@ -36,7 +39,7 @@ function Sidebar() {
         loadJoined();
         window.addEventListener("communities-changed", loadJoined);
         return () => window.removeEventListener("communities-changed", loadJoined);
-    }, []);
+    }, [token]);
 
     useEffect(() => {
         function loadRecent() {
