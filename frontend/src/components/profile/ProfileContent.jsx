@@ -127,7 +127,7 @@ export default function ProfileContent({ posts, isOwner, commentsUrl, onActivity
       )}
 
       {showPosts && posts.length > 0 ? (
-        <Feed posts={posts} />
+        <Feed posts={posts} onPostsChange={onActivityChange} />
       ) : isComments ? (
         <CommentSection commentsUrl={commentsUrl} onCountChange={onActivityChange}>{empty}</CommentSection>
       ) : empty}

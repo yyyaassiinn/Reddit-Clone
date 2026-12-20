@@ -12,7 +12,7 @@ const Community = require("../models/Community");
 const bcrypt = require("bcryptjs");
 const Vote = require("../models/Vote");
 
-test("edit and delete only the current user's profile and comments", async (t) => {
+test("edit and delete only the current user's profile, posts and comments", async (t) => {
   const port = Number(process.env.TEST_MONGO_PORT || 27017);
   const dbName = "profile_test_" + new mongoose.Types.ObjectId();
   await mongoose.connect(`mongodb://127.0.0.1:${port}/${dbName}?directConnection=true`, {
@@ -28,6 +28,7 @@ test("edit and delete only the current user's profile and comments", async (t) =
   app.use("/api/profile", require("../routes/profile"));
   app.use(express.json());
   app.use("/api/auth", require("../routes/authRoutes"));
+  app.use("/api/posts", require("../routes/posts"));
   app.use("/api/comments", require("../routes/comments"));
   const server = app.listen(0, "127.0.0.1");
   await once(server, "listening");
@@ -118,6 +119,45 @@ test("edit and delete only the current user's profile and comments", async (t) =
   assert.equal(await remove("/comments/" + mine.id), 404);
   assert.equal((await Comment.findById(reply.id)).parent, null);
   assert.equal((await Post.findById(post.id)).commentCount, 2);
+
+  const published = await Post.create({
+    title: "Published", body: "Original text", community, author: id,
+    image: "photo", summary: "Old summary", translation: "Old translation",
+  });
+  const thread = await Comment.create({ post: published, author: other, body: "Keep my reply" });
+  await Vote.create({ user: other, targetType: "Post", target: published._id, value: 1 });
+  const url = api + "/posts/" + published.id;
+  const editPost = (data, auth = headers) => fetch(url, {
+    method: "PATCH", headers: { ...auth, "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  for (const method of ["PATCH", "DELETE"]) {
+    assert.equal((await fetch(url, { method })).status, 401);
+    assert.equal((await fetch(url, { method, headers: visitorHeaders })).status, 403);
+  }
+  for (const data of [{ body: " " }, { body: "x".repeat(40001) }, { body: "x", title: "New title" }]) {
+    assert.equal((await editPost(data)).status, 400);
+  }
+  const updated = await editPost({ body: "  Edited text  " });
+  assert.equal(updated.status, 200);
+  assert.ok((await updated.json()).editedAt);
+  const edited = await Post.findById(published.id);
+  assert.equal(edited.body, "Edited text");
+  assert.equal(edited.title, "Published");
+  assert.equal(edited.image, "photo");
+  assert.equal(edited.summary, "");
+  assert.equal(edited.translation, "");
+  assert.equal(await remove("/posts/" + published.id), 204);
+  assert.equal(await remove("/posts/" + published.id), 404);
+  assert.equal((await editPost({ body: "Restore" })).status, 404);
+  assert.equal((await fetch(url)).status, 404);
+  assert.ok(!(await get("/posts")).some(item => item._id === published.id));
+  assert.equal(await Vote.countDocuments({ target: published._id }), 0);
+  assert.equal((await Comment.findById(thread.id)).body, "Keep my reply");
+  const deleted = await Post.findById(published.id);
+  assert.equal(deleted.author, null);
+  assert.equal(deleted.body, "");
+  assert.equal(deleted.image, "");
 
   assert.equal(await remove("/profile"), 204);
   assert.equal((await fetch(api + "/profile", { headers })).status, 404);

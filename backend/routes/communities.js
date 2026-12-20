@@ -186,7 +186,7 @@ router.get("/:name/posts", optionalAuth, async (req, res) => {
       return res.status(403).json({ error: `r/${community.name} is a private community` });
     }
 
-    const filter = { community: community._id };
+    const filter = { community: community._id, deletedAt: null };
     if (!isModerator) {
       // $ne also matches old posts that don't have the field
       filter.removed = { $ne: true };

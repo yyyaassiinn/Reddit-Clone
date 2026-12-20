@@ -10,7 +10,7 @@
     line-height: 1.3;
 }
 
-.post-body p,
+.post-body > p,
 .post-body .post-text {
     margin: 0;
     font-size: 14px;
@@ -35,4 +35,26 @@
 .post-image--hidden {
     filter: blur(24px);
     cursor: pointer;
+}
+.post-body > p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.post-body .post-editor {
+    padding: 0;
+    margin: 12px 0;
+    max-width: none;
+}
+
+.post-editor fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.post-editor textarea {
+    min-height: 110px;
+    height: 140px;
 }

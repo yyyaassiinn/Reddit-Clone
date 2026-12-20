@@ -83,7 +83,7 @@ function CommunityPage() {
 
             <div className="community-page__body">
                 <div className="community-page__main">
-                    <CommunityFeed posts={posts} />
+                    <CommunityFeed posts={posts} onPostsChange={setPosts} />
                 </div>
 
                 <aside className="community-page__sidebar">

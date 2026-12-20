@@ -19,7 +19,7 @@ function sortPosts(posts, sortBy) {
     return copy;
 }
 
-function CommunityFeed({ posts }) {
+function CommunityFeed({ posts, onPostsChange }) {
     const [sortBy, setSortBy] = useState("Best");          // which option is chosen
     const [isMenuOpen, setIsMenuOpen] = useState(false);   // is the dropdown open?
 
@@ -61,7 +61,7 @@ function CommunityFeed({ posts }) {
                     <p>Make one and get this feed started.</p>
                 </div>
             ) : (
-                <Feed posts={sortedPosts} />
+                <Feed posts={sortedPosts} onPostsChange={onPostsChange} />
             )}
         </div>
     );
