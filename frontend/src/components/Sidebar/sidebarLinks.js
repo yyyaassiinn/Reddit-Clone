@@ -18,13 +18,6 @@ export const links = [
     { label: "Explore", path: "/explore", icon: MdOutlineExplore },
 ];
 
-// TEMP: mock data, replace with API data when backend is ready
-export const recentCommunities = [
-    { label: "r/AskReddit", path: "/r/AskReddit", icon: FaRedditAlien },
-    { label: "r/AlexandriaEgy", path: "/r/AlexandriaEgy", icon: FaRedditAlien },
-];
-
-
 export const manageCommunitiesLink = {
     label: "Manage Communities", path: "/communities", icon: FiSettings,
 };
