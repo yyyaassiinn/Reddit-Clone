@@ -2,6 +2,7 @@ const express = require("express");
 const User = require("../models/User");
 const Post = require("../models/Post");
 const Comment = require("../models/Comment");
+const Vote = require("../models/Vote");
 const fakeAuth = require("../middleware/fakeAuth");
 const deleteAccount = require("../services/deleteAccount");
 
@@ -133,9 +134,18 @@ router.get("/posts", async (req, res) => {
 router.get("/comments", async (req, res) => {
   const { username, avatar } = res.locals.profile;
   const comments = await getComments(req.user.id, "body post score createdAt editedAt");
+  const commentIds = comments.map((c) => c._id);
+  const votes = commentIds.length
+    ? await Vote.find({ user: req.user.id, targetType: "Comment", target: { $in: commentIds } })
+      .select("target value")
+      .lean()
+    : [];
+  const myVotes = new Map(votes.map((v) => [String(v.target), v.value]));
+
   res.json(comments.map(comment => ({
     ...comment,
     author: { username, avatar },
+    myVote: myVotes.get(String(comment._id)) || 0,
     canEdit: req.user.canEdit,
   })));
 });

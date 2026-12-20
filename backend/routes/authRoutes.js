@@ -8,6 +8,7 @@ const {
   login,
   getCurrentUser,
   loginWithGoogle,
+  completeGoogleSignup,
   loginWithPhone,
 } = require('../controllers/authController');
 const authMiddleware = require('../middleware/authMiddleware');
@@ -19,6 +20,7 @@ router.post('/signup/verify', authLimiter, verifyEmailSignup);
 router.post('/signup/complete', authLimiter, completeEmailSignup);
 router.post('/login', authLimiter, login);
 router.post('/google', authLimiter, loginWithGoogle);
+router.post('/google/complete', authLimiter, completeGoogleSignup);
 router.post('/phone', authLimiter, loginWithPhone);
 router.get('/me', authMiddleware, getCurrentUser);
 

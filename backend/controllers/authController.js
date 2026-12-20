@@ -5,7 +5,13 @@ const User = require('../models/User');
 const EmailVerification = require('../models/EmailVerification');
 const emailUtils = require('../utils/sendEmail');
 const { getFirebaseAuthAdmin } = require('../utils/firebaseAdmin');
-const { signAccessToken, signVerificationToken, verifyVerificationToken } = require('../utils/tokenUtils');
+const {
+  signAccessToken,
+  signVerificationToken,
+  signGoogleSignupToken,
+  verifyVerificationToken,
+  verifyGoogleSignupToken,
+} = require('../utils/tokenUtils');
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const otpLifetimeMs = 10 * 60 * 1000;
@@ -250,30 +256,20 @@ async function loginWithGoogle(req, res) {
       .replace(/^_+|_+$/g, '')
       .slice(0, 20);
     const usernameStem = baseUsername.length >= 3 ? baseUsername : `user_${baseUsername}`;
-    let username = null;
+    let suggestedUsername = usernameStem.slice(0, 20);
     for (let attempt = 0; attempt < 10; attempt += 1) {
       const suffix = attempt === 0 ? '' : `_${randomInt(1000, 10000)}`;
       const candidate = `${usernameStem.slice(0, 20 - suffix.length)}${suffix}`;
       if (!(await User.findOne({ username: candidate }))) {
-        username = candidate;
+        suggestedUsername = candidate;
         break;
       }
     }
 
-    if (!username) {
-      return res.status(409).json({ error: 'Unable to create a unique username. Please try again.' });
-    }
-
-    user = await User.create({
-      username,
-      email,
-      googleId: payload.sub,
-      authProvider: 'google',
-      isVerified: true,
-    });
-    return res.status(201).json({
-      user: getPublicUser(user),
-      accessToken: signAccessToken(String(user._id)),
+    return res.status(200).json({
+      needsUsername: true,
+      googleSignupToken: signGoogleSignupToken(email, payload.sub),
+      suggestedUsername,
     });
   } catch (error) {
     console.error('Failed to sign in with Google:', error.message);
@@ -281,6 +277,60 @@ async function loginWithGoogle(req, res) {
       return res.status(409).json({ error: 'An account with that email or username already exists.' });
     }
     return res.status(500).json({ error: 'Unable to sign in with Google. Please try again.' });
+  }
+}
+
+async function completeGoogleSignup(req, res) {
+  const googleSignupToken = req.body.googleSignupToken;
+  const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
+
+  if (typeof googleSignupToken !== 'string' || !googleSignupToken) {
+    return res.status(400).json({ error: 'Google verification is required.' });
+  }
+  if (username.length < 3 || username.length > 20) {
+    return res.status(400).json({ error: 'Username must be between 3 and 20 characters.' });
+  }
+
+  let email;
+  let googleId;
+  try {
+    ({ email, googleId } = verifyGoogleSignupToken(googleSignupToken));
+  } catch {
+    return res.status(401).json({ error: 'Google signup session expired. Please try again.' });
+  }
+
+  try {
+    const [existingByGoogle, existingByEmail, existingByUsername] = await Promise.all([
+      User.findOne({ googleId }),
+      User.findOne({ email }),
+      User.findOne({ username }),
+    ]);
+
+    if (existingByGoogle || existingByEmail) {
+      return res.status(409).json({ error: 'An account with that email already exists.' });
+    }
+    if (existingByUsername) {
+      return res.status(409).json({ error: 'That username is already taken.' });
+    }
+
+    const user = await User.create({
+      username,
+      email,
+      googleId,
+      authProvider: 'google',
+      isVerified: true,
+    });
+
+    return res.status(201).json({
+      user: getPublicUser(user),
+      accessToken: signAccessToken(String(user._id)),
+    });
+  } catch (error) {
+    console.error('Failed to complete Google signup:', error.message);
+    if (isDuplicateKeyError(error)) {
+      return res.status(409).json({ error: 'That username is already taken.' });
+    }
+    return res.status(500).json({ error: 'Unable to complete Google signup. Please try again.' });
   }
 }
 
@@ -359,5 +409,6 @@ module.exports = {
   login,
   getCurrentUser,
   loginWithGoogle,
+  completeGoogleSignup,
   loginWithPhone,
 };
