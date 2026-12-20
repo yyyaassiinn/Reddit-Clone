@@ -275,4 +275,56 @@ button.cp-option { justify-content: flex-start; }
 }
 .cp-preview pre code { padding: 0; background: none; }
 .cp-preview-empty { color: var(--muted); }
+/* Image preview with a remove button in the corner */
+.cp-image {
+  position: relative;
+  display: inline-block;
+  margin-top: 8px;
+}
 
+.cp-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 400px;
+  border-radius: 8px;
+}
+
+.cp-image-remove {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  color: #fff;
+  font-size: 18px;
+  line-height: 28px;
+  cursor: pointer;
+}
+
+.cp-image-remove:hover {
+  background: rgba(0, 0, 0, 0.8);
+}
+/* Drop box for images */
+.cp-drop {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 24px;
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  color: #777;
+}
+
+.cp-drop--active {
+  border-color: #0079d3;
+  background: rgba(0, 121, 211, 0.06);
+}
+
+.cp-drop label {
+  cursor: pointer;
+}

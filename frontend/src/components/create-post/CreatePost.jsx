@@ -4,7 +4,7 @@ import TagsPicker from "./TagsPicker";
 import EditorToolbar from "./EditorToolbar";
 import DraftsMenu from "./DraftsMenu";
 import "./CreatePost.css";
-import {useSearchParams} from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 
 // Set to false once the backend has /api/communities and /api/posts
 const USE_MOCK = false;
@@ -22,7 +22,12 @@ const EMPTY_POST = {
   spoiler: false,
   nsfw: false,
   brandAffiliate: false,
+  image: "",
 };
+
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const MAX_IMAGE_SIDE = 1280; // longest side in pixels after shrinking
+const MAX_IMAGE_LENGTH = 1_500_000; // same limit as the backend
 
 export default function CreatePost({ onCreated }) {
   const [post, setPost] = useState(EMPTY_POST);
@@ -34,9 +39,57 @@ export default function CreatePost({ onCreated }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [searchParams] = useSearchParams();
   const startCommunity = searchParams.get("community");
   const token = localStorage.getItem("token"); // Get the users token from his browser's localStorage.
+
+  const chooseImage = (file) => {
+    if (!file) {
+      return;
+    }
+    if (!IMAGE_TYPES.includes(file.type)) {
+      setError("Choose a JPG, PNG or WebP image");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      // 1. Load the full-size photo into an Image so we know its size
+      const img = new Image();
+      img.src = reader.result;
+      try {
+        await img.decode();
+      } catch {
+        setError("Couldn't read this image");
+        return;
+      }
+
+      // 2. Make the longest side at most MAX_IMAGE_SIDE (never make it bigger)
+      const scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+
+      // 3. White background (JPEG has no transparency), then draw the photo smaller
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      // 4. Export as a compressed JPEG data URL
+      const smaller = canvas.toDataURL("image/jpeg", 0.8);
+      if (smaller.length > MAX_IMAGE_LENGTH) {
+        setError("This image is too large, try a smaller one");
+        return;
+      }
+
+      setError("");
+      setPost((prev) => ({ ...prev, image: smaller }));
+    };
+    reader.onerror = () => setError("Couldn't read this image");
+    reader.readAsDataURL(file);
+  };
 
   // Load the avaliable communities
   useEffect(() => {
@@ -52,12 +105,14 @@ export default function CreatePost({ onCreated }) {
 
   const hasText = post.title.trim() !== "" || post.body.trim() !== "";
 
-   useEffect(() => {
+  useEffect(() => {
     if (!startCommunity || communities.length === 0) return;
     if (post.community) return;
-     const found = communities.find((c) => c.name.toLowerCase() === startCommunity.toLowerCase());
-     if (found) setPost(prev => ({ ...prev, community: found._id }));
-  }, [startCommunity, communities]); 
+    const found = communities.find(
+      (c) => c.name.toLowerCase() === startCommunity.toLowerCase(),
+    );
+    if (found) setPost((prev) => ({ ...prev, community: found._id }));
+  }, [startCommunity, communities]);
 
   // give warning before leaving the page if he typed something ,
   useEffect(() => {
@@ -87,8 +142,9 @@ export default function CreatePost({ onCreated }) {
   const saveDraft = () => {
     if (!hasText) return setError("Write something before saving a draft");
     const id = draftId || Date.now();
+    const { image: _image, ...rest } = post;
     const others = drafts.filter((d) => d.id !== id);
-    saveDrafts([{ ...post, id, savedAt: Date.now() }, ...others]);
+    saveDrafts([{ ...rest, id, savedAt: Date.now() }, ...others]);
     setDraftId(id);
     showMessage("Draft saved");
   };
@@ -96,7 +152,7 @@ export default function CreatePost({ onCreated }) {
   const loadDraft = (draft) => {
     if (hasText && !window.confirm("Replace what you wrote with this draft?"))
       return;
-    setPost(draft);
+    setPost({ ...EMPTY_POST, ...draft });
     setDraftId(draft.id);
   };
 
@@ -108,7 +164,7 @@ export default function CreatePost({ onCreated }) {
   // Posting
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const { community, title, body, spoiler, nsfw, brandAffiliate } = post;
+    const { community, title, body, spoiler, nsfw, brandAffiliate, image } = post;
     const data = {
       community,
       title: title.trim(),
@@ -116,6 +172,7 @@ export default function CreatePost({ onCreated }) {
       spoiler,
       nsfw,
       brandAffiliate,
+      image,
     };
 
     setLoading(true);
@@ -191,7 +248,49 @@ export default function CreatePost({ onCreated }) {
         maxLength={40000}
       />
       <span className="cp-hint">Formatting uses Markdown.</span>
-
+      {post.image ? (
+        <div className="cp-image">
+          <img src={post.image} alt="Selected image" />
+          <button
+            type="button"
+            className="cp-image-remove"
+            onClick={() => update("image", "")}
+            aria-label="Remove image"
+          >
+            ×
+          </button>
+        </div>
+      ) : (
+        <div
+          className={dragging ? "cp-drop cp-drop--active" : "cp-drop"}
+          onDragOver={(e) => {
+            e.preventDefault();
+            setDragging(true);
+          }}
+          onDragLeave={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false);
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            setDragging(false);
+            chooseImage(e.dataTransfer.files[0]);
+          }}
+        >
+          <span>Drag and drop an image or</span>
+          <label className="cp-btn cp-btn--small">
+            Upload
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              hidden
+              onChange={(e) => {
+                chooseImage(e.target.files[0]);
+                e.target.value = "";
+              }}
+            />
+          </label>
+        </div>
+      )}
       {error && <p className="cp-error">{error}</p>}
 
       <div className="cp-actions">
