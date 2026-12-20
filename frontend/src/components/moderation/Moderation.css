@@ -286,3 +286,15 @@
   color: #1a1a1b;
   font-weight: 600;
 }
+.mod-post-image {
+  display: block;
+  max-width: 100%;
+  max-height: 500px;
+  margin-top: 8px;
+  border-radius: 8px;
+}
+
+.mod-post-image--hidden {
+  filter: blur(24px);
+  cursor: pointer;
+}

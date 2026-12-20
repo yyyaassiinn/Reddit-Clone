@@ -27,7 +27,7 @@ app.use(
 );
 // Profile edits parse image data with their own JSON size limit.
 app.use('/api/profile', require('./routes/profile'));
-app.use(express.json());
+app.use(express.json({ limit: "2mb" }));
 app.use('/api/auth', authRoutes);
 app.use('/api/posts', require('./routes/posts'));
 app.use('/api/moderation', require('./routes/moderation'));

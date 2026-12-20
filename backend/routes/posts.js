@@ -18,6 +18,9 @@ const VOTE_AFFINITY = {
   "1:-1": POINTS.SWITCH_TO_DOWN,
 };
 
+const IMAGE_DATA_URL = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const MAX_IMAGE_LENGTH = 1_500_000; // about 1 MB of photo
+
 async function setPostVote(userId, postId, value) {
   const filter = { user: userId, targetType: "Post", target: postId };
 
@@ -44,10 +47,19 @@ async function setPostVote(userId, postId, value) {
 }
 
 router.post("/", authMiddleware, async (req, res) => {
-  const { title, body, community, spoiler, nsfw, brandAffiliate } = req.body;
-
+  const { title, body, community, spoiler, nsfw, brandAffiliate , image=""} = req.body||{};
+  
   if (typeof title !== "string" || !title.trim()) {
     return res.status(400).json({ error: "Title is required" });
+  }
+  if (typeof image !== "string") {
+    return res.status(400).json({ error: "Invalid image" });
+  }
+  if (image && !IMAGE_DATA_URL.test(image)) {
+    return res.status(400).json({ error: "Image must be a JPG, PNG or WebP" });
+  }
+  if (image.length > MAX_IMAGE_LENGTH) {
+    return res.status(400).json({ error: "Image is too large" });
   }
   if (!mongoose.isValidObjectId(community)) {
     return res.status(400).json({ error: "Invalid community" });
@@ -76,6 +88,7 @@ router.post("/", authMiddleware, async (req, res) => {
       spoiler: Boolean(spoiler),
       nsfw: Boolean(nsfw) || Boolean(exists.mature),
       brandAffiliate: Boolean(brandAffiliate),
+      image,
     });
 
     await post.save();

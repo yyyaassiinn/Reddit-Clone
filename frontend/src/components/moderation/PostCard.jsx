@@ -19,7 +19,7 @@ export default function PostCard({
     : `[ Sorry, this post was removed by the moderators of r/${communityName} ]`;
 
   const isBlurred = post.spoiler && !showSpoiler && !post.removed;
-
+  const hideImage = (post.spoiler || post.nsfw) && !showSpoiler && !post.removed;
   return (
     <li className={`mod-post ${post.removed ? "mod-post--removed" : ""}`}>
       <div className="mod-post-header">
@@ -57,6 +57,15 @@ export default function PostCard({
       >
         {post.removed ? removedMessage : post.body}
       </p>
+            {post.image && !post.removed && (
+        <img
+          src={post.image}
+          alt=""
+          className={`mod-post-image ${hideImage ? "mod-post-image--hidden" : ""}`}
+          onClick={() => hideImage && setShowSpoiler(true)}
+          title={hideImage ? "Click to see image" : undefined}
+        />
+      )}
 
       {confirmOpen && (
         <ConfirmModal

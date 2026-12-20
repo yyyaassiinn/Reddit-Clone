@@ -64,6 +64,10 @@ const postSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    image: {
+      type: String,
+      default: "",
+    },
     summary: {
       type: String,
       default: "",
