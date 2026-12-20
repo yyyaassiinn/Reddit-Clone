@@ -2,8 +2,10 @@ import { useRef, useState } from "react";
 import { PiDotsThreeBold, PiPencilSimple, PiTrash } from "react-icons/pi";
 import ConfirmModal from "../moderation/ConfirmModal";
 import CommentForm from "./CommentForm";
+import { useAuth } from "../../context/AuthContext";
 
 export default function Comment({ comment, onEdit, onDelete }) {
+    const { token } = useAuth();
     const [editing, setEditing] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
 
@@ -14,7 +16,10 @@ export default function Comment({ comment, onEdit, onDelete }) {
     async function deleteComment() {
         setDeleting(true);
         try {
-            const response = await fetch(`/api/comments/${comment._id}`, { method: "DELETE" });
+            const response = await fetch(`/api/comments/${comment._id}`, {
+                method: "DELETE",
+                headers: token ? { Authorization: `Bearer ${token}` } : {},
+            });
             if (response.status !== 204) throw new Error();
             onDelete(comment._id);
         } catch {

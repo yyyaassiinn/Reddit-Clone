@@ -3,6 +3,7 @@ const Post = require("../models/Post");
 const Community = require("../models/Community");
 const Membership = require("../models/Membership");
 const fakeAuth = require("../middleware/fakeAuth");
+const authMiddleware = require("../middleware/authMiddleware");
 
 const router = express.Router();
 
@@ -13,7 +14,7 @@ const DEFAULT_RULES = [
 ];
 
 // POST /api/communities → create a new community
-router.post("/", fakeAuth, async (req, res) => {
+router.post("/", authMiddleware, async (req, res) => {
   // Take only the fields the user is allowed to choose
   const { name, description, topic, type, mature } = req.body ?? {};
 
@@ -100,7 +101,7 @@ router.get("/joined", fakeAuth, async (req, res) => {
 });
 
 // POST /api/communities/:name/join → join a community
-router.post("/:name/join", fakeAuth, async (req, res) => {
+router.post("/:name/join", authMiddleware, async (req, res) => {
   try {
     const community = await Community.findOne({ nameLower: req.params.name.toLowerCase() });
     if (!community) {
@@ -133,7 +134,7 @@ router.post("/:name/join", fakeAuth, async (req, res) => {
 });
 
 // DELETE /api/communities/:name/join → leave a community
-router.delete("/:name/join", fakeAuth, async (req, res) => {
+router.delete("/:name/join", authMiddleware, async (req, res) => {
   try {
     const community = await Community.findOne({ nameLower: req.params.name.toLowerCase() });
     if (!community) {

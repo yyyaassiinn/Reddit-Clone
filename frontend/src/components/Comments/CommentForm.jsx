@@ -1,12 +1,18 @@
 import { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 
 function CommentForm({ postId, comment, onSave, onCancel }) {
+    const { user, token, openAuthModal } = useAuth();
     const [text, setText] = useState(comment?.body ?? "");
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
 
     async function submit(event) {
         event.preventDefault();
+        if (!user) {
+            openAuthModal("login");
+            return;
+        }
         if (saving || !text.trim()) return;
         setSaving(true);
         setError("");
@@ -14,7 +20,10 @@ function CommentForm({ postId, comment, onSave, onCancel }) {
             const path = comment ? comment._id : `posts/${postId}`;
             const response = await fetch(`/api/comments/${path}`, {
                 method: comment ? "PATCH" : "POST",
-                headers: { "Content-Type": "application/json" },
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                },
                 body: JSON.stringify({ body: text.trim() }),
             });
             const data = await response.json();
@@ -29,6 +38,22 @@ function CommentForm({ postId, comment, onSave, onCancel }) {
         } finally {
             setSaving(false);
         }
+    }
+
+    if (!user) {
+        return (
+            <div className="comment-form">
+                <p>Log in or sign up to leave a comment.</p>
+                <div className="comment-actions">
+                    <button type="button" onClick={() => openAuthModal("login")}>
+                        Log In
+                    </button>
+                    <button type="button" onClick={() => openAuthModal("signup")}>
+                        Sign Up
+                    </button>
+                </div>
+            </div>
+        );
     }
 
     return (

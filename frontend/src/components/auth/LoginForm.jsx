@@ -1,26 +1,78 @@
 import '../../App.css'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { GoogleLogin } from '@react-oauth/google'
 import { useState } from 'react'
 import { FiSmartphone, FiLink, FiEye, FiEyeOff } from 'react-icons/fi'
-import { FcGoogle } from 'react-icons/fc'
 import { FaApple } from 'react-icons/fa'
 import { LuX } from 'react-icons/lu'
+import { useAuth } from '../../context/AuthContext'
+
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8888';
 
 function LoginForm({ isCloseable = false, onClose, onSwitch }) {
-    const [username, setUsername] = useState('');
+    const navigate = useNavigate();
+    const { loginSession } = useAuth();
+    const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const isUsrAndPwValid = username.trim() !== '' && password.length >= 8 && /\d/.test(password);
+    const [error, setError] = useState('');
+    const [loading, setLoading] = useState(false);
 
-    const handleSubmit = (event) => {
+    const isFormValid = identifier.trim() !== '' && password.length >= 8;
+
+    async function handleSubmit(event) {
         event.preventDefault();
-        if (emailRegex.test(username.trim())) {
-            console.log('Email submitted:', username);
-        } else {
-            console.log('Username submitted:', username);
+        if (!isFormValid || loading) return;
+
+        setError('');
+        setLoading(true);
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    identifier: identifier.trim(),
+                    password,
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                setError(data.error || 'Invalid username/email or password.');
+                return;
+            }
+            loginSession(data.accessToken, data.user);
+            onClose?.();
+            navigate('/');
+        } catch {
+            setError('Network error. Please try again.');
+        } finally {
+            setLoading(false);
         }
-        console.log('Password submitted:', password);
+    }
+
+    async function handleGoogleSuccess(credentialResponse) {
+        if (!credentialResponse?.credential || loading) return;
+        setError('');
+        setLoading(true);
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/auth/google`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ credential: credentialResponse.credential }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                setError(data.error || 'Unable to log in with Google.');
+                return;
+            }
+            loginSession(data.accessToken, data.user);
+            onClose?.();
+            navigate('/');
+        } catch {
+            setError('Network error. Please try again.');
+        } finally {
+            setLoading(false);
+        }
     }
 
     return (
@@ -30,21 +82,32 @@ function LoginForm({ isCloseable = false, onClose, onSwitch }) {
                     <LuX size={20} />
                 </button>
             )}
-
             <div className="card-top">
                 <h1>Log In</h1>
                 <p className="subtitle">
-                    By continuing, you agree to our <a href='https://redditinc.com/policies/user-agreement' target='_blank'>User Agreement</a> and acknowledge that you understand the <a href='https://www.reddit.com/policies/privacy-policy' target='_blank'>Privacy Policy</a>.
+                    By continuing, you agree to our <a href='https://redditinc.com/policies/user-agreement' target='_blank' rel='noreferrer'>User Agreement</a> and acknowledge that you understand the <a href='https://www.reddit.com/policies/privacy-policy' target='_blank' rel='noreferrer'>Privacy Policy</a>.
                 </p>
 
-                <button type="button" className="oauth-btn">
+                <button
+                    type="button"
+                    className="oauth-btn"
+                    onClick={() => {
+                        onClose?.();
+                        navigate('/phone');
+                    }}
+                >
                     <FiSmartphone className="oauth-icon" />
                     Continue with Phone Number
                 </button>
-                <button type="button" className="oauth-btn">
-                    <FcGoogle className="oauth-icon" />
-                    Continue with Google
-                </button>
+                <div style={{ alignSelf: 'center' }}>
+                    <GoogleLogin
+                        onSuccess={handleGoogleSuccess}
+                        onError={() => setError('Google sign-in failed. Please try again.')}
+                        shape="pill"
+                        text="continue_with"
+                        width="320"
+                    />
+                </div>
                 <button type="button" className="oauth-btn">
                     <FaApple className="oauth-icon" />
                     Continue with Apple
@@ -59,15 +122,16 @@ function LoginForm({ isCloseable = false, onClose, onSwitch }) {
                 <div className="input-group">
                     <input
                         type="text"
-                        id="login-username"
+                        id="login-identifier"
+                        autoComplete="username"
                         placeholder=" "
-                        value={username}
-                        onChange={(e) => setUsername(e.target.value)}
+                        value={identifier}
+                        onChange={(e) => setIdentifier(e.target.value)}
                         className='auth-input'
                         required
                     />
-                    <label htmlFor="login-username" className="auth-label">
-                        Email or username <span className="required">*</span>
+                    <label htmlFor="login-identifier" className="auth-label">
+                        Email or Username<span className="required">*</span>
                     </label>
                 </div>
 
@@ -75,24 +139,28 @@ function LoginForm({ isCloseable = false, onClose, onSwitch }) {
                     <input
                         type={showPassword ? 'text' : 'password'}
                         id="login-password"
+                        autoComplete="current-password"
                         placeholder=" "
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
                         className='auth-input'
+                        minLength={8}
                         required
                     />
                     <label htmlFor="login-password" className="auth-label">
-                        Password <span className="required">*</span>
+                        Password<span className="required">*</span>
                     </label>
                     <button
                         type="button"
                         className="password-toggle"
-                        onClick={() => setShowPassword(!showPassword)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
+                        onClick={() => setShowPassword((prev) => !prev)}
                     >
                         {showPassword ? <FiEyeOff /> : <FiEye />}
                     </button>
                 </div>
+
+                {error && <p className="error-text">{error}</p>}
 
                 <button type="button" className="forgot-link">Forgot password?</button>
 
@@ -106,8 +174,8 @@ function LoginForm({ isCloseable = false, onClose, onSwitch }) {
                 </p>
             </div>
 
-            <button type="submit" className="submit-btn" disabled={!isUsrAndPwValid}>
-                Log In
+            <button type="submit" className="submit-btn" disabled={!isFormValid || loading}>
+                {loading ? 'Logging in...' : 'Log In'}
             </button>
         </form>
     )

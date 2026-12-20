@@ -1,0 +1,25 @@
+
+const express = require('express');
+const authLimiter = require('../middleware/rateLimiter').authLimiter;
+const {
+  requestEmailSignup,
+  verifyEmailSignup,
+  completeEmailSignup,
+  login,
+  getCurrentUser,
+  loginWithGoogle,
+  loginWithPhone,
+} = require('../controllers/authController');
+const authMiddleware = require('../middleware/authMiddleware');
+
+const router = express.Router();
+
+router.post('/signup', authLimiter, requestEmailSignup);
+router.post('/signup/verify', authLimiter, verifyEmailSignup);
+router.post('/signup/complete', authLimiter, completeEmailSignup);
+router.post('/login', authLimiter, login);
+router.post('/google', authLimiter, loginWithGoogle);
+router.post('/phone', authLimiter, loginWithPhone);
+router.get('/me', authMiddleware, getCurrentUser);
+
+module.exports = router;

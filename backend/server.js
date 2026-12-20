@@ -1,9 +1,12 @@
 require('dotenv').config();
+const dns = require('dns');
+dns.setServers(['8.8.8.8', '1.1.1.1']);
 const express = require('express');
+const mongoose = require('mongoose');
 const cors = require('cors');
 const connectDB = require('./config/db');
-
-
+const authRoutes = require('./routes/authRoutes');
+const { apiLimiter } = require('./middleware/rateLimiter');
 
 require('./models/User');
 require('./models/Community');
@@ -15,16 +18,24 @@ require('./models/Vote');
 const app = express();
 const PORT = process.env.PORT || 8888;
 
-app.use(cors({ origin: 'http://localhost:5173' }));
+// Middleware
+app.use(
+    cors({
+        origin: 'http://localhost:5173',
+        credentials: true,
+    })
+);
 // Profile edits parse image data with their own JSON size limit.
 app.use('/api/profile', require('./routes/profile'));
 app.use(express.json({ limit: "2mb" }));
+app.use('/api/auth', authRoutes);
 app.use('/api/posts', require('./routes/posts'));
 app.use('/api/moderation', require('./routes/moderation'));
 app.use('/api/communities', require('./routes/communities'));
 app.use('/api/feed', require('./routes/feed'));
 app.use('/api/search', require('./routes/search'));
 app.use('/api/comments', require('./routes/comments'));
+app.use('/api', apiLimiter);
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });
 });

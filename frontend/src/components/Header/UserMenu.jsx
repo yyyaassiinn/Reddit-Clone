@@ -3,26 +3,32 @@ import {
     PiTShirt, PiFileText, PiTrophy, PiCurrencyCircleDollar, PiShieldCheck,
     PiSignOut, PiMegaphone, PiChartPieSlice, PiGear,
 } from "react-icons/pi";
+import { useAuth } from "../../context/AuthContext";
 
 function UserMenu() {
+    const { user, logout } = useAuth();
     const [isOpen, setIsOpen] = useState(false);
     const [darkMode, setDarkMode] = useState(true);
+
+    const username = user?.username || "user";
+    const avatarInitial = username.charAt(0).toUpperCase();
 
     return (
         <div className="header-user">
             <button className="header-avatar-btn" onClick={() => setIsOpen(!isOpen)}>
-                <span className="header-avatar">Y</span>
+                <span className="header-avatar">{avatarInitial}</span>
+                <span className="header-username">{username}</span>
             </button>
 
             {isOpen && (
                 <div className="header-user-dropdown">
                     <ul className="header-user-list">
                         <li>
-                            <a href="/user/youssef_dev" className="header-user-item">
-                                <span className="header-avatar">Y</span>
+                            <a href={`/user/${encodeURIComponent(username)}`} className="header-user-item">
+                                <span className="header-avatar">{avatarInitial}</span>
                                 <div>
                                     <p>View Profile</p>
-                                    <p className="header-user-sub">u/youssef_dev</p>
+                                    <p className="header-user-sub">u/{username}</p>
                                 </div>
                             </a>
                         </li>
@@ -68,7 +74,13 @@ function UserMenu() {
                             </button>
                         </li>
                         <li>
-                            <button className="header-user-item">
+                            <button
+                                className="header-user-item"
+                                onClick={() => {
+                                    setIsOpen(false);
+                                    logout();
+                                }}
+                            >
                                 <PiSignOut />
                                 <p>Log Out</p>
                             </button>
