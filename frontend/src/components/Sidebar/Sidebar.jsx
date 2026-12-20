@@ -5,12 +5,8 @@ import CreateCommunityModal from "../CreateCommunity/CreateCommunityModal";
 import SidebarSection from "./SidebarSection";
 import SidebarItem from "./SidebarItem";
 import CustomFeedTab from "../CustomFeed/CustomFeedTab";
-import {
-    links,
-    recentCommunities,
-    manageCommunitiesLink,
-    resourceLinks,
-} from "./sidebarLinks";
+import { links, manageCommunitiesLink, resourceLinks } from "./sidebarLinks";
+import { getRecentCommunities } from "../../utils/recentCommunities";
 import "./Sidebar.css";
 
 function Sidebar() {
@@ -18,6 +14,7 @@ function Sidebar() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [isCustomFeedOpen, setIsCustomFeedOpen] = useState(false);
     const [joined, setJoined] = useState([]);
+    const [recent, setRecent] = useState(getRecentCommunities);
 
     useEffect(() => {
         async function loadJoined() {
@@ -37,6 +34,15 @@ function Sidebar() {
         loadJoined();
         window.addEventListener("communities-changed", loadJoined);
         return () => window.removeEventListener("communities-changed", loadJoined);
+    }, []);
+
+    useEffect(() => {
+        function loadRecent() {
+            setRecent(getRecentCommunities());
+        }
+
+        window.addEventListener("recent-changed", loadRecent);
+        return () => window.removeEventListener("recent-changed", loadRecent);
     }, []);
 
     return (
@@ -67,8 +73,11 @@ function Sidebar() {
                     </SidebarSection>
 
                     <SidebarSection title="Recent">
-                        {recentCommunities.map((link) => (
-                            <SidebarItem key={link.path} link={link} />
+                        {recent.map((name) => (
+                            <SidebarItem
+                                key={name}
+                                link={{ label: `r/${name}`, path: `/r/${name}`, icon: FaRedditAlien }}
+                            />
                         ))}
                     </SidebarSection>
 
