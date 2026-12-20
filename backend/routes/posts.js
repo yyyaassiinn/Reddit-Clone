@@ -132,7 +132,7 @@ const MIN_SUMMARY_LENGTH = 300;
 const AI_ERROR = "Couldn't reach the AI right now, try again later";
 
 async function askGemini(prompt) {
-   if (!process.env.GEMINI_API_KEY || !process.env.GEMINI_MODEL) {
+  if (!process.env.GEMINI_API_KEY || !process.env.GEMINI_MODEL) {
     console.error("GEMINI_API_KEY or GEMINI_MODEL is missing from backend/.env");
     return null;
   }
@@ -165,7 +165,7 @@ async function askGemini(prompt) {
     return null;
   }
 
-  
+
   const data = await response.json();
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
@@ -199,7 +199,7 @@ router.post("/:id/summarize", fakeAuth, async (req, res) => {
       "Only use what the post says. No title, no bullet points.\n\n" +
       `Title: ${post.title}\n\n${post.body}`;
 
-  const summary = await askGemini(prompt);
+    const summary = await askGemini(prompt);
     if (!summary) {
       return res.status(502).json({ error: AI_ERROR });
     }
@@ -250,4 +250,22 @@ router.post("/:id/translate", fakeAuth, async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
+router.get("/:id", async (req, res) => {
+  const postId = req.params.id;
+  if (!mongoose.isValidObjectId(postId)) {
+    return res.status(400).json({ error: "Invalid post id" });
+  }
+  try {
+    const post = await Post.findById(postId).populate("author", "username avatar").populate("community", "name");
+    if (!post || post.removed) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+
+    res.json(post);
+
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 module.exports = router;
