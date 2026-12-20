@@ -18,7 +18,7 @@ const PORT = process.env.PORT || 8888;
 app.use(cors({ origin: 'http://localhost:5173' }));
 // Profile edits parse image data with their own JSON size limit.
 app.use('/api/profile', require('./routes/profile'));
-app.use(express.json());
+app.use(express.json({ limit: "2mb" }));
 app.use('/api/posts', require('./routes/posts'));
 app.use('/api/moderation', require('./routes/moderation'));
 app.use('/api/communities', require('./routes/communities'));
