@@ -26,6 +26,7 @@ function SignupForm({ isCloseable = false, onClose, onSwitch }) {
     const [email, setEmail] = useState('');
     const [code, setCode] = useState('');
     const [verificationToken, setVerificationToken] = useState('');
+    const [googleSignupToken, setGoogleSignupToken] = useState('');
     const [username, setUsername] = useState(() => generateRandomUsername());
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -36,10 +37,10 @@ function SignupForm({ isCloseable = false, onClose, onSwitch }) {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const isEmailValid = emailRegex.test(email.trim());
     const isCodeValid = /^\d{6}$/.test(code.trim());
-    const isCredentialsValid =
-        username.trim().length >= 3 &&
-        username.trim().length <= 20 &&
-        password.length >= 8;
+    const isUsernameValid = username.trim().length >= 3 && username.trim().length <= 20;
+    const isCredentialsValid = googleSignupToken
+        ? isUsernameValid
+        : isUsernameValid && password.length >= 8;
 
     useEffect(() => {
         if (step !== 2 || resendSeconds <= 0) return;
@@ -114,14 +115,18 @@ function SignupForm({ isCloseable = false, onClose, onSwitch }) {
         setError('');
         setLoading(true);
         try {
-            const res = await fetch(`${API_BASE_URL}/api/auth/signup/complete`, {
+            const isGoogle = Boolean(googleSignupToken);
+            const endpoint = isGoogle
+                ? `${API_BASE_URL}/api/auth/google/complete`
+                : `${API_BASE_URL}/api/auth/signup/complete`;
+            const payload = isGoogle
+                ? { googleSignupToken, username: username.trim() }
+                : { verificationToken, username: username.trim(), password };
+
+            const res = await fetch(endpoint, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    verificationToken,
-                    username: username.trim(),
-                    password,
-                }),
+                body: JSON.stringify(payload),
             });
             const data = await res.json();
             if (!res.ok) {
@@ -153,6 +158,12 @@ function SignupForm({ isCloseable = false, onClose, onSwitch }) {
                 setError(data.error || 'Unable to sign up with Google.');
                 return;
             }
+            if (data.needsUsername && data.googleSignupToken) {
+                setGoogleSignupToken(data.googleSignupToken);
+                setUsername(data.suggestedUsername || generateRandomUsername());
+                setStep(3);
+                return;
+            }
             loginSession(data.accessToken, data.user);
             onClose?.();
             navigate('/');
@@ -181,7 +192,12 @@ function SignupForm({ isCloseable = false, onClose, onSwitch }) {
                     aria-label="Go back"
                     onClick={() => {
                         setError('');
-                        setStep(step - 1);
+                        if (step === 3 && googleSignupToken) {
+                            setGoogleSignupToken('');
+                            setStep(1);
+                        } else {
+                            setStep(step - 1);
+                        }
                     }}
                 >
                     ←
@@ -313,7 +329,7 @@ function SignupForm({ isCloseable = false, onClose, onSwitch }) {
             {step === 3 && (
                 <>
                     <div className="card-top">
-                        <h1>Create your username and password</h1>
+                        <h1>{googleSignupToken ? 'Create your username' : 'Create your username and password'}</h1>
                         <p className="subtitle">
                             Reddit is anonymous, so your username is what you&apos;ll go by here. Choose wisely—because once you get a name, you can&apos;t change it.
                         </p>
@@ -343,29 +359,31 @@ function SignupForm({ isCloseable = false, onClose, onSwitch }) {
                             </button>
                         </div>
 
-                        <div className="input-group input-group--password">
-                            <input
-                                key="signup-password"
-                                type={showPassword ? 'text' : 'password'}
-                                id="password"
-                                autoComplete="new-password"
-                                placeholder=" "
-                                className='auth-input'
-                                value={password}
-                                onChange={(e) => setPassword(e.target.value)}
-                                minLength={8}
-                                required
-                            />
-                            <label htmlFor="password" className="auth-label">Password<span className="required">*</span></label>
-                            <button
-                                type="button"
-                                className="password-toggle"
-                                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                                onClick={() => setShowPassword((prev) => !prev)}
-                            >
-                                {showPassword ? <FiEyeOff /> : <FiEye />}
-                            </button>
-                        </div>
+                        {!googleSignupToken && (
+                            <div className="input-group input-group--password">
+                                <input
+                                    key="signup-password"
+                                    type={showPassword ? 'text' : 'password'}
+                                    id="password"
+                                    autoComplete="new-password"
+                                    placeholder=" "
+                                    className='auth-input'
+                                    value={password}
+                                    onChange={(e) => setPassword(e.target.value)}
+                                    minLength={8}
+                                    required
+                                />
+                                <label htmlFor="password" className="auth-label">Password<span className="required">*</span></label>
+                                <button
+                                    type="button"
+                                    className="password-toggle"
+                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                    onClick={() => setShowPassword((prev) => !prev)}
+                                >
+                                    {showPassword ? <FiEyeOff /> : <FiEye />}
+                                </button>
+                            </div>
+                        )}
 
                         {error && <p className="error-text">{error}</p>}
                     </div>
