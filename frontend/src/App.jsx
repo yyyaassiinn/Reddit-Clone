@@ -10,7 +10,6 @@ import Header from "./components/Header/Header";
 import Sidebar from "./components/Sidebar/Sidebar";
 import CreatePost from "./components/create-post/CreatePost";
 import ProfileView from "./components/profile/ProfileView";
-import { profileMock } from "./components/profile/profileMock";
 import CommunityPage from "./pages/CommunityPage";
 import CommunityFeed from "./components/Community/CommunityFeed";
 import ModQueuePage from "./pages/ModQueuePage";
@@ -32,6 +31,8 @@ function MainLayout() {
 }
 
 function App() {
+  const profileView = <ProfileView />;
+
   return (
     <Routes>
       {/* Full-page login/signup (no header, no sidebar) */}
@@ -44,7 +45,8 @@ function App() {
       {/* Pages with header and sidebar */}
       <Route element={<MainLayout />}>
         {/*<Route path="/" element={<CommunityFeed posts={posts} />} />*/}
-        <Route path="/profile" element={<ProfileView profile={profileMock} />} />
+        <Route path="/user/:username" element={profileView} />
+        <Route path="/profile" element={profileView} />
         <Route path="/submit" element={<CreatePost />} />
         <Route path="/r/:name" element={<CommunityPage />} />
         <Route path="/r/:name/modqueue" element={<ModQueuePage />} />

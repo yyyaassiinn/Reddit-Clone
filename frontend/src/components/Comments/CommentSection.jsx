@@ -24,14 +24,14 @@ function buildCommentTree(flatComments) {
     return roots;
 }
 
-function CommentSection({ postId, onCountChange, children }) {
+function CommentSection({ postId, commentsUrl, onCountChange, children }) {
     const { token } = useAuth();
     const [comments, setComments] = useState(null);
     const [error, setError] = useState("");
 
     useEffect(() => {
         const controller = new AbortController();
-        const url = postId ? `/api/comments/posts/${postId}` : "/api/profile/comments";
+        const url = postId ? `/api/comments/posts/${postId}` : commentsUrl;
         async function loadComments() {
             try {
                 const response = await fetch(url, {
@@ -46,7 +46,7 @@ function CommentSection({ postId, onCountChange, children }) {
         }
         loadComments();
         return () => controller.abort();
-    }, [postId, token]);
+    }, [postId, commentsUrl, token]);
 
     function addComment(comment) {
         setComments(previous => [comment, ...(previous || [])]);

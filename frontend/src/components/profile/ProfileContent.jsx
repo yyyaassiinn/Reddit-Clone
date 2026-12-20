@@ -11,9 +11,10 @@ const emptyMessages = {
   Upvoted: "You haven't upvoted any posts yet",
   Downvoted: "You haven't downvoted any posts yet",
 };
-const tabs = ["Overview", "Posts", "Comments", ...Object.keys(emptyMessages)];
+const publicTabs = ["Overview", "Posts", "Comments"];
 
-export default function ProfileContent({ posts = [], onActivityChange }) {
+export default function ProfileContent({ posts, isOwner, commentsUrl, onActivityChange }) {
+  const tabs = isOwner ? [...publicTabs, ...Object.keys(emptyMessages)] : publicTabs;
   const [activeTab, setActiveTab] = useState("Overview");
   const [sortBy, setSortBy] = useState("New");
   const [canScroll, setCanScroll] = useState({ left: false, right: false });
@@ -51,8 +52,8 @@ export default function ProfileContent({ posts = [], onActivityChange }) {
   const empty = (
     <div className="profile-empty">
       <img src="/profile-empty.png" alt="" width="128" height="128" />
-      <h2>{emptyMessages[activeTab] || `You don't have any ${activity} yet`}</h2>
-      {showControls && (
+      <h2>{isOwner ? emptyMessages[activeTab] || `You don't have any ${activity} yet` : `No public ${activity} yet`}</h2>
+      {isOwner && showControls && (
         <>
           <p>
             Once you {isComments ? "comment in" : "post to"} a community, it'll show up here.
@@ -88,9 +89,11 @@ export default function ProfileContent({ posts = [], onActivityChange }) {
 
       {showControls && (
         <>
-          <button className="profile-visibility" aria-disabled="true">
-            <LuEye size={20} /> Showing all {visibility} <PiCaretRightBold size={12} />
-          </button>
+          {isOwner && (
+            <button className="profile-visibility" aria-disabled="true">
+              <LuEye size={20} /> Showing all {visibility} <PiCaretRightBold size={12} />
+            </button>
+          )}
 
           <div className="profile-toolbar">
             <button className="profile-options" popoverTarget="profile-options-menu">
@@ -126,7 +129,7 @@ export default function ProfileContent({ posts = [], onActivityChange }) {
       {showPosts && posts.length > 0 ? (
         <Feed posts={posts} />
       ) : isComments ? (
-        <CommentSection onCountChange={onActivityChange}>{empty}</CommentSection>
+        <CommentSection commentsUrl={commentsUrl} onCountChange={onActivityChange}>{empty}</CommentSection>
       ) : empty}
     </section>
   );
