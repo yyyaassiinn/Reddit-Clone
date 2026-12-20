@@ -6,6 +6,7 @@ const Post = require("../models/Post");
 const Vote = require("../models/Vote");
 const withTransaction = require("../utils/withTransaction");
 const fakeAuth = require("../middleware/fakeAuth");
+const authMiddleware = require("../middleware/authMiddleware");
 
 function validateBody(req, res, next) {
     const body = typeof req.body?.body === "string" ? req.body.body.trim() : "";
@@ -44,7 +45,7 @@ router.get("/posts/:postId", fakeAuth, async (req, res) => {
     }
 });
 
-router.post("/posts/:postId", fakeAuth, validateBody, async (req, res) => {
+router.post("/posts/:postId", authMiddleware, validateBody, async (req, res) => {
     const postId = req.params.postId;
     if (!mongoose.isValidObjectId(postId)) {
         return res.status(400).json({ error: "Invalid post id" });
@@ -86,7 +87,7 @@ async function ownedComment(req, res, next) {
     next();
 }
 
-router.patch("/:commentId", fakeAuth, validateBody, ownedComment, async (req, res) => {
+router.patch("/:commentId", authMiddleware, validateBody, ownedComment, async (req, res) => {
     if (Object.keys(req.body).some(key => key !== "body")) {
         return res.status(400).json({ error: "Only comment text can be edited" });
     }
@@ -99,7 +100,7 @@ router.patch("/:commentId", fakeAuth, validateBody, ownedComment, async (req, re
     res.json({ _id: comment._id, body: comment.body, editedAt: comment.editedAt });
 });
 
-router.delete("/:commentId", fakeAuth, ownedComment, async (req, res) => {
+router.delete("/:commentId", authMiddleware, ownedComment, async (req, res) => {
     const deleted = await withTransaction(async (session) => {
         const comment = await Comment.findOneAndDelete(
             { _id: req.params.commentId, author: req.user.id }, { session }

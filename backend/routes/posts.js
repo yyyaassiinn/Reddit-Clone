@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const Post = require("../models/Post");
 const Community = require("../models/Community");
 const fakeAuth = require("../middleware/fakeAuth");
+const authMiddleware = require("../middleware/authMiddleware");
 const Membership = require("../models/Membership");
 const Vote = require("../models/Vote");
 const { POINTS, bumpAffinity } = require("../utils/affinity");
@@ -42,7 +43,7 @@ async function setPostVote(userId, postId, value) {
   }
 }
 
-router.post("/", fakeAuth, async (req, res) => {
+router.post("/", authMiddleware, async (req, res) => {
   const { title, body, community, spoiler, nsfw, brandAffiliate } = req.body;
 
   if (typeof title !== "string" || !title.trim()) {
@@ -84,7 +85,7 @@ router.post("/", fakeAuth, async (req, res) => {
   }
 });
 
-router.put("/:id/vote", fakeAuth, async (req, res) => {
+router.put("/:id/vote", authMiddleware, async (req, res) => {
   const { id } = req.params;
   const vote = req.body ? req.body.vote : undefined;
 

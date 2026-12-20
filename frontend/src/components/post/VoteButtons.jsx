@@ -1,18 +1,23 @@
 import "./VoteButtons.css";
 import { useState, useRef, useEffect } from 'react';
+import { useAuth } from "../../context/AuthContext";
 
 const DEBOUNCE_MS = 500;
 
-function sendVote(postId, vote, keepalive = false) {
+function sendVote(postId, vote, token, keepalive = false) {
     return fetch(`/api/posts/${postId}/vote`, {
         method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+            'Content-Type': 'application/json',
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
         body: JSON.stringify({ vote }),
         keepalive,
     });
 }
 
 function VoteButtons({ postId, initialScore = 0, initialVote = 0 }) {
+    const { user, token, openAuthModal } = useAuth();
     const [upVote, setUpVote] = useState(initialVote === 1);
     const [downVote, setDownVote] = useState(initialVote === -1);
     const [counter, setCounter] = useState(initialScore);
@@ -33,7 +38,7 @@ function VoteButtons({ postId, initialScore = 0, initialVote = 0 }) {
         if (finalVote === lastSyncedVoteRef.current) return; // nothing changed
 
         try {
-            const res = await sendVote(postId, finalVote);
+            const res = await sendVote(postId, finalVote, token);
             if (!res.ok) throw new Error(`Vote failed (${res.status})`);
             lastSyncedVoteRef.current = finalVote;
         } catch (err) {
@@ -45,12 +50,16 @@ function VoteButtons({ postId, initialScore = 0, initialVote = 0 }) {
         return () => {
             if (timerRef.current && currentVoteRef.current !== lastSyncedVoteRef.current) {
                 clearTimeout(timerRef.current);
-                sendVote(postId, currentVoteRef.current, true);
+                sendVote(postId, currentVoteRef.current, token, true);
             }
         };
-    }, [postId]);
+    }, [postId, token]);
 
     function handleUpVote() {
+        if (!user) {
+            openAuthModal("login");
+            return;
+        }
         if (upVote) {
             setUpVote(false);
             setCounter(counter - 1);
@@ -68,6 +77,10 @@ function VoteButtons({ postId, initialScore = 0, initialVote = 0 }) {
     }
 
     function handleDownVote() {
+        if (!user) {
+            openAuthModal("login");
+            return;
+        }
         if (downVote) {
             setDownVote(false);
             setCounter(counter + 1);

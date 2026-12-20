@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { PiChatCircleDots, PiPlusSquare, PiBell } from "react-icons/pi";
 import "./Header.css";
 import SearchBar from "./SearchBar";
@@ -7,9 +6,8 @@ import AuthModal from "../auth/AuthModal";
 import { useAuth } from "../../context/AuthContext";
 
 function Header() {
-    const { user } = useAuth();
+    const { user, authModalMode, openAuthModal, closeAuthModal } = useAuth();
     const isLoggedIn = Boolean(user);
-    const [authMode, setAuthMode] = useState(null); // null = closed, "login" or "signup"
 
     return (
         <header className="header">
@@ -44,21 +42,21 @@ function Header() {
                     </>
                 ) : (
                     <>
-                        <button className="header-signup-btn" onClick={() => setAuthMode("signup")}>
+                        <button className="header-signup-btn" onClick={() => openAuthModal("signup")}>
                             Sign Up
                         </button>
-                        <button className="header-login-btn" onClick={() => setAuthMode("login")}>
+                        <button className="header-login-btn" onClick={() => openAuthModal("login")}>
                             Log In
                         </button>
                     </>
                 )}
             </div>
 
-            {authMode && (
+            {authModalMode && (
                 <AuthModal
-                    mode={authMode}
-                    onClose={() => setAuthMode(null)}
-                    onSwitchMode={setAuthMode}
+                    mode={authModalMode}
+                    onClose={closeAuthModal}
+                    onSwitchMode={openAuthModal}
                 />
             )}
         </header>
