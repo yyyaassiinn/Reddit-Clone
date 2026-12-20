@@ -242,6 +242,150 @@ a {
   background-size: 400px 400px;
 }
 
+.back-btn {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: none;
+  border: none;
+  color: #ffffff;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.auth-input-with-icon {
+  padding-right: 44px;
+}
+
+.input-icon-btn {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #9ba3a7;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.card-bottom {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.resend-box {
+  text-align: center;
+  font-size: 13px;
+  color: #9ba3a7;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.resend-btn {
+  background: none;
+  border: none;
+  color: #629fff;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+}
+
+.resend-btn:disabled {
+  color: #5c6366;
+  cursor: default;
+}
+
+/* Phone Auth Page */
+.phone-title {
+  width: 80%;
+  align-self: center;
+  line-height: 1.25;
+  margin-top: 20px;
+  margin-bottom: 12px;
+}
+
+.phone-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 80%;
+  align-self: center;
+}
+
+.country-code-pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 56px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: #272c2f;
+  color: #f2f4f5;
+  font-size: 14px;
+  font-weight: 600;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.country-code-pill:focus-within {
+  outline: 1px solid #629fff;
+}
+
+.country-iso {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+}
+
+.country-chevron {
+  font-size: 14px;
+  line-height: 1;
+  margin-top: -3px;
+}
+
+.country-code-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.phone-number-group {
+  width: auto;
+  flex: 1;
+}
+
+.phone-number-group .auth-input {
+  border-radius: 18px;
+  background: #272c2f;
+}
+
+.phone-disclaimer {
+  width: 80%;
+  align-self: center;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #8c969b;
+  margin-top: 4px;
+}
+
+.phone-learn-more {
+  color: #f2f4f5;
+  font-weight: 700;
+}
+
+.phone-error {
+  width: 80%;
+  align-self: center;
+}
+
 /* ===== Icons inside the white buttons ===== */
 .oauth-btn {
   position: relative;

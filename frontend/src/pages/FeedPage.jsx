@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from "react";
 import Feed from "../components/feed/Feed";
 
 
+
 async function getPosts(pageNumber, session, tab, sort) {
     let url = `/api/feed/${tab}?page=${pageNumber}`;
     if (session) url += `&session=${session}`;

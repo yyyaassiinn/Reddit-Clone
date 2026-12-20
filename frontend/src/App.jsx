@@ -12,7 +12,6 @@ import ProfileView from "./components/profile/ProfileView";
 import { profileMock } from "./components/profile/profileMock";
 import CommunityPage from "./pages/CommunityPage";
 import CommunityFeed from "./components/Community/CommunityFeed";
-import { posts } from "./mock/posts";
 import ModQueuePage from "./pages/ModQueuePage";
 import FeedPage from "./pages/FeedPage";
 
