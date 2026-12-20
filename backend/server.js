@@ -20,26 +20,28 @@ const PORT = process.env.PORT || 8888;
 
 // Middleware
 app.use(
-  cors({
-    origin: 'http://localhost:5173',
-    credentials: true,
-  })
+    cors({
+        origin: 'http://localhost:5173',
+        credentials: true,
+    })
 );
+// Profile edits parse image data with their own JSON size limit.
+app.use('/api/profile', require('./routes/profile'));
 app.use(express.json());
 app.use('/api/auth', authRoutes);
 app.use('/api/posts', require('./routes/posts'));
+app.use('/api/moderation', require('./routes/moderation'));
+app.use('/api/communities', require('./routes/communities'));
+app.use('/api/feed', require('./routes/feed'));
+app.use('/api/search', require('./routes/search'));
+app.use('/api/comments', require('./routes/comments'));
 app.use('/api', apiLimiter);
-
-// Health check route
 app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'ok',
-    dbState: mongoose.connection.readyState, // 1 = connected
-  });
+    res.json({ status: 'ok' });
 });
 
 connectDB().then(() => {
-  app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
-  });
+    app.listen(PORT, () => {
+        console.log(`Server running on http://localhost:${PORT}`);
+    });
 });

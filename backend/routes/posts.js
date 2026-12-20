@@ -5,9 +5,45 @@ const Post = require("../models/Post");
 const Community = require("../models/Community");
 const fakeAuth = require("../middleware/fakeAuth");
 const Membership = require("../models/Membership");
+const Vote = require("../models/Vote");
+const { POINTS, bumpAffinity } = require("../utils/affinity");
+
+const VOTE_AFFINITY = {
+  "0:1": POINTS.UPVOTE,
+  "1:0": POINTS.REMOVE_UPVOTE,
+  "0:-1": POINTS.DOWNVOTE,
+  "-1:0": POINTS.REMOVE_DOWNVOTE,
+  "-1:1": POINTS.SWITCH_TO_UP,
+  "1:-1": POINTS.SWITCH_TO_DOWN,
+};
+
+async function setPostVote(userId, postId, value) {
+  const filter = { user: userId, targetType: "Post", target: postId };
+
+  if (value === 0) {
+    const old = await Vote.findOneAndDelete(filter).lean();
+    return old ? old.value : 0;
+  }
+
+  const update = { $set: { value } };
+  try {
+    const old = await Vote.findOneAndUpdate(filter, update, {
+      upsert: true,
+      returnDocument: "before",
+      runValidators: true,
+    }).lean();
+    return old ? old.value : 0;
+  } catch (err) {
+    if (err.code !== 11000) throw err;
+    const old = await Vote.findOneAndUpdate(filter, update, {
+      returnDocument: "before",
+    }).lean();
+    return old ? old.value : 0;
+  }
+}
 
 router.post("/", fakeAuth, async (req, res) => {
-  const { title, body, community, spoiler, nsfw } = req.body;
+  const { title, body, community, spoiler, nsfw, brandAffiliate } = req.body;
 
   if (typeof title !== "string" || !title.trim()) {
     return res.status(400).json({ error: "Title is required" });
@@ -38,12 +74,197 @@ router.post("/", fakeAuth, async (req, res) => {
       community,
       spoiler: Boolean(spoiler),
       nsfw: Boolean(nsfw) || Boolean(exists.mature),
+      brandAffiliate: Boolean(brandAffiliate),
     });
 
     await post.save();
     res.status(201).json(post);
   } catch (error) {
     res.status(400).json({ error: error.message });
+  }
+});
+
+router.put("/:id/vote", fakeAuth, async (req, res) => {
+  const { id } = req.params;
+  const vote = req.body ? req.body.vote : undefined;
+
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(400).json({ error: "Invalid post id" });
+  }
+  if (vote !== 1 && vote !== -1 && vote !== 0) {
+    return res.status(400).json({ error: "vote must be 1, -1 or 0" });
+  }
+
+  try {
+    const post = await Post.findById(id).select("community removed spam").lean();
+    if (!post || post.removed || post.spam) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+
+    const oldVote = await setPostVote(req.user.id, post._id, vote);
+    const delta = vote - oldVote; // -2 .. 2
+
+    let score;
+    if (delta !== 0) {
+      const updated = await Post.findByIdAndUpdate(
+        id,
+        { $inc: { score: delta } },
+        { returnDocument: "after", projection: { score: 1 } },
+      ).lean();
+      score = updated ? updated.score : 0;
+
+      bumpAffinity(req.user.id, post.community, VOTE_AFFINITY[`${oldVote}:${vote}`]);
+    } else {
+      const current = await Post.findById(id).select("score").lean();
+      score = current ? current.score : 0;
+    }
+
+    res.json({ postId: id, vote, score });
+  } catch (error) {
+    console.error(`PUT /api/posts/${id}/vote failed:`, error);
+    res.status(500).json({ error: "Could not save your vote" });
+  }
+});
+
+// AI buttons: ✨ Summarize and 🌐 Translate (to English).
+
+const MIN_SUMMARY_LENGTH = 300;
+const AI_ERROR = "Couldn't reach the AI right now, try again later";
+
+async function askGemini(prompt) {
+  if (!process.env.GEMINI_API_KEY || !process.env.GEMINI_MODEL) {
+    console.error("GEMINI_API_KEY or GEMINI_MODEL is missing from backend/.env");
+    return null;
+  }
+  // 1. Which model to use, from .env
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL}:generateContent`;
+
+  let response;
+  try {
+    response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": process.env.GEMINI_API_KEY,
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          thinkingConfig: { thinkingLevel: "LOW" },
+        },
+      }),
+      signal: AbortSignal.timeout(30000), // give up after 30 seconds
+    });
+  } catch (error) {
+    console.error("Gemini request failed:", error.message);
+    return null;
+  }
+
+  if (!response.ok) {
+    console.error("Gemini error", response.status, await response.text());
+    return null;
+  }
+
+
+  const data = await response.json();
+  const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+  // 6. Send back the clean text, or null if there wasn't any
+  return typeof text === "string" && text.trim() ? text.trim() : null;
+}
+
+
+router.post("/:id/summarize", fakeAuth, async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return res.status(400).json({ error: "Invalid post id" });
+  }
+  try {
+    const post = await Post.findById(id);
+    if (!post) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+    if (post.removed) {
+      return res.status(400).json({ error: "Post has been removed" });
+    }
+    if (post.summary && post.summary.trim().length > 0) {
+      return res.json({ summary: post.summary });
+    }
+    if ((post.body || "").trim().length < MIN_SUMMARY_LENGTH) {
+      return res.status(400).json({ error: "Post is too short to summarize" });
+    }
+
+    const prompt =
+      "Summarize this Reddit post in 2-3 plain sentences. " +
+      "Only use what the post says. No title, no bullet points.\n\n" +
+      `Title: ${post.title}\n\n${post.body}`;
+
+    const summary = await askGemini(prompt);
+    if (!summary) {
+      return res.status(502).json({ error: AI_ERROR });
+    }
+
+    post.summary = summary;
+    await post.save();
+    res.json({ summary });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.post("/:id/translate", fakeAuth, async (req, res) => {
+  const { id } = req.params;
+  if (!mongoose.isObjectIdOrHexString(id)) {
+    return res.status(400).json({ error: "Invalid post id" });
+  }
+  try {
+    const post = await Post.findById(id);
+    if (!post) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+    if (post.removed) {
+      return res.status(400).json({ error: "Post has been removed" });
+    }
+    if (post.translation && post.translation.trim().length > 0) {
+      return res.json({ translation: post.translation });
+    }
+
+    const prompt =
+      "Translate this Reddit post into English. Keep the meaning and tone, " +
+      "and keep the 'Title:' line at the top. Reply with only the translation.\n" +
+      "If the post is already in English, reply with only the word ALREADY_ENGLISH.\n\n" +
+      `Title: ${post.title}\n\n${post.body || ""}`;
+
+    const translation = await askGemini(prompt);
+    if (!translation) {
+      return res.status(502).json({ error: AI_ERROR });
+    }
+    if (translation.includes("ALREADY_ENGLISH")) {
+      return res.status(400).json({ error: "This post is already in English" });
+    }
+
+    post.translation = translation;
+    await post.save();
+    res.json({ translation });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+router.get("/:id", async (req, res) => {
+  const postId = req.params.id;
+  if (!mongoose.isValidObjectId(postId)) {
+    return res.status(400).json({ error: "Invalid post id" });
+  }
+  try {
+    const post = await Post.findById(postId).populate("author", "username avatar").populate("community", "name");
+    if (!post || post.removed) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+
+    res.json(post);
+
+  } catch (error) {
+    res.status(500).json({ error: error.message });
   }
 });
 

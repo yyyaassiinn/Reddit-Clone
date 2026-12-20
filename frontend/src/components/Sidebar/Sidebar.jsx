@@ -1,22 +1,49 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { FiPlus, FiMenu } from "react-icons/fi";
+import { FaRedditAlien } from "react-icons/fa";
 import CreateCommunityModal from "../CreateCommunity/CreateCommunityModal";
 import SidebarSection from "./SidebarSection";
 import SidebarItem from "./SidebarItem";
 import CustomFeedTab from "../CustomFeed/CustomFeedTab";
-import {
-    links,
-    recentCommunities,
-    joinedCommunities,
-    manageCommunitiesLink,
-    resourceLinks,
-} from "./sidebarLinks";
+import { links, manageCommunitiesLink, resourceLinks } from "./sidebarLinks";
+import { getRecentCommunities } from "../../utils/recentCommunities";
 import "./Sidebar.css";
 
 function Sidebar() {
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [isCustomFeedOpen, setIsCustomFeedOpen] = useState(false);
+    const [joined, setJoined] = useState([]);
+    const [recent, setRecent] = useState(getRecentCommunities);
+
+    useEffect(() => {
+        async function loadJoined() {
+            try {
+                const token = localStorage.getItem("token");
+                const res = await fetch("/api/communities/joined", {
+                    headers: token ? { Authorization: `Bearer ${token}` } : {},
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                setJoined(data);
+            } catch {
+                return;
+            }
+        }
+
+        loadJoined();
+        window.addEventListener("communities-changed", loadJoined);
+        return () => window.removeEventListener("communities-changed", loadJoined);
+    }, []);
+
+    useEffect(() => {
+        function loadRecent() {
+            setRecent(getRecentCommunities());
+        }
+
+        window.addEventListener("recent-changed", loadRecent);
+        return () => window.removeEventListener("recent-changed", loadRecent);
+    }, []);
 
     return (
         <nav className={isSidebarOpen ? "sb-sidebar" : "sb-sidebar sb-sidebar--collapsed"}>
@@ -36,7 +63,6 @@ function Sidebar() {
                     </button>
 
                     <SidebarSection title="Games on Reddit">
-                        {/* empty for now */}
                     </SidebarSection>
 
                     <SidebarSection title="Custom Feeds">
@@ -47,19 +73,25 @@ function Sidebar() {
                     </SidebarSection>
 
                     <SidebarSection title="Recent">
-                        {recentCommunities.map((link) => (
-                            <SidebarItem key={link.path} link={link} />
+                        {recent.map((name) => (
+                            <SidebarItem
+                                key={name}
+                                link={{ label: `r/${name}`, path: `/r/${name}`, icon: FaRedditAlien }}
+                            />
                         ))}
                     </SidebarSection>
 
                     <SidebarSection title="Communities">
                         <SidebarItem link={manageCommunitiesLink} />
-                        {joinedCommunities.map((link) => (
-                            <SidebarItem key={link.path} link={link} />
+                        {joined.map((c) => (
+                            <SidebarItem
+                                key={c._id}
+                                link={{ label: `r/${c.name}`, path: `/r/${c.name}`, icon: FaRedditAlien }}
+                            />
                         ))}
                     </SidebarSection>
 
-                    <SidebarSection title="Resources" >
+                    <SidebarSection title="Resources">
                         {resourceLinks.map((link) => (
                             <SidebarItem key={link.path} link={link} />
                         ))}

@@ -1,12 +1,10 @@
-import { Link } from 'react-router-dom';
+import { PiChatCircle } from "react-icons/pi";
 
-function CommentButton({ postId, count }) {
-
+export default function CommentButton({ count, expanded, onClick }) {
     return (
-        <Link to={`/post/${postId}`} className="comment-button">
-            💬 {count}
-        </Link>
+        <button className="comment-button" type="button" onClick={onClick}
+            aria-label={`Comments (${count})`} aria-expanded={expanded}>
+            <PiChatCircle size={18} /> {count}
+        </button>
     );
 }
-
-export default CommentButton;

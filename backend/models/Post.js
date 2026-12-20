@@ -16,7 +16,7 @@ const postSchema = new mongoose.Schema(
     author: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: true,
+      required() { return this.isNew; }, // Account deletion clears this reference.
     },
     community: {
       type: mongoose.Schema.Types.ObjectId,
@@ -60,7 +60,15 @@ const postSchema = new mongoose.Schema(
       type: Boolean,
       default: false,
     },
+    brandAffiliate: {
+      type: Boolean,
+      default: false,
+    },
     summary: {
+      type: String,
+      default: "",
+    },
+    translation: {
       type: String,
       default: "",
     },
@@ -68,4 +76,6 @@ const postSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
+postSchema.index({ community: 1, createdAt: -1 });
+postSchema.index({ createdAt: -1 });
 module.exports = mongoose.model("Post", postSchema);

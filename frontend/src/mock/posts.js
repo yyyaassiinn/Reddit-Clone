@@ -1,4 +1,3 @@
-// TEMP: mock data. Will be replaced by the backend later
 export const posts = [
     {
         _id: "p1",

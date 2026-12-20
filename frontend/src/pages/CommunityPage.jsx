@@ -1,45 +1,90 @@
+import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
-import { communities } from "../mock/communities";
-import { posts } from "../mock/posts";
 import CommunityHeader from "../components/Community/CommunityHeader";
 import CommunitySidebar from "../components/Community/CommunitySidebar";
 import CommunityFeed from "../components/Community/CommunityFeed";
+import { addRecentCommunity } from "../utils/recentCommunities";
 import "./CommunityPage.css";
 
 function CommunityPage() {
     const { name } = useParams();
 
-    // Find the community whose name matches the URL
-    const community = communities.find(
-        (c) => c.name.toLowerCase() === name.toLowerCase()
-    );
+    const [community, setCommunity] = useState(null);
+    const [posts, setPosts] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState("");
 
-    if (!community) {
+    useEffect(() => {
+        let ignore = false;
+
+        async function loadCommunity() {
+            setLoading(true);
+            setError("");
+            setCommunity(null);
+            setPosts([]);
+
+            try {
+                const token = localStorage.getItem("token");
+                const headers = token ? { Authorization: `Bearer ${token}` } : {};
+                const safeName = encodeURIComponent(name);
+
+                const res = await fetch(`/api/communities/${safeName}`, { headers });
+                const data = await res.json();
+                if (ignore) return;
+
+                if (!res.ok) {
+                    setError(data.error || "Something went wrong");
+                    return;
+                }
+                setCommunity(data);
+                addRecentCommunity(data.name);
+
+                const postsRes = await fetch(`/api/communities/${safeName}/posts`, { headers });
+                if (ignore || !postsRes.ok) return;
+                const postsData = await postsRes.json();
+                if (ignore) return;
+                setPosts(postsData.map((post) => ({ ...post, community: { name: data.name }, votes: post.score })));
+            } catch {
+                if (!ignore) setError("Could not reach the server");
+            } finally {
+                if (!ignore) setLoading(false);
+            }
+        }
+
+        loadCommunity();
+
+        return () => { ignore = true; };
+    }, [name]);
+
+    function handleMembershipChange(update) {
+        setCommunity((prev) => ({ ...prev, ...update }));
+    }
+
+    if (loading) {
         return (
             <div className="community-page">
-                <h2>r/{name} doesn't exist</h2>
-                <p>There aren't any communities with that name.</p>
+                <p>Loading...</p>
             </div>
         );
     }
 
-    // Keep only this community's posts
-    const communityPosts = posts.filter(
-        (post) => post.community.toLowerCase() === community.name.toLowerCase()
-    );
+    if (error) {
+        return (
+            <div className="community-page">
+                <h2>{error}</h2>
+            </div>
+        );
+    }
 
     return (
         <div className="community-page">
-            {/* Part 1: Header */}
-            <CommunityHeader community={community} />
+            <CommunityHeader community={community} onMembershipChange={handleMembershipChange} />
 
             <div className="community-page__body">
-                {/* Part 2: Main column */}
                 <div className="community-page__main">
-                    <CommunityFeed posts={communityPosts} />
+                    <CommunityFeed posts={posts} />
                 </div>
 
-                {/* Part 3: Sidebar */}
                 <aside className="community-page__sidebar">
                     <CommunitySidebar community={community} />
                 </aside>

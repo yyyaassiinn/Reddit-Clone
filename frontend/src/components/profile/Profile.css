@@ -617,23 +617,9 @@
   padding-left: 0;
 }
 
-.profile-editor:has(.confirm-modal) {
-  max-width: min(420px, 94vw);
-}
-
-.profile-editor .confirm-modal {
-  position: static;
-  padding: 0;
-  background: transparent;
-}
-
 @media (max-width: 400px) {
   .profile-editor form {
     padding: 16px;
-  }
-
-  .profile-editor .confirm-modal-actions {
-    flex-wrap: wrap;
   }
 }
 
