@@ -4,6 +4,7 @@ import TagsPicker from "./TagsPicker";
 import EditorToolbar from "./EditorToolbar";
 import DraftsMenu from "./DraftsMenu";
 import "./CreatePost.css";
+import {useSearchParams} from "react-router-dom";
 
 // Set to false once the backend has /api/communities and /api/posts
 const USE_MOCK = false;
@@ -33,7 +34,8 @@ export default function CreatePost({ onCreated }) {
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
-
+  const [searchParams] = useSearchParams();
+  const startCommunity = searchParams.get("community");
   const token = localStorage.getItem("token"); // Get the users token from his browser's localStorage.
 
   // Load the avaliable communities
@@ -49,6 +51,13 @@ export default function CreatePost({ onCreated }) {
   }, [token]);
 
   const hasText = post.title.trim() !== "" || post.body.trim() !== "";
+
+   useEffect(() => {
+    if (!startCommunity || communities.length === 0) return;
+    if (post.community) return;
+     const found = communities.find((c) => c.name.toLowerCase() === startCommunity.toLowerCase());
+     if (found) setPost(prev => ({ ...prev, community: found._id }));
+  }, [startCommunity, communities]); 
 
   // give warning before leaving the page if he typed something ,
   useEffect(() => {
