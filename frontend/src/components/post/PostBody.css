@@ -15,7 +15,7 @@
     margin: 0;
     font-size: 14px;
     line-height: 1.5;
-    color: #d7dfe3;
+    color: var(--text-body);
 
     /* cut the preview off after 6 lines, like the feed in your screenshot */
     display: -webkit-box;
