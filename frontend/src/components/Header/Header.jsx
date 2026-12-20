@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { PiChatCircleDots, PiPlusSquare, PiBell, PiSun, PiMoon } from "react-icons/pi";
 import "./Header.css";
 import SearchBar from "./SearchBar";
 import UserMenu from "./UserMenu";
 import AuthModal from "../auth/AuthModal";
+import ChatPanel from "../Chat/ChatPanel";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 
@@ -10,6 +12,7 @@ function Header() {
     const { user, authModalMode, openAuthModal, closeAuthModal } = useAuth();
     const { isDark, toggleTheme } = useTheme();
     const isLoggedIn = Boolean(user);
+    const [isChatOpen, setIsChatOpen] = useState(false);
 
     return (
         <header className="header">
@@ -36,7 +39,11 @@ function Header() {
                             <span className="header-ad-icon">AD</span>
                         </button>
 
-                        <button className="header-icon-btn" title="Open chat">
+                        <button
+                            className="header-icon-btn"
+                            title="Open chat"
+                            onClick={() => setIsChatOpen((prev) => !prev)}
+                        >
                             <PiChatCircleDots />
                         </button>
 
@@ -62,6 +69,10 @@ function Header() {
                     </>
                 )}
             </div>
+
+            {isLoggedIn && isChatOpen && (
+                <ChatPanel onClose={() => setIsChatOpen(false)} />
+            )}
 
             {authModalMode && (
                 <AuthModal
