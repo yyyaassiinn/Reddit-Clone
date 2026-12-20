@@ -4,11 +4,11 @@ import "./Header.css";
 import SearchBar from "./SearchBar";
 import UserMenu from "./UserMenu";
 import AuthModal from "../auth/AuthModal";
-
-// TEMP: no backend login yet. Change to true to see the logged-in header
-const isLoggedIn = false;
+import { useAuth } from "../../context/AuthContext";
 
 function Header() {
+    const { user } = useAuth();
+    const isLoggedIn = Boolean(user);
     const [authMode, setAuthMode] = useState(null); // null = closed, "login" or "signup"
 
     return (

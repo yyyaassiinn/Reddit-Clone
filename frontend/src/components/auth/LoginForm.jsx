@@ -5,11 +5,13 @@ import { useState } from 'react'
 import { FiSmartphone, FiLink, FiEye, FiEyeOff } from 'react-icons/fi'
 import { FaApple } from 'react-icons/fa'
 import { LuX } from 'react-icons/lu'
+import { useAuth } from '../../context/AuthContext'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8888';
 
 function LoginForm({ isCloseable = false, onClose, onSwitch }) {
     const navigate = useNavigate();
+    const { loginSession } = useAuth();
     const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
@@ -38,7 +40,7 @@ function LoginForm({ isCloseable = false, onClose, onSwitch }) {
                 setError(data.error || 'Invalid username/email or password.');
                 return;
             }
-            localStorage.setItem('token', data.accessToken);
+            loginSession(data.accessToken, data.user);
             onClose?.();
             navigate('/');
         } catch {
@@ -63,7 +65,7 @@ function LoginForm({ isCloseable = false, onClose, onSwitch }) {
                 setError(data.error || 'Unable to log in with Google.');
                 return;
             }
-            localStorage.setItem('token', data.accessToken);
+            loginSession(data.accessToken, data.user);
             onClose?.();
             navigate('/');
         } catch {

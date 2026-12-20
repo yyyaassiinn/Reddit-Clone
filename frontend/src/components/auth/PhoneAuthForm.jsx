@@ -1,13 +1,14 @@
 import '../../App.css'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 import {
     getFirebaseAuth,
     RecaptchaVerifier,
     signInWithPhoneNumber,
 } from '../../config/firebase'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8888';
 
 const COUNTRY_CODES = [
     { iso: 'EG', dial: '+20' },
@@ -21,6 +22,7 @@ const COUNTRY_CODES = [
 
 function PhoneAuthForm() {
     const navigate = useNavigate();
+    const { loginSession } = useAuth();
     const [step, setStep] = useState(1); // 1: enter phone, 2: enter SMS code
     const [countryDial, setCountryDial] = useState('+20');
     const [phoneInput, setPhoneInput] = useState('');
@@ -128,7 +130,7 @@ function PhoneAuthForm() {
                 return;
             }
 
-            localStorage.setItem('token', data.accessToken);
+            loginSession(data.accessToken, data.user);
             navigate('/');
         } catch {
             setError('Invalid or expired verification code.');

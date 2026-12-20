@@ -5,8 +5,9 @@ import { useEffect, useState } from 'react'
 import { FiSmartphone, FiEye, FiEyeOff } from 'react-icons/fi'
 import { FaApple } from 'react-icons/fa'
 import { LuX } from 'react-icons/lu'
+import { useAuth } from '../../context/AuthContext'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8888';
 
 const ADJECTIVES = ['Strong', 'Clever', 'Brave', 'Swift', 'Calm', 'Bold', 'Bright', 'Sharp'];
 const NOUNS = ['Baseball', 'Falcon', 'River', 'Summit', 'Cedar', 'Comet', 'Anchor', 'Beacon'];
@@ -20,6 +21,7 @@ function generateRandomUsername() {
 
 function SignupForm({ isCloseable = false, onClose, onSwitch }) {
     const navigate = useNavigate();
+    const { loginSession } = useAuth();
     const [step, setStep] = useState(1); // 1: email, 2: verification, 3: username & password
     const [email, setEmail] = useState('');
     const [code, setCode] = useState('');
@@ -126,7 +128,7 @@ function SignupForm({ isCloseable = false, onClose, onSwitch }) {
                 setError(data.error || 'Unable to complete signup.');
                 return;
             }
-            localStorage.setItem('token', data.accessToken);
+            loginSession(data.accessToken, data.user);
             onClose?.();
             navigate('/');
         } catch {
@@ -151,7 +153,7 @@ function SignupForm({ isCloseable = false, onClose, onSwitch }) {
                 setError(data.error || 'Unable to sign up with Google.');
                 return;
             }
-            localStorage.setItem('token', data.accessToken);
+            loginSession(data.accessToken, data.user);
             onClose?.();
             navigate('/');
         } catch {
