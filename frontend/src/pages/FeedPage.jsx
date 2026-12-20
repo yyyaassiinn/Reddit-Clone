@@ -106,7 +106,7 @@ function FeedPage() {
                     <option value="top">Top</option>
                 </select>
             )}
-            <Feed posts={posts} />
+            <Feed posts={posts} onPostsChange={setPosts} />
 
             {loading && <p className="feed-status">Loading...</p>}
 

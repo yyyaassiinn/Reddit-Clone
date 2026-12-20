@@ -1,6 +1,8 @@
 .post-header {
     display: flex;
     align-items: center;
+    flex-wrap: wrap;
+    overflow-wrap: anywhere;
     gap: 8px;
     margin-bottom: 8px;
     font-size: 12px;
@@ -12,7 +14,9 @@
     color: var(--text);
 }
 
-/* pushes the Join button to the far right */
-.post-header .join-button {
+.post-header .edit-delete-menu {
     margin-left: auto;
+}
+.post-header .edit-delete-menu-dropdown {
+    inset: calc(100% + 4px) 0 auto auto;
 }

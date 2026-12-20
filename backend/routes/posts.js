@@ -7,6 +7,7 @@ const fakeAuth = require("../middleware/fakeAuth");
 const authMiddleware = require("../middleware/authMiddleware");
 const Membership = require("../models/Membership");
 const Vote = require("../models/Vote");
+const withTransaction = require("../utils/withTransaction");
 const { POINTS, bumpAffinity } = require("../utils/affinity");
 
 const VOTE_AFFINITY = {
@@ -96,6 +97,65 @@ router.post("/", authMiddleware, async (req, res) => {
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
+});
+
+async function ownedPost(req, res, next) {
+  const { id } = req.params;
+  if (!mongoose.isValidObjectId(id)) {
+    return res.status(400).json({ error: "Invalid post id" });
+  }
+  const post = await Post.findById(id).select("author body removed spam deletedAt editedAt");
+  if (!post || post.deletedAt) {
+    return res.status(404).json({ error: "Post not found" });
+  }
+  if (!req.user.id.equals(post.author)) {
+    return res.status(403).json({ error: "You can only change your own posts" });
+  }
+  req.post = post;
+  next();
+}
+
+router.patch("/:id", authMiddleware, ownedPost, async (req, res) => {
+  const post = req.post;
+  if (post.removed || post.spam) {
+    return res.status(403).json({ error: "Removed posts cannot be edited" });
+  }
+  if (typeof req.body?.body !== "string" || Object.keys(req.body).length !== 1) {
+    return res.status(400).json({ error: "Only the post text can be edited" });
+  }
+  const body = req.body.body.trim();
+  const limit = Post.schema.path("body").options.maxlength;
+  if (!body || body.length > limit) {
+    return res.status(400).json({ error: `Post text must be 1 to ${limit} characters` });
+  }
+  if (body === post.body) return res.json({ body, editedAt: post.editedAt });
+
+  const updated = await Post.findOneAndUpdate(
+    { _id: post._id, author: req.user.id, removed: { $ne: true }, spam: { $ne: true } },
+    { body, editedAt: new Date(), summary: "", translation: "" },
+    { returnDocument: "after", projection: { body: 1, editedAt: 1 } }
+  );
+  if (!updated) return res.status(404).json({ error: "Post not found" });
+  res.json(updated);
+});
+
+router.delete("/:id", authMiddleware, ownedPost, async (req, res) => {
+  // Keep the post ID for existing comment threads. Moderators cannot restore deleted content.
+  const deleted = await withTransaction(async session => {
+    const result = await Post.updateOne(
+      { _id: req.post._id, author: req.user.id, deletedAt: null },
+      {
+        author: null, title: "[deleted]", body: "", image: "", summary: "", translation: "",
+        removed: true, locked: true, approved: false, score: 0, deletedAt: new Date(),
+      },
+      { session }
+    );
+    if (!result.matchedCount) return false;
+    await Vote.deleteMany({ targetType: "Post", target: req.post._id }, { session });
+    return true;
+  });
+  if (!deleted) return res.status(404).json({ error: "Post not found" });
+  res.sendStatus(204);
 });
 
 router.put("/:id/vote", authMiddleware, async (req, res) => {
@@ -188,6 +248,18 @@ async function askGemini(prompt) {
 }
 
 
+// A slow AI response must not restore text from a deleted or earlier version.
+async function saveGeneratedText(post, fields, res) {
+  const result = await Post.updateOne(
+    { _id: post._id, body: post.body, removed: { $ne: true }, deletedAt: null },
+    fields
+  );
+  if (!result.matchedCount) {
+    return res.status(409).json({ error: "The post changed. Refresh and try again." });
+  }
+  res.json(fields);
+}
+
 router.post("/:id/summarize", fakeAuth, async (req, res) => {
   const { id } = req.params;
   if (!mongoose.isObjectIdOrHexString(id)) {
@@ -218,9 +290,7 @@ router.post("/:id/summarize", fakeAuth, async (req, res) => {
       return res.status(502).json({ error: AI_ERROR });
     }
 
-    post.summary = summary;
-    await post.save();
-    res.json({ summary });
+    await saveGeneratedText(post, { summary }, res);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
@@ -257,9 +327,7 @@ router.post("/:id/translate", fakeAuth, async (req, res) => {
       return res.status(400).json({ error: "This post is already in English" });
     }
 
-    post.translation = translation;
-    await post.save();
-    res.json({ translation });
+    await saveGeneratedText(post, { translation }, res);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

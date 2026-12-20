@@ -13,6 +13,8 @@ const postSchema = new mongoose.Schema(
       default: "",
       maxlength: 40000,
     },
+    editedAt: Date,
+    deletedAt: Date,
     author: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",

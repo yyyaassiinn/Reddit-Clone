@@ -1,12 +1,12 @@
 import { useState } from "react";
 import "./PostBody.css";
-function PostBody({ post }) {
+function PostBody({ post, children }) {
     const [showImage, setShowImage] = useState(false);
     const hideImage = (post.spoiler || post.nsfw) && !showImage;
 
     return (<div className="post-body">
         <h3>{post.title}</h3>
-        <p>{post.body}</p>
+        {children || <p>{post.body}</p>}
         {post.image && (
             <img
                 src={post.image}
