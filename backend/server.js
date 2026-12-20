@@ -14,6 +14,8 @@ require('./models/Membership');
 require('./models/Post');
 require('./models/Comment');
 require('./models/Vote');
+require('./models/Conversation');
+require('./models/Message');
 
 const app = express();
 const PORT = process.env.PORT || 8888;
@@ -27,7 +29,7 @@ app.use(
 );
 // Profile edits parse image data with their own JSON size limit.
 app.use('/api/profile', require('./routes/profile'));
-app.use(express.json());
+app.use(express.json({ limit: "2mb" }));
 app.use('/api/auth', authRoutes);
 app.use('/api/posts', require('./routes/posts'));
 app.use('/api/moderation', require('./routes/moderation'));
@@ -35,6 +37,7 @@ app.use('/api/communities', require('./routes/communities'));
 app.use('/api/feed', require('./routes/feed'));
 app.use('/api/search', require('./routes/search'));
 app.use('/api/comments', require('./routes/comments'));
+app.use('/api/chats', require('./routes/chats'));
 app.use('/api', apiLimiter);
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });

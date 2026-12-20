@@ -4,8 +4,8 @@ import { useAuth } from "../../context/AuthContext";
 
 const DEBOUNCE_MS = 500;
 
-function sendVote(postId, vote, token, keepalive = false) {
-    return fetch(`/api/posts/${postId}/vote`, {
+function sendVote(voteUrl, vote, token, keepalive = false) {
+    return fetch(voteUrl, {
         method: 'PUT',
         headers: {
             'Content-Type': 'application/json',
@@ -16,7 +16,7 @@ function sendVote(postId, vote, token, keepalive = false) {
     });
 }
 
-function VoteButtons({ postId, initialScore = 0, initialVote = 0 }) {
+function VoteButtons({ voteUrl, initialScore = 0, initialVote = 0 }) {
     const { user, token, openAuthModal } = useAuth();
     const [upVote, setUpVote] = useState(initialVote === 1);
     const [downVote, setDownVote] = useState(initialVote === -1);
@@ -38,7 +38,7 @@ function VoteButtons({ postId, initialScore = 0, initialVote = 0 }) {
         if (finalVote === lastSyncedVoteRef.current) return; // nothing changed
 
         try {
-            const res = await sendVote(postId, finalVote, token);
+            const res = await sendVote(voteUrl, finalVote, token);
             if (!res.ok) throw new Error(`Vote failed (${res.status})`);
             lastSyncedVoteRef.current = finalVote;
         } catch (err) {
@@ -50,10 +50,10 @@ function VoteButtons({ postId, initialScore = 0, initialVote = 0 }) {
         return () => {
             if (timerRef.current && currentVoteRef.current !== lastSyncedVoteRef.current) {
                 clearTimeout(timerRef.current);
-                sendVote(postId, currentVoteRef.current, token, true);
+                sendVote(voteUrl, currentVoteRef.current, token, true);
             }
         };
-    }, [postId, token]);
+    }, [voteUrl, token]);
 
     function handleUpVote() {
         if (!user) {

@@ -2,8 +2,8 @@ const express = require("express");
 const Post = require("../models/Post");
 const Community = require("../models/Community");
 const Membership = require("../models/Membership");
-const fakeAuth = require("../middleware/fakeAuth");
 const authMiddleware = require("../middleware/authMiddleware");
+const optionalAuth = require("../middleware/optionalAuth");
 
 const router = express.Router();
 
@@ -26,8 +26,8 @@ router.post("/", authMiddleware, async (req, res) => {
       topic,
       type,
       mature,
-      creator: req.user.id, // from fakeAuth, never from the body
-      memberCount: 1, // the creator is the first member
+      creator: req.user.id, 
+      memberCount: 1, 
       rules: DEFAULT_RULES,
     });
 
@@ -62,9 +62,9 @@ router.post("/", authMiddleware, async (req, res) => {
 });
 
 // GET /api/communities → communities the user can post in (public + the ones they joined)
-router.get("/", fakeAuth, async (req, res) => {
+router.get("/", optionalAuth, async (req, res) => {
   try {
-    const memberships = await Membership.find({ user: req.user.id });
+    const memberships = req.user ? await Membership.find({ user: req.user.id }) : [];
     const joinedIds = memberships.map((m) => m.community);
     const communities = await Community.find({
       $or: [
@@ -84,7 +84,7 @@ router.get("/", fakeAuth, async (req, res) => {
 
 // GET /api/communities/joined → the communities the current user joined (for the sidebar)
 // Must stay ABOVE "/:name", or "joined" would be treated as a community name
-router.get("/joined", fakeAuth, async (req, res) => {
+router.get("/joined", authMiddleware, async (req, res) => {
   try {
     const memberships = await Membership.find({ user: req.user.id });
     const joinedIds = memberships.map((m) => m.community);
@@ -168,15 +168,17 @@ router.delete("/:name/join", authMiddleware, async (req, res) => {
 
 // GET /api/communities/:name/posts → the community's posts, newest first
 // Moderators (the creator) also get removed posts; everyone else doesn't.
-router.get("/:name/posts", fakeAuth, async (req, res) => {
+router.get("/:name/posts", optionalAuth, async (req, res) => {
   try {
     const community = await Community.findOne({ nameLower: req.params.name.toLowerCase() });
     if (!community) {
       return res.status(404).json({ error: `r/${req.params.name} doesn't exist` });
     }
 
-    const isModerator = String(community.creator) === String(req.user.id);
-    const membership = await Membership.findOne({ user: req.user.id, community: community._id });
+    const isModerator = Boolean(req.user) && String(community.creator) === String(req.user.id);
+    const membership = req.user
+      ? await Membership.findOne({ user: req.user.id, community: community._id })
+      : null;
     const isJoined = Boolean(membership);
 
     // Same rule as GET /:name
@@ -202,7 +204,7 @@ router.get("/:name/posts", fakeAuth, async (req, res) => {
 });
 
 // GET /api/communities/:name → everything the community page needs
-router.get("/:name", fakeAuth, async (req, res) => {
+router.get("/:name", optionalAuth, async (req, res) => {
   try {
     // Find it by the lowercase name, so any capitals in the URL work
     const community = await Community.findOne({ nameLower: req.params.name.toLowerCase() });
@@ -211,9 +213,11 @@ router.get("/:name", fakeAuth, async (req, res) => {
     }
 
     // Is the current user a member? The moderator (the creator)?
-    const membership = await Membership.findOne({ user: req.user.id, community: community._id });
+    const membership = req.user
+      ? await Membership.findOne({ user: req.user.id, community: community._id })
+      : null;
     const isJoined = Boolean(membership);
-    const isModerator = String(community.creator) === String(req.user.id);
+    const isModerator = Boolean(req.user) && String(community.creator) === String(req.user.id);
 
     // Private communities are only visible to members and moderators
     if (community.type === "private" && !isJoined && !isModerator) {

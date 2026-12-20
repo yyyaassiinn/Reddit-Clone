@@ -15,10 +15,13 @@ function LoginForm({ isCloseable = false, onClose, onSwitch }) {
     const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    const [googleSignupToken, setGoogleSignupToken] = useState('');
+    const [googleUsername, setGoogleUsername] = useState('');
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
 
     const isFormValid = identifier.trim() !== '' && password.length >= 8;
+    const isGoogleUsernameValid = googleUsername.trim().length >= 3 && googleUsername.trim().length <= 20;
 
     async function handleSubmit(event) {
         event.preventDefault();
@@ -65,6 +68,11 @@ function LoginForm({ isCloseable = false, onClose, onSwitch }) {
                 setError(data.error || 'Unable to log in with Google.');
                 return;
             }
+            if (data.needsUsername && data.googleSignupToken) {
+                setGoogleSignupToken(data.googleSignupToken);
+                setGoogleUsername(data.suggestedUsername || '');
+                return;
+            }
             loginSession(data.accessToken, data.user);
             onClose?.();
             navigate('/');
@@ -73,6 +81,87 @@ function LoginForm({ isCloseable = false, onClose, onSwitch }) {
         } finally {
             setLoading(false);
         }
+    }
+
+    async function handleCompleteGoogleSignup(event) {
+        event.preventDefault();
+        if (!isGoogleUsernameValid || loading) return;
+
+        setError('');
+        setLoading(true);
+        try {
+            const res = await fetch(`${API_BASE_URL}/api/auth/google/complete`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    googleSignupToken,
+                    username: googleUsername.trim(),
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) {
+                setError(data.error || 'Unable to complete Google signup.');
+                return;
+            }
+            loginSession(data.accessToken, data.user);
+            onClose?.();
+            navigate('/');
+        } catch {
+            setError('Network error. Please try again.');
+        } finally {
+            setLoading(false);
+        }
+    }
+
+    if (googleSignupToken) {
+        return (
+            <form className="auth-card" onSubmit={handleCompleteGoogleSignup}>
+                <button
+                    type="button"
+                    className="back-btn"
+                    aria-label="Go back"
+                    onClick={() => {
+                        setError('');
+                        setGoogleSignupToken('');
+                    }}
+                >
+                    ←
+                </button>
+                {isCloseable && (
+                    <button type="button" className="close-btn" onClick={onClose} aria-label="Close">
+                        <LuX size={20} />
+                    </button>
+                )}
+                <div className="card-top">
+                    <h1>Create your username</h1>
+                    <p className="subtitle">
+                        Reddit is anonymous, so your username is what you&apos;ll go by here. Choose wisely—because once you get a name, you can&apos;t change it.
+                    </p>
+                    <div className="input-group">
+                        <input
+                            key="google-login-username"
+                            type="text"
+                            id="google-username"
+                            autoComplete="username"
+                            placeholder=" "
+                            value={googleUsername}
+                            onChange={(e) => setGoogleUsername(e.target.value)}
+                            className='auth-input'
+                            minLength={3}
+                            maxLength={20}
+                            required
+                        />
+                        <label htmlFor="google-username" className="auth-label">
+                            Username<span className="required">*</span>
+                        </label>
+                    </div>
+                    {error && <p className="error-text">{error}</p>}
+                </div>
+                <button type="submit" className="submit-btn" disabled={!isGoogleUsernameValid || loading}>
+                    {loading ? 'Creating account...' : 'Continue'}
+                </button>
+            </form>
+        );
     }
 
     return (

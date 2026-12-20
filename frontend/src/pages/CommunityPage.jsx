@@ -4,10 +4,12 @@ import CommunityHeader from "../components/Community/CommunityHeader";
 import CommunitySidebar from "../components/Community/CommunitySidebar";
 import CommunityFeed from "../components/Community/CommunityFeed";
 import { addRecentCommunity } from "../utils/recentCommunities";
+import { useAuth } from "../context/AuthContext";
 import "./CommunityPage.css";
 
 function CommunityPage() {
     const { name } = useParams();
+    const { token } = useAuth();
 
     const [community, setCommunity] = useState(null);
     const [posts, setPosts] = useState([]);
@@ -24,7 +26,6 @@ function CommunityPage() {
             setPosts([]);
 
             try {
-                const token = localStorage.getItem("token");
                 const headers = token ? { Authorization: `Bearer ${token}` } : {};
                 const safeName = encodeURIComponent(name);
 
@@ -54,7 +55,7 @@ function CommunityPage() {
         loadCommunity();
 
         return () => { ignore = true; };
-    }, [name]);
+    }, [name, token]);
 
     function handleMembershipChange(update) {
         setCommunity((prev) => ({ ...prev, ...update }));

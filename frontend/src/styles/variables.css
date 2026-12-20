@@ -1,16 +1,41 @@
 :root {
     --bg: #0e1113;
     --surface: #1a1d1f;
+    --surface-elevated: #181c1f;
     --pill: #2a3236;
     --pill-hover: #333d42;
+    --hover: rgba(255, 255, 255, 0.1);
     --border: #2b3236;
+    --border-strong: rgba(255, 255, 255, 0.2);
     --text: #eef1f3;
+    --text-body: #d7dfe3;
     --text-muted: #8ba2ad;
+    --shadow: rgba(0, 0, 0, 0.6);
     --upvote: #ff4500;
     --downvote: #7193ff;
+    color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+    --bg: #ffffff;
+    --surface: #f6f7f8;
+    --surface-elevated: #ffffff;
+    --pill: #eaedef;
+    --pill-hover: #dce1e4;
+    --hover: rgba(0, 0, 0, 0.06);
+    --border: #d8dfe4;
+    --border-strong: rgba(0, 0, 0, 0.14);
+    --text: #1c1c1c;
+    --text-body: #2e373d;
+    --text-muted: #576f76;
+    --shadow: rgba(0, 0, 0, 0.15);
+    --upvote: #ff4500;
+    --downvote: #5a75cc;
+    color-scheme: light;
 }
 
 body {
     margin: 0;
     background: var(--bg);
+    color: var(--text);
 }

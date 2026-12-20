@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext";
 
-function CommentForm({ postId, comment, onSave, onCancel }) {
+function CommentForm({ postId, parentId = null, comment, placeholder, onSave, onCancel }) {
     const { user, token, openAuthModal } = useAuth();
     const [text, setText] = useState(comment?.body ?? "");
     const [saving, setSaving] = useState(false);
@@ -18,13 +18,16 @@ function CommentForm({ postId, comment, onSave, onCancel }) {
         setError("");
         try {
             const path = comment ? comment._id : `posts/${postId}`;
+            const payload = comment
+                ? { body: text.trim() }
+                : { body: text.trim(), ...(parentId ? { parent: parentId } : {}) };
             const response = await fetch(`/api/comments/${path}`, {
                 method: comment ? "PATCH" : "POST",
                 headers: {
                     "Content-Type": "application/json",
                     ...(token ? { Authorization: `Bearer ${token}` } : {}),
                 },
-                body: JSON.stringify({ body: text.trim() }),
+                body: JSON.stringify(payload),
             });
             const data = await response.json();
             if (!response.ok) {
@@ -59,18 +62,18 @@ function CommentForm({ postId, comment, onSave, onCancel }) {
     return (
         <form className="comment-form" onSubmit={submit}>
             <textarea
-                aria-label={comment ? "Edit comment" : "Add a comment"}
-                placeholder="Add a comment..."
-                autoFocus={!!comment}
+                aria-label={comment ? "Edit comment" : parentId ? "Reply to comment" : "Add a comment"}
+                placeholder={placeholder || (parentId ? "Write a reply..." : "Add a comment...")}
+                autoFocus={Boolean(comment || parentId)}
                 value={text}
                 disabled={saving}
                 onChange={(event) => setText(event.target.value)}
             />
             {error && <p role="alert">{error}</p>}
             <div className="comment-actions">
-                {comment && <button type="button" onClick={onCancel} disabled={saving}>Cancel</button>}
+                {(comment || onCancel) && <button type="button" onClick={onCancel} disabled={saving}>Cancel</button>}
                 <button type="submit" disabled={saving || !text.trim() || text.trim() === comment?.body}>
-                    {saving ? "Saving…" : comment ? "Save" : "Submit"}
+                    {saving ? "Saving…" : comment ? "Save" : parentId ? "Reply" : "Submit"}
                 </button>
             </div>
         </form>

@@ -7,8 +7,8 @@
     height: calc(100vh - 56px);
     width: 272px;
     flex-shrink: 0;
-    background-color: #0e1113;
-    border-right: 1px solid #2a3236;
+    background-color: var(--bg);
+    border-right: 1px solid var(--border);
     font-family: "Reddit Sans", sans-serif;
     transition: width 0.2s ease;
 }
@@ -39,9 +39,9 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    border: 1px solid #5c6c74;
-    background-color: #0e1113;
-    color: #f2f4f5;
+    border: 1px solid var(--border-strong);
+    background-color: var(--bg);
+    color: var(--text);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -51,7 +51,7 @@
 }
 
 .sb-toggle:hover {
-    background-color: #1a1f22;
+    background-color: var(--surface);
 }
 
 /* ===== One row (links and buttons) ===== */
@@ -66,7 +66,7 @@
     border: none;
     border-radius: 8px;
     background: none;
-    color: #eef1f3;
+    color: var(--text);
     font-family: "Reddit Sans", sans-serif;
     font-size: 14px;
     font-weight: 400;
@@ -77,11 +77,11 @@
 }
 
 .sb-item:hover {
-    background-color: #181c1f;
+    background-color: var(--surface);
 }
 
 .sb-item.active {
-    background-color: #2a3236;
+    background-color: var(--pill);
 }
 
 .sb-icon {
@@ -92,7 +92,7 @@
 /* ===== Divider line ===== */
 .sb-divider {
     border: none;
-    border-top: 1px solid #2a3236;
+    border-top: 1px solid var(--border);
     margin: 12px 0;
 }
 
@@ -108,7 +108,7 @@
     border: none;
     border-radius: 8px;
     background: none;
-    color: #8ba2ad;
+    color: var(--text-muted);
     font-family: "Reddit Sans", sans-serif;
     font-size: 12px;
     font-weight: 400;
@@ -118,10 +118,10 @@
 }
 
 .sb-section-title:hover {
-    background-color: #181c1f;
+    background-color: var(--surface);
 }
 
 .sb-arrow {
     font-size: 20px;
-    color: #b7cad4;
+    color: var(--text-muted);
 }
