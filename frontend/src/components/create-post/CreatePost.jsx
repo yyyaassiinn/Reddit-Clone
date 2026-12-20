@@ -4,7 +4,8 @@ import TagsPicker from "./TagsPicker";
 import EditorToolbar from "./EditorToolbar";
 import DraftsMenu from "./DraftsMenu";
 import "./CreatePost.css";
-import {useSearchParams} from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 // Set to false once the backend has /api/communities and /api/posts
 const USE_MOCK = false;
@@ -36,10 +37,11 @@ export default function CreatePost({ onCreated }) {
   const [loading, setLoading] = useState(false);
   const [searchParams] = useSearchParams();
   const startCommunity = searchParams.get("community");
-  const token = localStorage.getItem("token"); // Get the users token from his browser's localStorage.
+  const { user, token, loading: authLoading, openAuthModal } = useAuth();
 
   // Load the avaliable communities
   useEffect(() => {
+    if (!user) return;
     if (USE_MOCK) return setCommunities(MOCK_COMMUNITIES);
     fetch("/api/communities", { headers: { Authorization: `Bearer ${token}` } })
       .then((r) => r.json())
@@ -48,7 +50,7 @@ export default function CreatePost({ onCreated }) {
         else setError(data.error || "Could not load communities");
       })
       .catch(() => setError("Could not load communities"));
-  }, [token]);
+  }, [token, user]);
 
   const hasText = post.title.trim() !== "" || post.body.trim() !== "";
 
@@ -149,6 +151,25 @@ export default function CreatePost({ onCreated }) {
 
   // The Post button only works when there's a community and a title
   const canPost = post.community && post.title.trim() && !loading;
+
+  if (!authLoading && !user) {
+    return (
+      <div className="cp-page">
+        <div className="cp-header">
+          <h1>Create post</h1>
+        </div>
+        <p className="cp-hint">You need to log in or sign up to create a post.</p>
+        <div className="cp-actions">
+          <button type="button" className="cp-btn" onClick={() => openAuthModal("signup")}>
+            Sign Up
+          </button>
+          <button type="button" className="cp-btn cp-btn--blue" onClick={() => openAuthModal("login")}>
+            Log In
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <form className="cp-page" onSubmit={handleSubmit}>

@@ -7,9 +7,11 @@ import SidebarItem from "./SidebarItem";
 import CustomFeedTab from "../CustomFeed/CustomFeedTab";
 import { links, manageCommunitiesLink, resourceLinks } from "./sidebarLinks";
 import { getRecentCommunities } from "../../utils/recentCommunities";
+import { useAuth } from "../../context/AuthContext";
 import "./Sidebar.css";
 
 function Sidebar() {
+    const { user, openAuthModal } = useAuth();
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [isCustomFeedOpen, setIsCustomFeedOpen] = useState(false);
@@ -57,7 +59,16 @@ function Sidebar() {
                         <SidebarItem key={link.path} link={link} />
                     ))}
 
-                    <button className="sb-item" onClick={() => setIsCreateOpen(true)}>
+                    <button
+                        className="sb-item"
+                        onClick={() => {
+                            if (!user) {
+                                openAuthModal("login");
+                                return;
+                            }
+                            setIsCreateOpen(true);
+                        }}
+                    >
                         <FiPlus className="sb-icon" />
                         Start a community
                     </button>

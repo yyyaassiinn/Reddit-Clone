@@ -7,6 +7,7 @@ export function AuthProvider({ children }) {
   const [token, setToken] = useState(() => localStorage.getItem('token'));
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(() => Boolean(localStorage.getItem('token')));
+  const [authModalMode, setAuthModalMode] = useState(null); // null | 'login' | 'signup'
 
   useEffect(() => {
     if (!token) {
@@ -55,6 +56,7 @@ export function AuthProvider({ children }) {
   function loginSession(accessToken, userData) {
     localStorage.setItem('token', accessToken);
     setToken(accessToken);
+    setAuthModalMode(null);
     if (userData) {
       setUser(userData);
     }
@@ -66,8 +68,27 @@ export function AuthProvider({ children }) {
     setUser(null);
   }
 
+  function openAuthModal(mode = 'login') {
+    setAuthModalMode(mode);
+  }
+
+  function closeAuthModal() {
+    setAuthModalMode(null);
+  }
+
   return (
-    <AuthContext.Provider value={{ user, token, loading, loginSession, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        loading,
+        authModalMode,
+        openAuthModal,
+        closeAuthModal,
+        loginSession,
+        logout,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );

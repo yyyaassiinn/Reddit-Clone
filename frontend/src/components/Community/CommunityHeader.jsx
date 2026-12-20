@@ -3,14 +3,20 @@ import { FiPlus, FiBell, FiMoreHorizontal } from "react-icons/fi";
 import { FaRedditAlien } from "react-icons/fa";
 import "./CommunityHeader.css";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 function CommunityHeader({ community, onMembershipChange }) {
+    const { user, openAuthModal } = useAuth();
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
       const navigate = useNavigate();
 
     async function handleJoinClick() {
+        if (!user) {
+            openAuthModal("login");
+            return;
+        }
         setLoading(true);
         setError("");
 
@@ -49,7 +55,13 @@ function CommunityHeader({ community, onMembershipChange }) {
 
                 <div className="ch-actions">
                 <button className="ch-btn"
-                        onClick={() => navigate(`/submit?community=${encodeURIComponent(community.name)}`)}>
+                        onClick={() => {
+                            if (!user) {
+                                openAuthModal("login");
+                                return;
+                            }
+                            navigate(`/submit?community=${encodeURIComponent(community.name)}`);
+                        }}>
                         <FiPlus /> Create Post
                     </button>
 
