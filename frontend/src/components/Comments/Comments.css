@@ -124,10 +124,22 @@
     margin-left: 36px;
 }
 
+.comment-footer {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0 0 36px;
+}
+
+.comment-footer .vote-buttons {
+    height: 30px;
+    background: transparent;
+    padding: 0;
+}
+
 .comment-controls {
     position: relative;
     width: fit-content;
-    margin: 4px 0 0 28px;
 }
 
 .comment-options,

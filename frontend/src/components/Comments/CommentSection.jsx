@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import Comment from "./Comment";
 import CommentForm from "./CommentForm";
+import { useAuth } from "../../context/AuthContext";
 import "./Comments.css";
 
 function CommentSection({ postId, onCountChange, children }) {
+    const { token } = useAuth();
     const [comments, setComments] = useState(null);
     const [error, setError] = useState("");
 
@@ -12,7 +14,10 @@ function CommentSection({ postId, onCountChange, children }) {
         const url = postId ? `/api/comments/posts/${postId}` : "/api/profile/comments";
         async function loadComments() {
             try {
-                const response = await fetch(url, { signal: controller.signal });
+                const response = await fetch(url, {
+                    signal: controller.signal,
+                    headers: token ? { Authorization: `Bearer ${token}` } : {},
+                });
                 if (!response.ok) throw new Error();
                 setComments(await response.json());
             } catch {
@@ -21,7 +26,7 @@ function CommentSection({ postId, onCountChange, children }) {
         }
         loadComments();
         return () => controller.abort();
-    }, [postId]);
+    }, [postId, token]);
 
     function addComment(comment) {
         setComments(previous => [comment, ...previous]);

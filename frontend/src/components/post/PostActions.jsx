@@ -12,7 +12,7 @@ function PostActions({ post }) {
     return (
         <>
             <div className="post-actions">
-                <VoteButtons postId={post._id} initialScore={post.score} initialVote={post.myVote} />
+                <VoteButtons voteUrl={`/api/posts/${post._id}/vote`} initialScore={post.score} initialVote={post.myVote} />
                 <CommentButton count={count} expanded={open} onClick={() => setOpen(!open)} />
                 <ShareButton postId={post._id} />
             </div>

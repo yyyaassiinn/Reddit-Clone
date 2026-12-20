@@ -1,6 +1,16 @@
 .vote-buttons {
-    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
     gap: 2px;
+    height: 36px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border: none;
+    border-radius: 999px;
+    background: var(--pill);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
     cursor: default;
 }
 
