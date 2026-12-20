@@ -102,8 +102,14 @@ router.get("/posts/:postId", fakeAuth, async (req, res) => {
 
 router.post("/posts/:postId", authMiddleware, validateBody, async (req, res) => {
     const postId = req.params.postId;
+    const rawParent = req.body?.parent;
+    const parentId = rawParent ? String(rawParent) : null;
+
     if (!mongoose.isValidObjectId(postId)) {
         return res.status(400).json({ error: "Invalid post id" });
+    }
+    if (parentId && !mongoose.isValidObjectId(parentId)) {
+        return res.status(400).json({ error: "Invalid parent comment id" });
     }
     try {
         const post = await Post.findById(postId);
@@ -113,8 +119,19 @@ router.post("/posts/:postId", authMiddleware, validateBody, async (req, res) => 
         if (post.locked) {
             return res.status(403).json({ error: "Comments are locked on this post" });
         }
+        if (parentId) {
+            const parentComment = await Comment.findOne({ _id: parentId, post: postId });
+            if (!parentComment) {
+                return res.status(404).json({ error: "Parent comment not found" });
+            }
+        }
 
-        const comment = await Comment.create({ post: postId, author: req.user.id, body: res.locals.body });
+        const comment = await Comment.create({
+            post: postId,
+            author: req.user.id,
+            parent: parentId,
+            body: res.locals.body,
+        });
         await Post.updateOne({ _id: postId }, { $inc: { commentCount: 1 } });
         await comment.populate("author", "username avatar");
         res.status(201).json({ ...comment.toObject(), myVote: 0, canEdit: req.user.canEdit });
