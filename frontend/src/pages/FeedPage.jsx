@@ -1,12 +1,14 @@
 import { useState } from "react";
 import Feed from "../components/feed/Feed";
 import useInfiniteFeed from "../hooks/useInfiniteFeed";
+import { useAuth } from "../context/AuthContext";
 
 function FeedPage() {
+    const { token } = useAuth();
     const [tab, setTab] = useState("foryou");   // "foryou" | "following"
     const [sort, setSort] = useState("best");   // "best" | "hot" | "new" | "top"
     const url = tab === "following" ? `/api/feed/following?sort=${sort}` : "/api/feed/foryou";
-    const { posts, setPosts, loading, hasMore, bottomRef } = useInfiniteFeed(url);
+    const { posts, setPosts, loading, hasMore, bottomRef } = useInfiniteFeed(url, token);
 
     return (
         <div className="feed-page">
