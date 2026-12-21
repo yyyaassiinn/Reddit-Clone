@@ -9,7 +9,7 @@ import { useAuth } from '../../context/AuthContext'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8888';
 
-function LoginForm({ isCloseable = false, onClose, onSwitch }) {
+function LoginForm({ isCloseable = false, onClose, onSwitch, onPhone }) {
     const navigate = useNavigate();
     const { loginSession } = useAuth();
     const [identifier, setIdentifier] = useState('');
@@ -181,8 +181,12 @@ function LoginForm({ isCloseable = false, onClose, onSwitch }) {
                     type="button"
                     className="oauth-btn"
                     onClick={() => {
-                        onClose?.();
-                        navigate('/phone');
+                        if (onPhone) {
+                            onPhone();
+                        } else {
+                            onClose?.();
+                            navigate('/phone');
+                        }
                     }}
                 >
                     <FiSmartphone className="oauth-icon" />

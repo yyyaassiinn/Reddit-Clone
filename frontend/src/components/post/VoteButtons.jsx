@@ -99,9 +99,49 @@ function VoteButtons({ voteUrl, initialScore = 0, initialVote = 0 }) {
 
     return (
         <div className="vote-buttons">
-            <button onClick={handleUpVote} className={upVote ? 'active' : ''}>⬆</button>
-            <span>{counter}</span>
-            <button onClick={handleDownVote} className={downVote ? 'active' : ''}>⬇</button>
+            <button
+                type="button"
+                aria-label="Upvote"
+                aria-pressed={upVote}
+                onClick={handleUpVote}
+                className={upVote ? 'vote-btn vote-btn--up active' : 'vote-btn vote-btn--up'}
+            >
+                <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 20 20"
+                    fill={upVote ? 'currentColor' : 'none'}
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="M10 3.2 16.5 10h-3.6v6.5H7.1V10H3.5L10 3.2Z" />
+                </svg>
+            </button>
+            <span className={upVote ? 'vote-score--up' : downVote ? 'vote-score--down' : ''}>
+                {counter}
+            </span>
+            <button
+                type="button"
+                aria-label="Downvote"
+                aria-pressed={downVote}
+                onClick={handleDownVote}
+                className={downVote ? 'vote-btn vote-btn--down active' : 'vote-btn vote-btn--down'}
+            >
+                <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 20 20"
+                    fill={downVote ? 'currentColor' : 'none'}
+                    stroke="currentColor"
+                    strokeWidth="1.75"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="M10 16.8 3.5 10h3.6V3.5h5.8V10h3.6L10 16.8Z" />
+                </svg>
+            </button>
         </div>
     );
 }

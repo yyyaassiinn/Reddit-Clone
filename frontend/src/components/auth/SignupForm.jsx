@@ -4,7 +4,7 @@ import { GoogleLogin } from '@react-oauth/google'
 import { useEffect, useState } from 'react'
 import { FiSmartphone, FiEye, FiEyeOff } from 'react-icons/fi'
 import { FaApple } from 'react-icons/fa'
-import { LuX } from 'react-icons/lu'
+import { LuArrowLeft, LuX } from 'react-icons/lu'
 import { useAuth } from '../../context/AuthContext'
 
 const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8888';
@@ -19,7 +19,7 @@ function generateRandomUsername() {
     return `${adj}-${noun}-${num}`.slice(0, 20);
 }
 
-function SignupForm({ isCloseable = false, onClose, onSwitch }) {
+function SignupForm({ isCloseable = false, onClose, onSwitch, onPhone }) {
     const navigate = useNavigate();
     const { loginSession } = useAuth();
     const [step, setStep] = useState(1); // 1: email, 2: verification, 3: username & password
@@ -200,7 +200,7 @@ function SignupForm({ isCloseable = false, onClose, onSwitch }) {
                         }
                     }}
                 >
-                    ←
+                    <LuArrowLeft size={18} />
                 </button>
             )}
             {isCloseable && (
@@ -220,8 +220,12 @@ function SignupForm({ isCloseable = false, onClose, onSwitch }) {
                             type="button"
                             className="oauth-btn"
                             onClick={() => {
-                                onClose?.();
-                                navigate('/phone');
+                                if (onPhone) {
+                                    onPhone();
+                                } else {
+                                    onClose?.();
+                                    navigate('/phone');
+                                }
                             }}
                         >
                             <FiSmartphone className="oauth-icon" />
@@ -306,7 +310,7 @@ function SignupForm({ isCloseable = false, onClose, onSwitch }) {
 
                     <div className="card-bottom">
                         <div className="resend-box">
-                            <p>Didn&apos;t get an email?</p>
+                            <p>Didn't get an email?</p>
                             <p>
                                 Check your spam folder or{' '}
                                 <button
@@ -331,7 +335,7 @@ function SignupForm({ isCloseable = false, onClose, onSwitch }) {
                     <div className="card-top">
                         <h1>{googleSignupToken ? 'Create your username' : 'Create your username and password'}</h1>
                         <p className="subtitle">
-                            Reddit is anonymous, so your username is what you&apos;ll go by here. Choose wisely—because once you get a name, you can&apos;t change it.
+                            Reddit is anonymous, so your username is what you'll go by here. Choose wisely—because once you get a name, you can't change it.
                         </p>
 
                         <div className="input-group">

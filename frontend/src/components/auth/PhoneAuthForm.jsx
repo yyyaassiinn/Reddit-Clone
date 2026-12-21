@@ -1,6 +1,7 @@
 import '../../App.css'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { LuArrowLeft, LuX } from 'react-icons/lu'
 import { useAuth } from '../../context/AuthContext'
 import {
     getFirebaseAuth,
@@ -20,7 +21,7 @@ const COUNTRY_CODES = [
     { iso: 'FR', dial: '+33' },
 ];
 
-function PhoneAuthForm() {
+function PhoneAuthForm({ isCloseable = false, onClose, onBack }) {
     const navigate = useNavigate();
     const { loginSession } = useAuth();
     const [step, setStep] = useState(1); // 1: enter phone, 2: enter SMS code
@@ -131,7 +132,10 @@ function PhoneAuthForm() {
             }
 
             loginSession(data.accessToken, data.user);
-            navigate('/');
+            onClose?.();
+            if (!onClose) {
+                navigate('/');
+            }
         } catch {
             setError('Invalid or expired verification code.');
         } finally {
@@ -154,13 +158,20 @@ function PhoneAuthForm() {
                     setError('');
                     if (step === 2) {
                         setStep(1);
+                    } else if (onBack) {
+                        onBack();
                     } else {
                         navigate(-1);
                     }
                 }}
             >
-                ←
+                <LuArrowLeft size={18} />
             </button>
+            {isCloseable && (
+                <button type="button" className="close-btn" onClick={onClose} aria-label="Close">
+                    <LuX size={20} />
+                </button>
+            )}
 
             <div ref={recaptchaContainerRef} />
 
