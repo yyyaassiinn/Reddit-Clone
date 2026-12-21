@@ -20,6 +20,9 @@ require('./models/Conversation');
 require('./models/Message');
 
 const app = express();
+// On Railway, requests pass through proxies: read the real user IP from X-Forwarded-For
+// so the rate limiter counts each user separately.
+app.set('trust proxy', true);
 const PORT = process.env.PORT || 8888;
 
 // Middleware

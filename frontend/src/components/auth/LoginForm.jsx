@@ -7,7 +7,7 @@ import { FaApple } from 'react-icons/fa'
 import { LuX } from 'react-icons/lu'
 import { useAuth } from '../../context/AuthContext'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8888';
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
 function LoginForm({ isCloseable = false, onClose, onSwitch, onPhone }) {
     const navigate = useNavigate();
