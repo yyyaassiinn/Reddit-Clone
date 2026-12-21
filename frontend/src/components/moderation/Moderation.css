@@ -295,3 +295,33 @@
   filter: blur(24px);
   cursor: pointer;
 }
+/* ---------- Join requests and approved posters (MembersPanel) ---------- */
+.mod-request {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+.mod-request img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.mod-request .mod-post-date {
+  margin-right: auto;
+  font-size: 12px;
+}
+.mod-approve-form {
+  display: flex;
+  gap: 8px;
+}
+.mod-approve-form input {
+  flex: 1;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--text);
+  font: inherit;
+}

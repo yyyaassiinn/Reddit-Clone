@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import CommunityPosts from "../components/moderation/CommunityPosts";
 import { useAuth } from "../context/AuthContext";
+import MembersPanel from "../components/moderation/MembersPanel";
 
 function ModQueuePage() {
   const { name } = useParams();
@@ -45,7 +46,12 @@ function ModQueuePage() {
   if (loading) return <p className="mod-status">Loading…</p>;
   if (error) return <p className="mod-status mod-status--error">{error}</p>;
 
-  return <CommunityPosts communityName={name} posts={posts} />;
+  return (
+    <>
+      <MembersPanel key={name} communityName={name} />
+      <CommunityPosts communityName={name} posts={posts} />
+    </>
+  );
 }
 
 export default ModQueuePage;
