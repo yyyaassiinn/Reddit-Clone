@@ -8,9 +8,10 @@ import {
     FiSettings, FiBarChart2, FiHelpCircle, FiBookOpen, FiBriefcase,
     FiMic, FiUsers, FiShield, FiFileText,
 } from "react-icons/fi";
-import { LuHexagon, LuPuzzle, LuScale } from "react-icons/lu";
+import { LuCopy, LuHexagon, LuPuzzle, LuScale } from "react-icons/lu";
 export const gameLinks = [
     { label: "Upword", path: "/games/upword", icon: LuPuzzle },
+    { label: "Match Up", path: "/games/matchup", icon: LuCopy },
 ];
 
 
