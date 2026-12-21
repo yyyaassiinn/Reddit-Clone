@@ -27,7 +27,7 @@ async function getPosts(author, fields) {
 }
 
 async function getComments(author, fields) {
-  const comments = await Comment.find({ author })
+  const comments = await Comment.find({ author, removed: { $ne: true } })
     .select(fields)
     .populate({
       path: "post",
