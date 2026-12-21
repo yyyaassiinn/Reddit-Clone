@@ -7,20 +7,38 @@ function SearchBar() {
     const text = searchTerm.trim().toLowerCase();
 
     useEffect(() => {
-        if (text == "") {
-            return setResults({ communities: [], users: [] });
+        if (text === "") {
+            setResults({ communities: [], users: [] });
+            return;
         }
+
+        const controller = new AbortController();
 
         async function loadResults() {
-
-            const response = await fetch(`/api/search?q=${encodeURIComponent(text)}`);
-            const data = await response.json();
-            setResults(data);
+            try {
+                const response = await fetch(`/api/search?q=${encodeURIComponent(text)}`, {
+                    signal: controller.signal,
+                });
+                if (!response.ok) {
+                    setResults({ communities: [], users: [] });
+                    return;
+                }
+                const data = await response.json();
+                setResults({
+                    communities: Array.isArray(data?.communities) ? data.communities : [],
+                    users: Array.isArray(data?.users) ? data.users : [],
+                });
+            } catch {
+                if (!controller.signal.aborted) {
+                    setResults({ communities: [], users: [] });
+                }
+            }
         }
         loadResults();
+        return () => controller.abort();
     }, [text]);
-    const Communities = results.communities;
-    const Users = results.users;
+    const Communities = results.communities || [];
+    const Users = results.users || [];
     const noResults = Communities.length === 0 && Users.length === 0;
 
     return (
