@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PiChatCircleDots, PiPlusSquare, PiBell, PiSun, PiMoon } from "react-icons/pi";
+import { PiChatCircleDots, PiPlusSquare, PiSun, PiMoon } from "react-icons/pi";
 import "./Header.css";
 import SearchBar from "./SearchBar";
 import UserMenu from "./UserMenu";
@@ -35,9 +35,16 @@ function Header() {
                 </button>
                 {isLoggedIn ? (
                     <>
-                        <button className="header-icon-btn" title="Advertise on Reddit">
+                        <a
+                            href="https://ads.reddit.com/register?utm_source=web3x_consumer&utm_name=left_nav_cta"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="header-icon-btn"
+                            title="Advertise on Reddit"
+                            style={{ textDecoration: "none" }}
+                        >
                             <span className="header-ad-icon">AD</span>
-                        </button>
+                        </a>
 
                         <button
                             className="header-icon-btn"
@@ -51,10 +58,6 @@ function Header() {
                             <PiPlusSquare />
                             <span>Create</span>
                         </a>
-
-                        <button className="header-icon-btn" title="Open inbox">
-                            <PiBell />
-                        </button>
 
                         <UserMenu />
                     </>

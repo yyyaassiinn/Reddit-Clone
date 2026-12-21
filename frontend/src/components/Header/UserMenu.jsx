@@ -1,8 +1,5 @@
 import { useState } from "react";
-import {
-    PiTShirt, PiFileText, PiTrophy, PiCurrencyCircleDollar, PiShieldCheck,
-    PiSignOut, PiMegaphone, PiChartPieSlice, PiGear,
-} from "react-icons/pi";
+import { PiSignOut, PiMegaphone, PiGear } from "react-icons/pi";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 
@@ -34,41 +31,6 @@ function UserMenu() {
                             </a>
                         </li>
                         <li>
-                            <a href="/avatar" className="header-user-item">
-                                <PiTShirt />
-                                <p>Edit Avatar</p>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="/drafts" className="header-user-item">
-                                <PiFileText />
-                                <p>Drafts</p>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="/achievements" className="header-user-item">
-                                <PiTrophy />
-                                <div>
-                                    <p>Achievements</p>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="/earn" className="header-user-item">
-                                <PiCurrencyCircleDollar />
-                                <div>
-                                    <p>Earn</p>
-                                    <p className="header-user-sub">Earn cash on Reddit</p>
-                                </div>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="/premium" className="header-user-item">
-                                <PiShieldCheck />
-                                <p>Premium</p>
-                            </a>
-                        </li>
-                        <li>
                             <button className="header-user-item" type="button" onClick={toggleTheme}>
                                 <span className={isDark ? "header-toggle on" : "header-toggle"}></span>
                                 <p>Dark Mode</p>
@@ -90,15 +52,14 @@ function UserMenu() {
                         <li><hr className="header-user-divider" /></li>
 
                         <li>
-                            <a href="/advertise" className="header-user-item">
+                            <a
+                                href="https://ads.reddit.com/register?utm_source=web3x_consumer&utm_name=left_nav_cta"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="header-user-item"
+                            >
                                 <PiMegaphone />
                                 <p>Advertise on Reddit</p>
-                            </a>
-                        </li>
-                        <li>
-                            <a href="/pro" className="header-user-item">
-                                <PiChartPieSlice />
-                                <p>Try Reddit Pro <span className="header-user-beta">BETA</span></p>
                             </a>
                         </li>
 
