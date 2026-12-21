@@ -36,7 +36,13 @@ async function getCommunityAccess(name, user) {
     };
   }
 
-  return { community, isJoined, isModerator };
+  // In restricted communities, plain members can read but not post
+const canPost =
+  community.type !== "restricted" ||
+  isModerator ||
+  ["approved", "moderator", "admin"].includes(membership?.role);
+
+return { community, isJoined, isModerator, canPost };;
 }
 
 module.exports = { getCommunityAccess };
