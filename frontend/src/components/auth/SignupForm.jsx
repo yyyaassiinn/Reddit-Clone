@@ -7,7 +7,7 @@ import { FaApple } from 'react-icons/fa'
 import { LuArrowLeft, LuX } from 'react-icons/lu'
 import { useAuth } from '../../context/AuthContext'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8888';
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
 const ADJECTIVES = ['Strong', 'Clever', 'Brave', 'Swift', 'Calm', 'Bold', 'Bright', 'Sharp'];
 const NOUNS = ['Baseball', 'Falcon', 'River', 'Summit', 'Cedar', 'Comet', 'Anchor', 'Beacon'];
