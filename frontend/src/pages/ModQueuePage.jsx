@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import CommunityPosts from "../components/moderation/CommunityPosts";
+import { useAuth } from "../context/AuthContext";
 
 function ModQueuePage() {
   const { name } = useParams();
+  const { token } = useAuth();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -17,7 +19,9 @@ function ModQueuePage() {
       setLoading(true);
       setError(null);
       try {
-        const res = await fetch(`/api/communities/${name}/posts`);
+        const res = await fetch(`/api/communities/${name}/posts`, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
         const data = await res.json();
         if (ignore) return;
         if (!res.ok) {
@@ -36,7 +40,7 @@ function ModQueuePage() {
     return () => {
       ignore = true;
     };
-  }, [name]);
+  }, [name, token]);
 
   if (loading) return <p className="mod-status">Loading…</p>;
   if (error) return <p className="mod-status mod-status--error">{error}</p>;

@@ -1,87 +1,99 @@
 import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 import ProfileHeader from "./ProfileHeader";
 import ProfileContent from "./ProfileContent";
 import ProfileSidebar from "./ProfileSidebar";
 import EditProfile from "./EditProfile";
 import "./Profile.css";
 
-export default function ProfileView({ profile, posts = [] }) {
-  const [account, setAccount] = useState(profile);
-  const [activity, setActivity] = useState(posts);
+async function requestProfile(token, path, method = "GET", changes) {
+  const headers = { Authorization: `Bearer ${token}` };
+  if (changes) headers["Content-Type"] = "application/json";
+  const response = await fetch(`/api/profile${path}`, {
+    method, headers, body: JSON.stringify(changes),
+  });
+  if (response.status === 204) return;
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || "Could not load profile.");
+  return data;
+}
+
+export default function ProfileView() {
+  const { username } = useParams();
+  const { user, token, loading, openAuthModal, logout } = useAuth();
+  const [result, setResult] = useState(null);
   const [editing, setEditing] = useState(false);
   const [revision, setRevision] = useState(0);
   const [deleted, setDeleted] = useState(false);
+  const query = username ? `?username=${encodeURIComponent(username)}` : "";
 
   useEffect(() => {
-    if (deleted) return;
-    const controller = new AbortController();
-    const { signal } = controller;
+    if (!user || !token) return;
+    let cancelled = false;
     async function loadProfile() {
       try {
-        const response = await fetch("/api/profile", { signal });
-        if (response.status === 404) {
-          setAccount(null);
-          return;
-        }
-        if (!response.ok) return;
-        setAccount(await response.json());
-        const result = await fetch("/api/profile/posts", { signal });
-        if (result.ok) setActivity(await result.json());
+        const [profile, posts] = await Promise.all([
+          requestProfile(token, query),
+          requestProfile(token, "/posts" + query),
+        ]);
+        if (!cancelled) setResult({ user, query, profile, posts });
       } catch (error) {
-        if (!signal.aborted) console.warn("Could not load profile data", error);
+        if (!cancelled) setResult({ user, query, error: error.message });
       }
     }
     loadProfile();
-    return () => controller.abort();
-  }, [revision, deleted]);
+    return () => { cancelled = true; };
+  }, [user, token, query, revision]);
 
   async function saveProfile(changes) {
-    if (account.canEdit && Object.keys(changes).length) {
-      const response = await fetch("/api/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(changes),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error);
-      setAccount(data);
-    } else {
-      setAccount({ ...account, ...changes });
+    if (Object.keys(changes).length) {
+      const profile = await requestProfile(token, "", "PATCH", changes);
+      setResult(previous => ({ ...previous, profile }));
     }
     setEditing(false);
   }
 
   async function deleteAccount() {
-    const response = await fetch("/api/profile", { method: "DELETE" });
-    if (response.status !== 204) throw new Error("Could not delete this account.");
+    await requestProfile(token, "", "DELETE");
     setDeleted(true);
+    logout();
   }
 
-  if (deleted || !account) {
+  if (!loading && !user) {
     return (
       <section className="profile-removed">
-        <h1>{deleted ? "Account deleted" : "Profile not found"}</h1>
+        <h1>{deleted ? "Account deleted" : "Log in to view profiles"}</h1>
+        <button className="profile-create" onClick={() => openAuthModal("login")}>Log In</button>
       </section>
     );
   }
+  if (loading || result?.user !== user || result.query !== query) {
+    return <p className="profile-removed" role="status">Loading profile…</p>;
+  }
+  if (result.error) return <p className="profile-removed" role="alert">{result.error}</p>;
 
-  const current = { ...profile, ...account, avatarUrl: account.avatarUrl || profile.avatarUrl };
-  const openEditor = () => setEditing(true);
+  const profile = { ...result.profile, avatarUrl: result.profile.avatarUrl || "/default-avatar.png" };
+  const openEditor = profile.canEdit ? () => setEditing(true) : undefined;
 
   return (
     <div className="profile-view">
       <div className="profile-main">
-        <ProfileHeader profile={current} onEdit={openEditor} />
-        <ProfileContent posts={activity} onActivityChange={() => setRevision(n => n + 1)} />
+        <ProfileHeader profile={profile} onEdit={openEditor} />
+        <ProfileContent
+          posts={result.posts}
+          isOwner={profile.canEdit}
+          commentsUrl={`/api/profile/comments${query}`}
+          onActivityChange={() => setRevision(n => n + 1)}
+        />
       </div>
-      <ProfileSidebar profile={current} onEdit={openEditor} />
-      {editing && (
+      <ProfileSidebar profile={profile} onEdit={openEditor} />
+      {editing && profile.canEdit && (
         <EditProfile
-          key={current.username}
-          profile={current}
+          profile={profile}
           onSave={saveProfile}
           onCancel={() => setEditing(false)}
-          onDelete={account.canEdit ? deleteAccount : undefined}
+          onDelete={deleteAccount}
         />
       )}
     </div>

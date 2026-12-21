@@ -82,7 +82,7 @@ export default function EditProfile({ profile, onSave, onCancel, onDelete }) {
       {confirmDelete ? (
         <ConfirmModal
           title="Delete account?"
-          message={`Permanently delete the local account u/${profile.username}? Posts and comments will remain without your username. This cannot be undone.`}
+          message={`Permanently delete your account u/${profile.username}? Posts and comments will remain without your username. This cannot be undone.`}
           confirmText="Delete account"
           busy={busy}
           onConfirm={submit}
@@ -112,7 +112,6 @@ export default function EditProfile({ profile, onSave, onCancel, onDelete }) {
             </label>
             <strong>u/{profile.username}</strong>
           </div>
-          {!onDelete && <p>Preview only. Changes won’t be saved to the database.</p>}
           {error && <p role="alert">{error}</p>}
 
           <label className="profile-field">

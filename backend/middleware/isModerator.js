@@ -9,7 +9,7 @@ async function isModerator(req, res, next) {
       return res.status(400).json({ error: "Invalid post ID" });
     }
     const post = await Post.findById(id);
-    if (!post) {
+    if (!post || post.deletedAt) {
       return res.status(404).json({ error: "Post not found" });
     }
     const community = await Community.findById(post.community).select(

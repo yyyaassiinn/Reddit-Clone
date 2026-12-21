@@ -1,12 +1,18 @@
 import { useState } from "react";
 import "./PostBody.css";
-function PostBody({ post }) {
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+function PostBody({ post, children }) {
     const [showImage, setShowImage] = useState(false);
     const hideImage = (post.spoiler || post.nsfw) && !showImage;
 
     return (<div className="post-body">
         <h3>{post.title}</h3>
-        <p>{post.body}</p>
+        {children || (
+    <div className="post-text">
+        <ReactMarkdown remarkPlugins={[remarkGfm]}>{post.body}</ReactMarkdown>
+    </div>
+)}
         {post.image && (
             <img
                 src={post.image}

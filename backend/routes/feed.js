@@ -20,7 +20,7 @@ async function loadPosts(ids, userId) {
     if (ids.length === 0) return [];
 
     const [posts, votes] = await Promise.all([
-        Post.find({ _id: { $in: ids } })
+        Post.find({ _id: { $in: ids }, removed: { $ne: true }, spam: { $ne: true } })
             .populate('author', 'username')
             .populate('community', 'name')
             .lean(),

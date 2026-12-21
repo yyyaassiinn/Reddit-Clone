@@ -6,7 +6,21 @@ import "./CommunityFeed.css";
 
 const SORT_OPTIONS = ["Best", "Hot", "New", "Top"];
 
-function CommunityFeed({ name, token }) {
+// Returns a sorted COPY of the posts (never changes the original array)
+function sortPosts(posts, sortBy) {
+    const copy = [...posts];
+
+    if (sortBy === "New") {
+        copy.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    } else if (sortBy === "Top") {
+        copy.sort((a, b) => b.votes - a.votes);
+    }
+    // "Best" and "Hot" keep the original order for now (the backend will handle them)
+
+    return copy;
+}
+
+function CommunityFeed({ posts, onPostsChange }) {
     const [sortBy, setSortBy] = useState("Best");          // which option is chosen
     const [isMenuOpen, setIsMenuOpen] = useState(false);   // is the dropdown open?
 
@@ -50,7 +64,7 @@ function CommunityFeed({ name, token }) {
                     <p>Make one and get this feed started.</p>
                 </div>
             ) : (
-                <Feed posts={posts} />
+                <Feed posts={sortedPosts} onPostsChange={onPostsChange} />
             )}
 
             {loading && <p className="feed-status">Loading...</p>}

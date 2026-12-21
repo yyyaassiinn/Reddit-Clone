@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import PostCard from "./PostCard";
 import "./Moderation.css";
 
@@ -16,6 +17,7 @@ const matchesTab = (post, tabKey) => {
 };
 
 export default function CommunityPosts({ communityName, posts }) {
+  const { token } = useAuth();
   const [communityPosts, setCommunityPosts] = useState(posts);
   const [error, setError] = useState(null);
   const [activeTab, setActiveTab] = useState("all");
@@ -29,7 +31,10 @@ export default function CommunityPosts({ communityName, posts }) {
     try {
       const response = await fetch(`/api/moderation/${postId}/${action}`, {
         method: "PATCH",
-        headers: body ? { "Content-Type": "application/json" } : undefined,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          ...(body && { "Content-Type": "application/json" }),
+        },
         body: body ? JSON.stringify(body) : undefined,
       });
       const data = await response.json();

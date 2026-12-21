@@ -14,6 +14,8 @@ require('./models/Membership');
 require('./models/Post');
 require('./models/Comment');
 require('./models/Vote');
+require('./models/Conversation');
+require('./models/Message');
 
 const app = express();
 const PORT = process.env.PORT || 8888;
@@ -35,6 +37,7 @@ app.use('/api/communities', require('./routes/communities'));
 app.use('/api/feed', require('./routes/feed'));
 app.use('/api/search', require('./routes/search'));
 app.use('/api/comments', require('./routes/comments'));
+app.use('/api/chats', require('./routes/chats'));
 app.use('/api', apiLimiter);
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });

@@ -1,41 +1,18 @@
-import { useRef, useState } from "react";
-import { PiChatCircle, PiDotsThreeBold, PiPencilSimple, PiTrash } from "react-icons/pi";
-import ConfirmModal from "../moderation/ConfirmModal";
+import { useState } from "react";
+import { PiChatCircle } from "react-icons/pi";
+import EditDeleteMenu from "../shared/EditDeleteMenu";
 import CommentForm from "./CommentForm";
 import { useAuth } from "../../context/AuthContext";
 import VoteButtons from "../post/VoteButtons";
 
 export default function Comment({ comment, postId, onReply, onEdit, onDelete, depth = 0 }) {
-    const { user, token, openAuthModal } = useAuth();
+    const { user, openAuthModal } = useAuth();
     const [editing, setEditing] = useState(false);
     const [replying, setReplying] = useState(false);
     const [collapsed, setCollapsed] = useState(false);
-    const [menuOpen, setMenuOpen] = useState(false);
-
-    const dialog = useRef(null);
-    const [deleting, setDeleting] = useState(false);
-    const [error, setError] = useState("");
-
     const replies = comment.replies || [];
 
-    async function deleteComment() {
-        setDeleting(true);
-        try {
-            const response = await fetch(`/api/comments/${comment._id}`, {
-                method: "DELETE",
-                headers: token ? { Authorization: `Bearer ${token}` } : {},
-            });
-            if (response.status !== 204) throw new Error();
-            onDelete(comment._id);
-        } catch {
-            setError("Could not delete your comment. Try again.");
-            setDeleting(false);
-            dialog.current?.close();
-        }
-    }
-
     function edit() {
-        setMenuOpen(false);
         setReplying(false);
         setEditing(true);
     }
@@ -99,44 +76,13 @@ export default function Comment({ comment, postId, onReply, onEdit, onDelete, de
                             </button>
                         )}
                         {comment.canEdit && (
-                            <div className="comment-controls"
-                                onBlur={event => {
-                                    if (!event.currentTarget.contains(event.relatedTarget)) setMenuOpen(false);
-                                }}
-                                onKeyDown={event => {
-                                    if (event.key === "Escape") setMenuOpen(false);
-                                }}>
-                                <button className="comment-options" type="button" aria-label="Comment options"
-                                    aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>
-                                    <PiDotsThreeBold size={20} />
-                                </button>
-                                {menuOpen && (
-                                    <div className="comment-dropdown">
-                                        <button type="button" onClick={edit}>
-                                            <PiPencilSimple size={18} /> Edit Comment
-                                        </button>
-                                        <button type="button" onClick={() => {
-                                            setMenuOpen(false);
-                                            setError("");
-                                            dialog.current.showModal();
-                                        }}>
-                                            <PiTrash size={18} /> Delete Comment
-                                        </button>
-                                    </div>
-                                )}
-                                {error && <p role="alert">{error}</p>}
-                                <dialog ref={dialog} aria-label="Delete comment"
-                                    onCancel={event => { if (deleting) event.preventDefault(); }}>
-                                    <ConfirmModal
-                                        title="Delete comment?"
-                                        message="This permanently deletes your comment. Replies will stay in the discussion."
-                                        confirmText="Delete"
-                                        busy={deleting}
-                                        onConfirm={deleteComment}
-                                        onCancel={() => dialog.current.close()}
-                                    />
-                                </dialog>
-                            </div>
+                            <EditDeleteMenu
+                                label="Comment"
+                                url={`/api/comments/${comment._id}`}
+                                message="This permanently deletes your comment. Replies will stay in the discussion."
+                                onEdit={edit}
+                                onDelete={() => onDelete(comment._id)}
+                            />
                         )}
                     </div>
 
