@@ -1,11 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 import { PiCaretDown, PiCaretLeftBold, PiCaretRightBold } from "react-icons/pi";
 import { LuEye, LuSettings2 } from "react-icons/lu";
 import Comment from "../Comments/Comment";
 import Post from "../post/Post";
 import Feed from "../feed/Feed";
-import useFeedScroll from "../../utils/useFeedScroll";
 
 const emptyMessages = {
   Saved: "You haven't saved anything yet",
@@ -15,27 +13,22 @@ const emptyMessages = {
   Downvoted: "You haven't downvoted any posts yet",
 };
 const publicTabs = ["Overview", "Posts", "Comments"];
+const ownerTabs = [...publicTabs, ...Object.keys(emptyMessages)];
 
 export default function ProfileContent({ posts, comments, isOwner, onActivityChange }) {
-  const tabs = isOwner ? [...publicTabs, ...Object.keys(emptyMessages)] : publicTabs;
-  const [params, setParams] = useSearchParams();
-  const tabName = params.get("tab");
-  const activeTab = tabs.includes(tabName) ? tabName : "Overview";
+  const [activeTab, setActiveTab] = useState("Overview");
   const [sortBy, setSortBy] = useState("New");
   const [canScroll, setCanScroll] = useState({ left: false, right: false });
   const tabList = useRef(null);
 
-  const isComments = activeTab === "Comments";
+  const tabs = isOwner ? ownerTabs : publicTabs;
   const isOverview = activeTab === "Overview";
+  const isComments = activeTab === "Comments";
   const showControls = publicTabs.includes(activeTab);
+  const showComments = isOverview || isComments;
+  const commentsUnavailable = showComments && !comments;
   const activity = isOverview ? "activity" : activeTab.toLowerCase();
   const visibility = isOverview ? "content" : activity;
-  const showComments = isOverview || isComments;
-  useFeedScroll(showComments);
-  const commentsUnavailable = showComments && !comments;
-  const items = isOverview
-    ? [...posts, ...(comments ?? [])].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    : comments;
 
   // Only show arrows when there are tabs outside the visible area.
   useEffect(() => {
@@ -60,10 +53,14 @@ export default function ProfileContent({ posts, comments, isOwner, onActivityCha
     tabList.current.scrollBy({ left: direction * 240, behavior: "smooth" });
   }
 
+  const emptyTitle = isOwner
+    ? emptyMessages[activeTab] || `You don't have any ${activity} yet`
+    : `No public ${activity} yet`;
+
   const empty = (
     <div className="profile-empty">
       <img src="/profile-empty.png" alt="" width="128" height="128" />
-      <h2>{isOwner ? emptyMessages[activeTab] || `You don't have any ${activity} yet` : `No public ${activity} yet`}</h2>
+      <h2>{emptyTitle}</h2>
       {isOwner && showControls && (
         <>
           <p>
@@ -76,6 +73,29 @@ export default function ProfileContent({ posts, comments, isOwner, onActivityCha
     </div>
   );
 
+  function renderActivity() {
+    if (activeTab === "Posts" && posts.length) {
+      return <Feed posts={posts} onPostsChange={onActivityChange} />;
+    }
+    if (!showComments) return empty;
+
+    const items = isOverview
+      ? [...posts, ...(comments ?? [])].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      : comments;
+
+    if (!items?.length) return commentsUnavailable ? null : empty;
+
+    return (
+      <div className="comment-section">
+        {items.map(item => item.post ? (
+          <Comment key={item._id} comment={item} onEdit={onActivityChange} onDelete={onActivityChange} />
+        ) : (
+          <Post key={item._id} post={item} onChange={onActivityChange} />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <section className="profile-content" aria-label="Profile activity">
       <nav className="profile-tabs" aria-label="Profile sections">
@@ -86,7 +106,7 @@ export default function ProfileContent({ posts, comments, isOwner, onActivityCha
         )}
         <div className="profile-tab-list" ref={tabList}>
           {tabs.map((tab) => (
-            <button key={tab} aria-pressed={tab === activeTab} onClick={() => setParams({ tab }, { replace: true })}>
+            <button key={tab} aria-pressed={tab === activeTab} onClick={() => setActiveTab(tab)}>
               {tab}
             </button>
           ))}
@@ -138,17 +158,7 @@ export default function ProfileContent({ posts, comments, isOwner, onActivityCha
       )}
 
       {commentsUnavailable && <p role="alert">Could not load comments.</p>}
-      {activeTab === "Posts" && posts.length > 0 ? (
-        <Feed posts={posts} onPostsChange={onActivityChange} />
-      ) : showComments && items?.length ? (
-        <div className="comment-section">
-          {items.map(item => item.post ? (
-            <Comment key={item._id} comment={item} onEdit={onActivityChange} onDelete={onActivityChange} />
-          ) : (
-            <Post key={item._id} post={item} onChange={onActivityChange} />
-          ))}
-        </div>
-      ) : !commentsUnavailable && empty}
+      {renderActivity()}
     </section>
   );
 }
