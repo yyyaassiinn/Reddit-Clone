@@ -58,3 +58,42 @@
     min-height: 110px;
     height: 140px;
 }
+/* Formatted (Markdown) post text */
+.post-text {
+    overflow-wrap: anywhere;
+}
+
+.post-text p,
+.post-text ul,
+.post-text ol,
+.post-text blockquote,
+.post-text pre {
+    margin: 0 0 8px;
+}
+
+.post-text ul,
+.post-text ol {
+    padding-left: 24px;
+}
+
+.post-text blockquote {
+    padding-left: 12px;
+    border-left: 3px solid currentColor;
+}
+
+.post-text pre {
+    overflow-x: auto;
+}
+
+.post-text img {
+    max-width: 100%;
+}
+
+.post-text h1,
+.post-text h2,
+.post-text h3 {
+    margin: 0 0 8px;
+    font-size: 16px;
+    letter-spacing: normal;
+    color: inherit;
+}
