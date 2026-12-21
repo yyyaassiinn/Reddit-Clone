@@ -242,11 +242,6 @@ function SignupForm({ isCloseable = false, onClose, onSwitch, onPhone }) {
                                 width="370"
                             />
                         </div>
-                        <button type="button" className="oauth-btn">
-                            <FaApple className="oauth-icon" />
-                            Continue with Apple
-                        </button>
-
                         <div className="divider"><span>OR</span></div>
 
                         <div className="input-group">
