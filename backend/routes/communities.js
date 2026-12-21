@@ -338,7 +338,7 @@ router.get("/:name", optionalAuth, async (req, res) => {
     if (access.error) {
      return res.status(access.status).json({ error: access.error, preview: access.preview });
     }
-    const { community, isJoined, isModerator } = access;
+    const { community, isJoined, isModerator, canPost  } = access;
 
     // Moderators' usernames: find moderator memberships, swap each user id for the username
     const modMemberships = await Membership.find({ community: community._id, role: "moderator" })
@@ -347,7 +347,7 @@ router.get("/:name", optionalAuth, async (req, res) => {
       .filter((m) => m.user) // skip memberships whose user no longer exists
       .map((m) => m.user.username);
 
-    return res.json({ ...community.toObject(), moderators, isJoined, isModerator });
+    return res.json({ ...community.toObject(), moderators, isJoined, isModerator, canPost  });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: "Could not load community" });
