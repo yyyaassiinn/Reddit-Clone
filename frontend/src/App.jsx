@@ -11,7 +11,7 @@ import Sidebar from "./components/Sidebar/Sidebar";
 import CreatePost from "./components/create-post/CreatePost";
 import ProfileView from "./components/profile/ProfileView";
 import CommunityPage from "./pages/CommunityPage";
-import CommunityFeed from "./components/Community/CommunityFeed";
+import PostPage from "./pages/PostPage";
 import ModQueuePage from "./pages/ModQueuePage";
 import FeedPage from "./pages/FeedPage";
 
@@ -44,10 +44,10 @@ function App() {
 
       {/* Pages with header and sidebar */}
       <Route element={<MainLayout />}>
-        {/*<Route path="/" element={<CommunityFeed posts={posts} />} />*/}
         <Route path="/user/:username" element={profileView} />
         <Route path="/profile" element={profileView} />
         <Route path="/submit" element={<CreatePost />} />
+        <Route path="/post/:id" element={<PostPage />} />
         <Route path="/r/:name" element={<CommunityPage />} />
         <Route path="/r/:name/modqueue" element={<ModQueuePage />} />
         <Route path="/" element={<FeedPage />} />

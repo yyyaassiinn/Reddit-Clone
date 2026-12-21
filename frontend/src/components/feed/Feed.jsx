@@ -1,7 +1,10 @@
 import Post from "../post/Post";
+import useFeedScroll from "../../utils/useFeedScroll";
 import "./Feed.css";
 
 function Feed({ posts, onPostsChange }) {
+    useFeedScroll(posts.length > 0);
+
     function changePost(id, changes) {
         onPostsChange(previous => changes
             ? previous.map(post => post._id === id ? { ...post, ...changes } : post)

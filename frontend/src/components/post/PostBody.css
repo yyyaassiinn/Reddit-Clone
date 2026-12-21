@@ -1,3 +1,11 @@
+.post-body > h3 a {
+    color: inherit;
+}
+
+.post-body > h3 a:hover {
+    text-decoration: underline;
+}
+
 .post-body {
     margin-bottom: 12px;
 }
