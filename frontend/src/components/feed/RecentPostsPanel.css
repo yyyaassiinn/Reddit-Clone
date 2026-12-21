@@ -206,10 +206,28 @@
 .popular-communities-list {
     list-style: none;
     margin: 4px 0 0;
-    padding: 0;
+    padding: 0 4px 0 0;
     display: flex;
     flex-direction: column;
     gap: 4px;
+    max-height: min(360px, calc(100vh - 260px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #3e4a50 transparent;
+}
+
+.popular-communities-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.popular-communities-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.popular-communities-list::-webkit-scrollbar-thumb {
+    background-color: #3e4a50;
+    border-radius: 999px;
 }
 
 .popular-community-item {
