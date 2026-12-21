@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate } from "react-router-dom";
 import { LuX } from "react-icons/lu";
 import TopicStep from "./steps/TopicStep";
@@ -59,7 +60,7 @@ export default function CreateCommunityModal({ onClose }) {
     navigate("/r/" + name);
   }
 
-  return (
+  return createPortal(
     <div className="cc-overlay">
       <div className="cc-modal">
         <button className="cc-close" onClick={onClose} title="Close">
@@ -106,6 +107,7 @@ export default function CreateCommunityModal({ onClose }) {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
