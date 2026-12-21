@@ -14,6 +14,7 @@ import CommunityPage from "./pages/CommunityPage";
 import PostPage from "./pages/PostPage";
 import ModQueuePage from "./pages/ModQueuePage";
 import FeedPage from "./pages/FeedPage";
+import Upword from "./components/games/Upword";
 
 // Layout: Header on top, Sidebar on the left, page content on the right
 function MainLayout() {
@@ -51,6 +52,7 @@ function App() {
         <Route path="/r/:name" element={<CommunityPage />} />
         <Route path="/r/:name/modqueue" element={<ModQueuePage />} />
         <Route path="/" element={<FeedPage />} />
+        <Route path="/games/upword" element={<Upword />} />
       </Route>
     </Routes>
   )

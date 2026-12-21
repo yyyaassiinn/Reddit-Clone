@@ -5,10 +5,10 @@ import CreateCommunityModal from "../CreateCommunity/CreateCommunityModal";
 import SidebarSection from "./SidebarSection";
 import SidebarItem from "./SidebarItem";
 import CustomFeedTab from "../CustomFeed/CustomFeedTab";
-import { links, manageCommunitiesLink, resourceLinks } from "./sidebarLinks";
 import { getRecentCommunities } from "../../utils/recentCommunities";
 import { useAuth } from "../../context/AuthContext";
 import "./Sidebar.css";
+import { links, gameLinks, manageCommunitiesLink, resourceLinks } from "./sidebarLinks";
 
 function Sidebar() {
     const { user, token, openAuthModal } = useAuth();
@@ -77,7 +77,10 @@ function Sidebar() {
                     </button>
 
                     <SidebarSection title="Games on Reddit">
-                    </SidebarSection>
+    {gameLinks.map((link) => (
+        <SidebarItem key={link.path} link={link} />
+    ))}
+</SidebarSection>
 
                     <SidebarSection title="Custom Feeds">
                         <button className="sb-item" onClick={() => setIsCustomFeedOpen(true)}>

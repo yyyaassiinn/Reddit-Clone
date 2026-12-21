@@ -4,11 +4,14 @@ import { BiNews } from "react-icons/bi";
 import { MdOutlineExplore, MdOutlineAccessibilityNew } from "react-icons/md";
 import { FaRedditAlien } from "react-icons/fa";
 import { HiOutlineSpeakerphone } from "react-icons/hi";
-import { LuHexagon, LuScale } from "react-icons/lu";
 import {
     FiSettings, FiBarChart2, FiHelpCircle, FiBookOpen, FiBriefcase,
     FiMic, FiUsers, FiShield, FiFileText,
 } from "react-icons/fi";
+import { LuHexagon, LuPuzzle, LuScale } from "react-icons/lu";
+export const gameLinks = [
+    { label: "Upword", path: "/games/upword", icon: LuPuzzle },
+];
 
 
 export const links = [
