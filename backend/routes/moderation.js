@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const fakeAuth = require("../middleware/fakeAuth");
+const authMiddleware = require("../middleware/authMiddleware");
 const isMod = require("../middleware/isModerator");
 
 async function updatefields(req, res, changes) {
@@ -15,21 +15,21 @@ async function updatefields(req, res, changes) {
   }
 }
 
-router.patch("/:id/remove", fakeAuth, isMod, (req, res) =>
+router.patch("/:id/remove", authMiddleware, isMod, (req, res) =>
   updatefields(req, res, { removed: true, approved: false, spam: false }),
 );
 
-router.patch("/:id/approve", fakeAuth, isMod, (req, res) =>
+router.patch("/:id/approve", authMiddleware, isMod, (req, res) =>
   updatefields(req, res, { removed: false, approved: true, spam: false }),
 );
 
-router.patch("/:id/spam", fakeAuth, isMod, (req, res) =>
+router.patch("/:id/spam", authMiddleware, isMod, (req, res) =>
   updatefields(req, res, { removed: true, approved: false, spam: true }),
 );
 
 const FLAGS = ["nsfw", "spoiler", "locked", "modLabel"];
 
-router.patch("/:id/flags", fakeAuth, isMod, async (req, res) => {
+router.patch("/:id/flags", authMiddleware, isMod, async (req, res) => {
   const { field } = req.body || {};
 
   if (!FLAGS.includes(field)) {
