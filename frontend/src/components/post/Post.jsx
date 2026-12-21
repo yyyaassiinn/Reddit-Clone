@@ -7,6 +7,7 @@ import PostBody from "./PostBody";
 import PostActions from "./PostActions";
 import PostAI from "./PostAI";
 import EditPost from "./EditPost";
+import { addRecentPost } from "../../utils/recentPosts";
 import "./Post.css";
 
 function Post({ post, onChange }) {
@@ -18,10 +19,16 @@ function Post({ post, onChange }) {
     const postUrl = `/post/${post._id}`;
 
     function openPost() {
+        addRecentPost(post);
         navigate(postUrl, { state: { fromFeed: true } });
     }
 
     function handleCardClick(event) {
+        const clickedLink = event.target.closest("a");
+        if (clickedLink?.getAttribute("href")?.startsWith("/post/")) {
+            addRecentPost(post);
+            return;
+        }
         if (event.target.closest("a, button, form, dialog, .post-image--hidden")) return;
         if (!window.getSelection()?.toString()) openPost();
     }

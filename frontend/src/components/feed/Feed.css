@@ -54,3 +54,20 @@
     background: var(--surface-elevated);
     color: var(--text);
 }
+
+
+.feed-layout {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 16px 24px;
+    max-width: 1120px;
+    margin: 0 auto;
+}
+
+.feed-layout .feed-page {
+    flex: 1;
+    min-width: 0;
+    max-width: 740px;
+}

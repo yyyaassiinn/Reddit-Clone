@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import Post from "../components/post/Post";
 import CommentSection from "../components/Comments/CommentSection";
 import CommunitySidebar from "../components/Community/CommunitySidebar";
+import { addRecentPost } from "../utils/recentPosts";
 import "./PostPage.css";
 
 export default function PostPage() {
@@ -24,11 +25,13 @@ export default function PostPage() {
             const response = await fetch(`/api/posts/${encodeURIComponent(id)}`, options);
             if (!response.ok) throw new Error("This post is unavailable.");
             const data = await response.json();
+            addRecentPost(data);
 
             if (!data.community?.name) throw new Error("This community is unavailable.");
             const community = await fetch(`/api/communities/${encodeURIComponent(data.community.name)}`, options);
             if (!community.ok) throw new Error("This community is unavailable.");
             const post = { ...data, community: await community.json() };
+            addRecentPost(post);
             setResult({ id, token, post });
         }
 

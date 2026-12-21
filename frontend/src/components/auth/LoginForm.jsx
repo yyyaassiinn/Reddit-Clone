@@ -201,17 +201,9 @@ function LoginForm({ isCloseable = false, onClose, onSwitch, onPhone }) {
                         onError={() => setError('Google sign-in failed. Please try again.')}
                         shape="pill"
                         text="continue_with"
-                        width="320"
+                        width="370"
                     />
                 </div>
-                <button type="button" className="oauth-btn">
-                    <FaApple className="oauth-icon" />
-                    Continue with Apple
-                </button>
-                <button type="button" className="oauth-btn">
-                    <FiLink className="oauth-icon" />
-                    Email me a one-time link
-                </button>
 
                 <div className="divider"><span>OR</span></div>
 
