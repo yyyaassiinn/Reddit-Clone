@@ -50,8 +50,9 @@ function Post({ post, onChange }) {
                 )}
             </PostBody>
             <PostActions post={post} onOpen={onPostPage ? null : openPost} />
-            <PostAI key={post.editedAt} postId={post._id}
-                initialSummary={post.summary} initialTranslation={post.translation} />
+                        <PostAI key={post.editedAt} postId={post._id}
+                initialSummary={post.summary} initialTranslation={post.translation}
+                canSummarize={(post.body || "").trim().length >= 300 || Boolean(post.image)} />
         </article>
     );
 }

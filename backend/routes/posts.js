@@ -253,12 +253,20 @@ router.put("/:id/vote", authMiddleware, postAccess, async (req, res) => {
 const MIN_SUMMARY_LENGTH = 300;
 const AI_ERROR = "Couldn't reach the AI right now, try again later";
 
-async function askGemini(prompt) {
+async function askGemini(prompt, image = "") {
   if (!process.env.GEMINI_API_KEY || !process.env.GEMINI_MODEL) {
     console.error(
       "GEMINI_API_KEY or GEMINI_MODEL is missing from backend/.env",
     );
     return null;
+  }
+
+  // The text, plus the photo if there is one.
+  // A data URL looks like "data:image/jpeg;base64,AAAA...": Gemini wants the type and the AAAA part separately.
+  const parts = [{ text: prompt }];
+  const match = /^data:(image\/(?:jpeg|png|webp));base64,(.+)$/.exec(image);
+  if (match) {
+    parts.unshift({ inline_data: { mime_type: match[1], data: match[2] } });
   }
   // 1. Which model to use, from .env
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${process.env.GEMINI_MODEL}:generateContent`;
@@ -272,7 +280,7 @@ async function askGemini(prompt) {
         "x-goog-api-key": process.env.GEMINI_API_KEY,
       },
       body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
+                contents: [{ parts }],
         generationConfig: {
           thinkingConfig: { thinkingLevel: "LOW" },
         },
@@ -319,16 +327,23 @@ router.post("/:id/summarize", optionalAuth, postAccess, async (req, res) => {
     if (post.summary && post.summary.trim().length > 0) {
       return res.json({ summary: post.summary });
     }
-    if ((post.body || "").trim().length < MIN_SUMMARY_LENGTH) {
+    // postAccess leaves the image out, so load it here
+    const { image = "" } =
+      (await Post.findById(post._id).select("image").lean()) || {};
+
+    const longEnough = (post.body || "").trim().length >= MIN_SUMMARY_LENGTH;
+    if (!longEnough && !image) {
       return res.status(400).json({ error: "Post is too short to summarize" });
     }
 
     const prompt =
       "Summarize this Reddit post in 2-3 plain sentences. " +
-      "Only use what the post says. No title, no bullet points.\n\n" +
-      `Title: ${post.title}\n\n${post.body}`;
+      "Only use what the post says" +
+      (image ? " and what the attached image shows" : "") +
+      ". No title, no bullet points.\n\n" +
+      `Title: ${post.title}\n\n${post.body || ""}`;
 
-    const summary = await askGemini(prompt);
+    const summary = await askGemini(prompt, image);
     if (!summary) {
       return res.status(502).json({ error: AI_ERROR });
     }
