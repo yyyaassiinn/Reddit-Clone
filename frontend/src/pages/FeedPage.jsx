@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Feed from "../components/feed/Feed";
 import useInfiniteFeed from "../hooks/useInfiniteFeed";
+import { FeedSkeleton } from "../components/feed/PostSkeleton";
 import { useAuth } from "../context/AuthContext";
 
 function FeedPage() {
@@ -41,7 +42,7 @@ function FeedPage() {
             )}
             <Feed posts={posts} onPostsChange={setPosts} />
 
-            {loading && <p className="feed-status">Loading...</p>}
+            {loading && <FeedSkeleton />}
 
             {hasMore ? (
                 <div ref={bottomRef} />

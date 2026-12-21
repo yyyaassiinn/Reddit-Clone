@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FiChevronDown } from "react-icons/fi";
 import Feed from "../feed/Feed";
 import useInfiniteFeed from "../../hooks/useInfiniteFeed";
+import { FeedSkeleton } from "../feed/PostSkeleton";
 import "./CommunityFeed.css";
 
 const SORT_OPTIONS = ["Best", "Hot", "New", "Top"];
@@ -53,7 +54,7 @@ function CommunityFeed({ name, token }) {
                 <Feed posts={posts} onPostsChange={setPosts} />
             )}
 
-            {loading && <p className="feed-status">Loading...</p>}
+            {loading && <FeedSkeleton />}
             {hasMore && <div ref={bottomRef} />}
         </div>
     );

@@ -14,7 +14,7 @@ const {
 } = require('../services/followingFeed');
 
 const router = express.Router();
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 6;
 
 async function loadPosts(ids, userId) {
     if (ids.length === 0) return [];
