@@ -1,0 +1,41 @@
+.post-skeleton {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px;
+    border-bottom: 1px solid var(--border, #2a2a2a);
+}
+
+.sk-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sk-actions {
+    margin-top: 12px;
+}
+
+.sk {
+    border-radius: 999px;
+    background: linear-gradient(90deg, #1f1f1f 25%, #2b2b2b 50%, #1f1f1f 75%);
+    background-size: 200% 100%;
+    animation: sk-shimmer 1.4s ease-in-out infinite;
+}
+
+.sk-avatar { width: 24px; height: 24px; border-radius: 50%; }
+.sk-meta { width: 90px; height: 10px; }
+.sk-title { width: 100%; height: 16px; margin-bottom: 8px; }
+.sk-line { width: 100%; height: 8px; }
+.sk-line.short { width: 25%; }
+.sk-pill { width: 50px; height: 34px; }
+.sk-pill.wide { width: 100px; }
+
+@keyframes sk-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sk { animation: none; }
+}
