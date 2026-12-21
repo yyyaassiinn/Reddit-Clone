@@ -1,0 +1,149 @@
+.upword {
+    max-width: 500px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    box-sizing: border-box;
+    text-align: center;
+    color: var(--text);
+    font-family: "Reddit Sans", sans-serif;
+    outline: none;
+}
+
+.upword-title {
+    margin: 0 0 4px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.2;
+}
+
+.upword-help {
+    margin-bottom: 20px;
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.upword-legend {
+    font-weight: 600;
+}
+
+.upword-legend.up {
+    color: var(--upvote);
+}
+
+.upword-legend.down {
+    color: var(--downvote);
+}
+
+/* ===== Board ===== */
+.upword-row {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.upword-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 54px;
+    height: 54px;
+    box-sizing: border-box;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    font-size: 26px;
+    font-weight: 800;
+    text-transform: uppercase;
+}
+
+.upword-tile.typed {
+    border-color: var(--text-muted);
+}
+
+/* ===== Result colors (board and keyboard) ===== */
+.upword-tile.up,
+.upword-key.up {
+    border-color: #d93a00;
+    background-color: #d93a00;
+    color: #fff;
+}
+
+.upword-tile.down,
+.upword-key.down {
+    border-color: #4a63b8;
+    background-color: #4a63b8;
+    color: #fff;
+}
+
+.upword-tile.none {
+    border-color: var(--pill);
+    background-color: var(--pill);
+    color: var(--text-muted);
+}
+
+.upword-status {
+    min-height: 24px;
+    margin: 10px 0;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+}
+
+/* ===== Keyboard ===== */
+.upword-key {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--pill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    text-transform: uppercase;
+    cursor: pointer;
+}
+
+.upword-key[aria-label="enter"],
+.upword-key[aria-label="Backspace"] {
+    flex: 1.6;
+}
+
+.upword-key.none {
+    opacity: 0.4;
+}
+
+.upword-key:disabled {
+    cursor: default;
+}
+
+/* ===== Buttons under the game ===== */
+.upword-actions {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+}
+
+.upword-button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 999px;
+    background-color: var(--pill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.upword-button:hover {
+    background-color: var(--pill-hover);
+}
