@@ -1,6 +1,7 @@
 const express = require('express');
 const Post = require('../models/Post');
 const Vote = require('../models/Vote');
+const authMiddleware = require('../middleware/authMiddleware');
 const optionalAuth = require('../middleware/optionalAuth');
 const feedSession = require('../utils/feedSession');
 const feedCache = require('../utils/feedCache');
@@ -13,7 +14,7 @@ const {
 } = require('../services/followingFeed');
 
 const router = express.Router();
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 6;
 
 async function loadPosts(ids, userId) {
     if (ids.length === 0) return [];
@@ -73,14 +74,14 @@ router.get('/foryou', optionalAuth, feedSession, async (req, res) => {
 });
 
 
-router.get('/following', optionalAuth, feedSession, async (req, res) => {
+router.get('/following', authMiddleware, feedSession, async (req, res) => {
     try {
         const { sessionStart, page, reset } = req.feed;
-        const userId = req.user ? req.user.id : null;
-        const showNSFW = Boolean(req.user && req.user.showNSFW);
+        const userId = req.user.id;
+        const showNSFW = Boolean(req.user.showNSFW);
         const sort = normalizeSort(req.query.sort);
 
-        const key = feedCache.makeKey({ tab: 'following', sort, userId: userId || 'guest', sessionStart });
+        const key = feedCache.makeKey({ tab: 'following', sort, userId, sessionStart });
         const ids = await getRankedIds(key, () =>
             buildFollowingIds({ userId, sort, sessionStart, showNSFW }),
         );
@@ -104,8 +105,9 @@ router.get('/community/:name', optionalAuth, feedSession, async (req, res) => {
         const { community } = access;
         const { sessionStart, page, reset } = req.feed;
         const userId = req.user ? req.user.id : null;
-        const showNSFW = Boolean(req.user && req.user.showNSFW);
+        const showNSFW = true;
         const sort = normalizeSort(req.query.sort);
+        
 
         const key = feedCache.makeKey({
             tab: `community-${community._id}`,
