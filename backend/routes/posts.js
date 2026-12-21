@@ -3,10 +3,12 @@ const router = express.Router();
 const mongoose = require("mongoose");
 const Post = require("../models/Post");
 const Community = require("../models/Community");
-const fakeAuth = require("../middleware/fakeAuth");
+const optionalAuth = require("../middleware/optionalAuth");
+const postAccess = require("../middleware/postAccess");
 const authMiddleware = require("../middleware/authMiddleware");
 const Membership = require("../models/Membership");
 const Vote = require("../models/Vote");
+const withTransaction = require("../utils/withTransaction");
 const { POINTS, bumpAffinity } = require("../utils/affinity");
 
 const VOTE_AFFINITY = {
@@ -18,9 +20,10 @@ const VOTE_AFFINITY = {
   "1:-1": POINTS.SWITCH_TO_DOWN,
 };
 
-const IMAGE_DATA_URL = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+const IMAGE_DATA_URL =
+  /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 const MAX_IMAGE_LENGTH = 1_500_000; // about 1 MB of photo
-
+const CAN_POST_RESTRICTED = ["approved", "moderator", "admin"];
 async function setPostVote(userId, postId, value) {
   const filter = { user: userId, targetType: "Post", target: postId };
 
@@ -47,8 +50,16 @@ async function setPostVote(userId, postId, value) {
 }
 
 router.post("/", authMiddleware, async (req, res) => {
-  const { title, body, community, spoiler, nsfw, brandAffiliate , image=""} = req.body||{};
-  
+  const {
+    title,
+    body,
+    community,
+    spoiler,
+    nsfw,
+    brandAffiliate,
+    image = "",
+  } = req.body || {};
+
   if (typeof title !== "string" || !title.trim()) {
     return res.status(400).json({ error: "Title is required" });
   }
@@ -70,14 +81,22 @@ router.post("/", authMiddleware, async (req, res) => {
       return res.status(404).json({ error: "Community not found" });
     }
     if (exists.type === "restricted" || exists.type === "private") {
-      const isMember = await Membership.exists({
+      const membership = await Membership.findOne({
         user: req.user.id,
         community,
       });
-      if (!isMember) {
+      if (!membership) {
         return res
           .status(403)
           .json({ error: "You must be a member to post in this community" });
+      }
+      if (
+        exists.type === "restricted" &&
+        !CAN_POST_RESTRICTED.includes(membership.role)
+      ) {
+        return res
+          .status(403)
+          .json({ error: "Only approved users can post in this community" });
       }
     }
     const post = new Post({
@@ -98,20 +117,105 @@ router.post("/", authMiddleware, async (req, res) => {
   }
 });
 
-router.put("/:id/vote", authMiddleware, async (req, res) => {
+function ownedPost(req, res, next) {
+  if (!req.user.id.equals(req.post.author)) {
+    return res
+      .status(403)
+      .json({ error: "You can only change your own posts" });
+  }
+  next();
+}
+
+router.patch(
+  "/:id",
+  authMiddleware,
+  postAccess,
+  ownedPost,
+  async (req, res) => {
+    const post = req.post;
+    if (post.removed || post.spam) {
+      return res.status(403).json({ error: "Removed posts cannot be edited" });
+    }
+    if (
+      typeof req.body?.body !== "string" ||
+      Object.keys(req.body).length !== 1
+    ) {
+      return res
+        .status(400)
+        .json({ error: "Only the post text can be edited" });
+    }
+    const body = req.body.body.trim();
+    const limit = Post.schema.path("body").options.maxlength;
+    if (!body || body.length > limit) {
+      return res
+        .status(400)
+        .json({ error: `Post text must be 1 to ${limit} characters` });
+    }
+    if (body === post.body) return res.json({ body, editedAt: post.editedAt });
+
+    const updated = await Post.findOneAndUpdate(
+      {
+        _id: post._id,
+        author: req.user.id,
+        removed: { $ne: true },
+        spam: { $ne: true },
+      },
+      { body, editedAt: new Date(), summary: "", translation: "" },
+      { returnDocument: "after", projection: { body: 1, editedAt: 1 } },
+    );
+    if (!updated) return res.status(404).json({ error: "Post not found" });
+    res.json(updated);
+  },
+);
+
+router.delete(
+  "/:id",
+  authMiddleware,
+  postAccess,
+  ownedPost,
+  async (req, res) => {
+    // Keep the post ID for existing comment threads. Moderators cannot restore deleted content.
+    const deleted = await withTransaction(async (session) => {
+      const result = await Post.updateOne(
+        { _id: req.post._id, author: req.user.id, deletedAt: null },
+        {
+          author: null,
+          title: "[deleted]",
+          body: "",
+          image: "",
+          summary: "",
+          translation: "",
+          removed: true,
+          locked: true,
+          approved: false,
+          score: 0,
+          deletedAt: new Date(),
+        },
+        { session },
+      );
+      if (!result.matchedCount) return false;
+      await Vote.deleteMany(
+        { targetType: "Post", target: req.post._id },
+        { session },
+      );
+      return true;
+    });
+    if (!deleted) return res.status(404).json({ error: "Post not found" });
+    res.sendStatus(204);
+  },
+);
+
+router.put("/:id/vote", authMiddleware, postAccess, async (req, res) => {
   const { id } = req.params;
   const vote = req.body ? req.body.vote : undefined;
 
-  if (!mongoose.isValidObjectId(id)) {
-    return res.status(400).json({ error: "Invalid post id" });
-  }
   if (vote !== 1 && vote !== -1 && vote !== 0) {
     return res.status(400).json({ error: "vote must be 1, -1 or 0" });
   }
 
   try {
-    const post = await Post.findById(id).select("community removed spam").lean();
-    if (!post || post.removed || post.spam) {
+    const post = req.post;
+    if (post.removed || post.spam) {
       return res.status(404).json({ error: "Post not found" });
     }
 
@@ -127,7 +231,11 @@ router.put("/:id/vote", authMiddleware, async (req, res) => {
       ).lean();
       score = updated ? updated.score : 0;
 
-      bumpAffinity(req.user.id, post.community, VOTE_AFFINITY[`${oldVote}:${vote}`]);
+      bumpAffinity(
+        req.user.id,
+        post.community,
+        VOTE_AFFINITY[`${oldVote}:${vote}`],
+      );
     } else {
       const current = await Post.findById(id).select("score").lean();
       score = current ? current.score : 0;
@@ -147,7 +255,9 @@ const AI_ERROR = "Couldn't reach the AI right now, try again later";
 
 async function askGemini(prompt) {
   if (!process.env.GEMINI_API_KEY || !process.env.GEMINI_MODEL) {
-    console.error("GEMINI_API_KEY or GEMINI_MODEL is missing from backend/.env");
+    console.error(
+      "GEMINI_API_KEY or GEMINI_MODEL is missing from backend/.env",
+    );
     return null;
   }
   // 1. Which model to use, from .env
@@ -179,7 +289,6 @@ async function askGemini(prompt) {
     return null;
   }
 
-
   const data = await response.json();
   const text = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
@@ -187,17 +296,23 @@ async function askGemini(prompt) {
   return typeof text === "string" && text.trim() ? text.trim() : null;
 }
 
-
-router.post("/:id/summarize", fakeAuth, async (req, res) => {
-  const { id } = req.params;
-  if (!mongoose.isObjectIdOrHexString(id)) {
-    return res.status(400).json({ error: "Invalid post id" });
+// A slow AI response must not restore text from a deleted or earlier version.
+async function saveGeneratedText(post, fields, res) {
+  const result = await Post.updateOne(
+    { _id: post._id, body: post.body, removed: { $ne: true }, deletedAt: null },
+    fields,
+  );
+  if (!result.matchedCount) {
+    return res
+      .status(409)
+      .json({ error: "The post changed. Refresh and try again." });
   }
+  res.json(fields);
+}
+
+router.post("/:id/summarize", optionalAuth, postAccess, async (req, res) => {
   try {
-    const post = await Post.findById(id);
-    if (!post) {
-      return res.status(404).json({ error: "Post not found" });
-    }
+    const post = req.post;
     if (post.removed) {
       return res.status(400).json({ error: "Post has been removed" });
     }
@@ -218,24 +333,15 @@ router.post("/:id/summarize", fakeAuth, async (req, res) => {
       return res.status(502).json({ error: AI_ERROR });
     }
 
-    post.summary = summary;
-    await post.save();
-    res.json({ summary });
+    await saveGeneratedText(post, { summary }, res);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
 
-router.post("/:id/translate", fakeAuth, async (req, res) => {
-  const { id } = req.params;
-  if (!mongoose.isObjectIdOrHexString(id)) {
-    return res.status(400).json({ error: "Invalid post id" });
-  }
+router.post("/:id/translate", optionalAuth, postAccess, async (req, res) => {
   try {
-    const post = await Post.findById(id);
-    if (!post) {
-      return res.status(404).json({ error: "Post not found" });
-    }
+    const post = req.post;
     if (post.removed) {
       return res.status(400).json({ error: "Post has been removed" });
     }
@@ -257,26 +363,34 @@ router.post("/:id/translate", fakeAuth, async (req, res) => {
       return res.status(400).json({ error: "This post is already in English" });
     }
 
-    post.translation = translation;
-    await post.save();
-    res.json({ translation });
+    await saveGeneratedText(post, { translation }, res);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
-router.get("/:id", async (req, res) => {
-  const postId = req.params.id;
-  if (!mongoose.isValidObjectId(postId)) {
-    return res.status(400).json({ error: "Invalid post id" });
-  }
+router.get("/:id", optionalAuth, postAccess, async (req, res) => {
   try {
-    const post = await Post.findById(postId).populate("author", "username avatar").populate("community", "name");
-    if (!post || post.removed) {
+    const post = req.post;
+    if (post.removed) {
       return res.status(404).json({ error: "Post not found" });
     }
 
-    res.json(post);
-
+    await post.populate("author", "username avatar");
+    const { _id, name } = req.community;
+    const vote =
+      req.user &&
+      (await Vote.findOne({
+        user: req.user.id,
+        targetType: "Post",
+        target: post._id,
+      })
+        .select("value")
+        .lean());
+    res.json({
+      ...post.toObject(),
+      community: { _id, name },
+      myVote: vote?.value ?? 0,
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

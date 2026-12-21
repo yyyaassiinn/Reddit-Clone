@@ -33,11 +33,12 @@ export default function ProfileView() {
     let cancelled = false;
     async function loadProfile() {
       try {
-        const [profile, posts] = await Promise.all([
+        const [profile, posts, comments] = await Promise.all([
           requestProfile(token, query),
           requestProfile(token, "/posts" + query),
+          requestProfile(token, "/comments" + query).catch(() => null),
         ]);
-        if (!cancelled) setResult({ user, query, profile, posts });
+        if (!cancelled) setResult({ user, query, profile, posts, comments });
       } catch (error) {
         if (!cancelled) setResult({ user, query, error: error.message });
       }
@@ -83,7 +84,7 @@ export default function ProfileView() {
         <ProfileContent
           posts={result.posts}
           isOwner={profile.canEdit}
-          commentsUrl={`/api/profile/comments${query}`}
+          comments={result.comments}
           onActivityChange={() => setRevision(n => n + 1)}
         />
       </div>

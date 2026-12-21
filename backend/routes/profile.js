@@ -27,7 +27,7 @@ async function getPosts(author, fields) {
 }
 
 async function getComments(author, fields) {
-  const comments = await Comment.find({ author })
+  const comments = await Comment.find({ author, removed: { $ne: true } })
     .select(fields)
     .populate({
       path: "post",
@@ -139,9 +139,9 @@ async function withViewerVotes(items, targetType, viewerId) {
 
 router.get("/posts", async (req, res) => {
   const { _id, username } = res.locals.profile;
-  const posts = await getPosts(_id, "title body community score commentCount createdAt image spoiler nsfw");
+  const posts = await getPosts(_id, "title body community score commentCount createdAt editedAt image spoiler nsfw");
   const results = await withViewerVotes(posts, "Post", req.user.id);
-  res.json(results.map(post => ({ ...post, author: { username } })));
+  res.json(results.map(post => ({ ...post, author: { _id, username } })));
 });
 
 router.get("/comments", async (req, res) => {

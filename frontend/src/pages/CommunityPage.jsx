@@ -3,95 +3,109 @@ import { useParams } from "react-router-dom";
 import CommunityHeader from "../components/Community/CommunityHeader";
 import CommunitySidebar from "../components/Community/CommunitySidebar";
 import CommunityFeed from "../components/Community/CommunityFeed";
+import PrivateCommunity from "../components/Community/PrivateCommunity"; // NEW
 import { addRecentCommunity } from "../utils/recentCommunities";
 import { useAuth } from "../context/AuthContext";
 import "./CommunityPage.css";
 
 function CommunityPage() {
-    const { name } = useParams();
-    const { token } = useAuth();
+  const { name } = useParams();
+  const { token } = useAuth();
 
-    const [community, setCommunity] = useState(null);
-    const [posts, setPosts] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+  const [community, setCommunity] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [preview, setPreview] = useState(null); 
 
-    useEffect(() => {
-        let ignore = false;
+  useEffect(() => {
+    let ignore = false;
 
-        async function loadCommunity() {
-            setLoading(true);
-            setError("");
-            setCommunity(null);
-            setPosts([]);
+    async function loadCommunity() {
+      setLoading(true);
+      setError("");
+      setCommunity(null);
+      setPreview(null); 
 
-            try {
-                const headers = token ? { Authorization: `Bearer ${token}` } : {};
-                const safeName = encodeURIComponent(name);
+      try {
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
+        const safeName = encodeURIComponent(name);
 
-                const res = await fetch(`/api/communities/${safeName}`, { headers });
-                const data = await res.json();
-                if (ignore) return;
+        const res = await fetch(`/api/communities/${safeName}`, { headers });
+        const data = await res.json();
+        if (ignore) return;
 
-                if (!res.ok) {
-                    setError(data.error || "Something went wrong");
-                    return;
-                }
-                setCommunity(data);
-                addRecentCommunity(data.name);
-
-                const postsRes = await fetch(`/api/communities/${safeName}/posts`, { headers });
-                if (ignore || !postsRes.ok) return;
-                const postsData = await postsRes.json();
-                if (ignore) return;
-                setPosts(postsData.map((post) => ({ ...post, community: { name: data.name }, votes: post.score })));
-            } catch {
-                if (!ignore) setError("Could not reach the server");
-            } finally {
-                if (!ignore) setLoading(false);
-            }
+        if (!res.ok) {
+          if (res.status === 403 && data.preview) {
+            setPreview(data.preview);
+            return;
+          }
+          setError(data.error || "Something went wrong");
+          return;
         }
+        setCommunity(data);
+        addRecentCommunity(data.name);
 
-        loadCommunity();
-
-        return () => { ignore = true; };
-    }, [name, token]);
-
-    function handleMembershipChange(update) {
-        setCommunity((prev) => ({ ...prev, ...update }));
+      } catch {
+        if (!ignore) setError("Could not reach the server");
+      } finally {
+        if (!ignore) setLoading(false);
+      }
     }
 
-    if (loading) {
-        return (
-            <div className="community-page">
-                <p>Loading...</p>
-            </div>
-        );
-    }
+    loadCommunity();
 
-    if (error) {
-        return (
-            <div className="community-page">
-                <h2>{error}</h2>
-            </div>
-        );
-    }
+    return () => {
+      ignore = true;
+    };
+  }, [name, token]);
 
+  function handleMembershipChange(update) {
+    setCommunity((prev) => ({ ...prev, ...update }));
+  }
+
+  if (loading) {
     return (
-        <div className="community-page">
-            <CommunityHeader community={community} onMembershipChange={handleMembershipChange} />
-
-            <div className="community-page__body">
-                <div className="community-page__main">
-                    <CommunityFeed posts={posts} />
-                </div>
-
-                <aside className="community-page__sidebar">
-                    <CommunitySidebar community={community} />
-                </aside>
-            </div>
-        </div>
+      <div className="community-page">
+        <p>Loading...</p>
+      </div>
     );
+  }
+
+  // NEW: private community, not a member
+  if (preview) {
+    return (
+      <div className="community-page">
+        <PrivateCommunity key={preview.name} preview={preview} />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="community-page">
+        <h2>{error}</h2>
+      </div>
+    );
+  }
+
+  return (
+    <div className="community-page">
+      <CommunityHeader
+        community={community}
+        onMembershipChange={handleMembershipChange}
+      />
+
+      <div className="community-page__body">
+        <div className="community-page__main">
+          <CommunityFeed name={community.name} token={token} />
+        </div>
+
+        <aside className="community-page__sidebar">
+          <CommunitySidebar community={community} />
+        </aside>
+      </div>
+    </div>
+  );
 }
 
 export default CommunityPage;

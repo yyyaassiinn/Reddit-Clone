@@ -2,9 +2,13 @@ const express = require("express");
 const Post = require("../models/Post");
 const Community = require("../models/Community");
 const Membership = require("../models/Membership");
+const JoinRequest = require("../models/JoinRequest");
 const authMiddleware = require("../middleware/authMiddleware");
 const optionalAuth = require("../middleware/optionalAuth");
-
+const { getCommunityAccess } = require("../utils/communityAccess");
+const mongoose = require("mongoose");
+const User = require("../models/User");
+const withTransaction = require("../utils/withTransaction");
 const router = express.Router();
 
 // Every new community starts with these rules
@@ -108,15 +112,22 @@ router.post("/:name/join", authMiddleware, async (req, res) => {
       return res.status(404).json({ error: `r/${req.params.name} doesn't exist` });
     }
 
-    // Only public communities can be joined directly
-    if (community.type && community.type !== "public") {
-      return res.status(403).json({ error: `r/${community.name} needs approval from the moderators to join` });
+    if (community.type === "private") {
+      const isMember = await Membership.exists({ user: req.user.id, community: community._id });
+      if (isMember) {
+        return res.status(409).json({ error: "You are already a member" });
+      }
+
+      try {
+        await JoinRequest.create({ user: req.user.id, community: community._id });
+      } catch (err) {
+        if (err.code !== 11000) throw err;
+      }
+      return res.json({ requested: true });
     }
 
-    // The unique index { user, community } stops joining twice (error 11000)
     await Membership.create({ user: req.user.id, community: community._id, role: "member" });
 
-    // Add 1 to memberCount, and get the updated community back
     const updated = await Community.findByIdAndUpdate(
       community._id,
       { $inc: { memberCount: 1 } },
@@ -132,7 +143,6 @@ router.post("/:name/join", authMiddleware, async (req, res) => {
     return res.status(500).json({ error: "Could not join community" });
   }
 });
-
 // DELETE /api/communities/:name/join → leave a community
 router.delete("/:name/join", authMiddleware, async (req, res) => {
   try {
@@ -170,23 +180,13 @@ router.delete("/:name/join", authMiddleware, async (req, res) => {
 // Moderators (the creator) also get removed posts; everyone else doesn't.
 router.get("/:name/posts", optionalAuth, async (req, res) => {
   try {
-    const community = await Community.findOne({ nameLower: req.params.name.toLowerCase() });
-    if (!community) {
-      return res.status(404).json({ error: `r/${req.params.name} doesn't exist` });
+    const access = await getCommunityAccess(req.params.name, req.user);
+    if (access.error) {
+      return res.status(access.status).json({ error: access.error });
     }
+    const { community, isModerator } = access;
 
-    const isModerator = Boolean(req.user) && String(community.creator) === String(req.user.id);
-    const membership = req.user
-      ? await Membership.findOne({ user: req.user.id, community: community._id })
-      : null;
-    const isJoined = Boolean(membership);
-
-    // Same rule as GET /:name
-    if (community.type === "private" && !isJoined && !isModerator) {
-      return res.status(403).json({ error: `r/${community.name} is a private community` });
-    }
-
-    const filter = { community: community._id };
+    const filter = { community: community._id, deletedAt: null };
     if (!isModerator) {
       // $ne also matches old posts that don't have the field
       filter.removed = { $ne: true };
@@ -202,27 +202,143 @@ router.get("/:name/posts", optionalAuth, async (req, res) => {
     return res.status(500).json({ error: "Could not load posts" });
   }
 });
+// ---------- Moderator: join requests and approved posters ----------
+
+// Loads the community, but only for its moderator.
+// Otherwise it sends the error itself and returns null.
+async function loadAsModerator(req, res) {
+  const access = await getCommunityAccess(req.params.name, req.user);
+  if (access.status === 404) {
+    res.status(404).json({ error: access.error });
+    return null;
+  }
+  if (!access.isModerator) {
+    res.status(403).json({ error: "Only moderators of this community can do that" });
+    return null;
+  }
+  return access.community;
+}
+
+// GET /api/communities/:name/requests → people waiting to join, oldest first
+router.get("/:name/requests", authMiddleware, async (req, res) => {
+  try {
+    const community = await loadAsModerator(req, res);
+    if (!community) return;
+
+    const requests = await JoinRequest.find({ community: community._id })
+      .populate("user", "username avatar")
+      .sort({ requestedAt: 1 });
+
+    return res.json(requests.filter((r) => r.user)); // skip deleted accounts
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Could not load join requests" });
+  }
+});
+
+// POST /api/communities/:name/requests/:id/approve → let the user in
+router.post("/:name/requests/:id/approve", authMiddleware, async (req, res) => {
+  try {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+      return res.status(400).json({ error: "Invalid request ID" });
+    }
+    const community = await loadAsModerator(req, res);
+    if (!community) return;
+
+    // All three changes happen together, or none of them do
+    const approved = await withTransaction(async (session) => {
+      const request = await JoinRequest.findOneAndDelete(
+        { _id: req.params.id, community: community._id },
+        { session },
+      );
+      if (!request) return false;
+
+      await Membership.create(
+        [{ user: request.user, community: community._id, role: "member" }],
+        { session },
+      );
+      await Community.updateOne(
+        { _id: community._id },
+        { $inc: { memberCount: 1 } },
+        { session },
+      );
+      return true;
+    });
+
+    if (!approved) {
+      return res.status(404).json({ error: "Join request not found" });
+    }
+    return res.json({ approved: true });
+  } catch (err) {
+    if (err.code === 11000) {
+      return res.status(409).json({ error: "This user is already a member" });
+    }
+    console.error(err);
+    return res.status(500).json({ error: "Could not approve the request" });
+  }
+});
+
+// DELETE /api/communities/:name/requests/:id → reject the request
+router.delete("/:name/requests/:id", authMiddleware, async (req, res) => {
+  try {
+    if (!mongoose.isObjectIdOrHexString(req.params.id)) {
+      return res.status(400).json({ error: "Invalid request ID" });
+    }
+    const community = await loadAsModerator(req, res);
+    if (!community) return;
+
+    const request = await JoinRequest.findOneAndDelete({
+      _id: req.params.id,
+      community: community._id,
+    });
+    if (!request) {
+      return res.status(404).json({ error: "Join request not found" });
+    }
+    return res.json({ rejected: true });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Could not reject the request" });
+  }
+});
+
+// PATCH /api/communities/:name/members/:username/approve → let a member post (restricted)
+router.patch("/:name/members/:username/approve", authMiddleware, async (req, res) => {
+  try {
+    const community = await loadAsModerator(req, res);
+    if (!community) return;
+
+    if (community.type !== "restricted") {
+      return res.status(400).json({ error: "Only restricted communities have approved posters" });
+    }
+    const user = await User.findOne({ username: req.params.username }).select("_id");
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+    const membership = await Membership.findOne({ user: user._id, community: community._id });
+    if (!membership) {
+      return res.status(404).json({ error: "This user hasn't joined the community" });
+    }
+    if (membership.role !== "member") {
+      return res.status(409).json({ error: "This user can already post here" });
+    }
+
+    membership.role = "approved";
+    await membership.save();
+    return res.json({ username: req.params.username, role: "approved" });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Could not approve the user" });
+  }
+});
 
 // GET /api/communities/:name → everything the community page needs
 router.get("/:name", optionalAuth, async (req, res) => {
   try {
-    // Find it by the lowercase name, so any capitals in the URL work
-    const community = await Community.findOne({ nameLower: req.params.name.toLowerCase() });
-    if (!community) {
-      return res.status(404).json({ error: `r/${req.params.name} doesn't exist` });
+    const access = await getCommunityAccess(req.params.name, req.user);
+    if (access.error) {
+     return res.status(access.status).json({ error: access.error, preview: access.preview });
     }
-
-    // Is the current user a member? The moderator (the creator)?
-    const membership = req.user
-      ? await Membership.findOne({ user: req.user.id, community: community._id })
-      : null;
-    const isJoined = Boolean(membership);
-    const isModerator = Boolean(req.user) && String(community.creator) === String(req.user.id);
-
-    // Private communities are only visible to members and moderators
-    if (community.type === "private" && !isJoined && !isModerator) {
-      return res.status(403).json({ error: `r/${community.name} is a private community` });
-    }
+    const { community, isJoined, isModerator, canPost  } = access;
 
     // Moderators' usernames: find moderator memberships, swap each user id for the username
     const modMemberships = await Membership.find({ community: community._id, role: "moderator" })
@@ -231,7 +347,7 @@ router.get("/:name", optionalAuth, async (req, res) => {
       .filter((m) => m.user) // skip memberships whose user no longer exists
       .map((m) => m.user.username);
 
-    return res.json({ ...community.toObject(), moderators, isJoined, isModerator });
+    return res.json({ ...community.toObject(), moderators, isJoined, isModerator, canPost  });
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: "Could not load community" });

@@ -29,7 +29,7 @@ const TOOLS = [
 ];
 
 // The body editor: the row of icons + the textarea under it
-export default function EditorToolbar({ value, onChange, maxLength }) {
+export default function EditorToolbar({ value, onChange, maxLength = 40000, editing = false }) {
   const textareaRef = useRef(null);
   const [preview, setPreview] = useState(false);
   const applyTool = (tool) => {
@@ -120,7 +120,9 @@ export default function EditorToolbar({ value, onChange, maxLength }) {
       ) : (
         <textarea
           ref={textareaRef}
-          placeholder="Body text (optional)"
+          aria-label="Post text"
+          autoFocus={editing}
+          placeholder={editing ? "Post text" : "Body text (optional)"}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}

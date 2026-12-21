@@ -1,7 +1,8 @@
 const express = require("express");
 const router = express.Router();
-const fakeAuth = require("../middleware/fakeAuth");
+const authMiddleware = require("../middleware/authMiddleware");
 const isMod = require("../middleware/isModerator");
+const isCommentMod = require("../middleware/isCommentModerator");
 
 async function updatefields(req, res, changes) {
   //update fields of the post
@@ -15,21 +16,21 @@ async function updatefields(req, res, changes) {
   }
 }
 
-router.patch("/:id/remove", fakeAuth, isMod, (req, res) =>
+router.patch("/:id/remove", authMiddleware, isMod, (req, res) =>
   updatefields(req, res, { removed: true, approved: false, spam: false }),
 );
 
-router.patch("/:id/approve", fakeAuth, isMod, (req, res) =>
+router.patch("/:id/approve", authMiddleware, isMod, (req, res) =>
   updatefields(req, res, { removed: false, approved: true, spam: false }),
 );
 
-router.patch("/:id/spam", fakeAuth, isMod, (req, res) =>
+router.patch("/:id/spam", authMiddleware, isMod, (req, res) =>
   updatefields(req, res, { removed: true, approved: false, spam: true }),
 );
 
 const FLAGS = ["nsfw", "spoiler", "locked", "modLabel"];
 
-router.patch("/:id/flags", fakeAuth, isMod, async (req, res) => {
+router.patch("/:id/flags", authMiddleware, isMod, async (req, res) => {
   const { field } = req.body || {};
 
   if (!FLAGS.includes(field)) {
@@ -46,5 +47,22 @@ router.patch("/:id/flags", fakeAuth, isMod, async (req, res) => {
 
   return updatefields(req, res, { [field]: !req.post[field] });
 });
+
+// Hides a comment. It stays in the database, so its replies keep their place.
+router.patch(
+  "/comments/:commentId/remove",
+  authMiddleware,
+  isCommentMod,
+  async (req, res) => {
+    try {
+      req.comment.removed = true;
+      await req.comment.save();
+      res.json({ _id: req.comment._id, removed: true });
+    } catch (err) {
+      console.error("Remove comment error:", err);
+      res.status(500).json({ error: "Server error" });
+    }
+  },
+);
 
 module.exports = router;

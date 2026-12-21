@@ -1,0 +1,95 @@
+.matchup {
+    max-width: 440px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    box-sizing: border-box;
+    text-align: center;
+    color: var(--text);
+    font-family: "Reddit Sans", sans-serif;
+}
+
+.matchup-title {
+    margin: 0 0 4px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.2;
+}
+
+.matchup-help {
+    color: var(--text-muted);
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.matchup-score {
+    margin: 16px 0;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.matchup-best {
+    margin-left: 20px;
+    color: var(--text-muted);
+}
+
+/* ===== Board ===== */
+.matchup-board {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+.matchup-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 2px solid var(--border-strong);
+    border-radius: 12px;
+    background-color: var(--pill);
+    color: #fff;
+    font-size: 36px;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.matchup-card:hover {
+    background-color: var(--pill-hover);
+}
+
+.matchup-card.up {
+    border-color: transparent;
+    cursor: default;
+}
+
+.matchup-card.matched {
+    opacity: 0.55;
+}
+
+.matchup-status {
+    min-height: 24px;
+    margin: 14px 0;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 24px;
+}
+
+.matchup-button {
+    padding: 8px 16px;
+    border: none;
+    border-radius: 999px;
+    background-color: var(--pill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.matchup-button:hover {
+    background-color: var(--pill-hover);
+}

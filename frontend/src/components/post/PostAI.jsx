@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import "./PostAI.css";
 
 function PostAI({ postId, initialSummary = "", initialTranslation = "" }) {
+    const { token } = useAuth();
     // States
 
     const [summary, setSummary] = useState(initialSummary);
@@ -17,7 +19,10 @@ function PostAI({ postId, initialSummary = "", initialTranslation = "" }) {
     // Call POST /api/posts/:id/<action> 
     async function callAI(action) {
         try {
-            const res = await fetch(`/api/posts/${postId}/${action}`, { method: "POST" });
+            const res = await fetch(`/api/posts/${postId}/${action}`, {
+                method: "POST",
+                headers: token ? { Authorization: `Bearer ${token}` } : {},
+            });
             const data = await res.json();
             if (!res.ok) return { error: data.error || "Something went wrong" };
             return { data };

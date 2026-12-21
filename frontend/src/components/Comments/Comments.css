@@ -73,6 +73,19 @@
     border-left-color: var(--text-muted);
 }
 
+.comment-section .comment[aria-current="location"] {
+    border-left-color: var(--upvote);
+    background: var(--surface);
+}
+
+.comment-text a, .comment > strong a {
+    color: inherit;
+}
+
+.comment-text a:hover, .comment > strong a:hover {
+    text-decoration: underline;
+}
+
 
 .comment-form-footer {
     display: flex;
@@ -99,9 +112,7 @@
     color: var(--text);
 }
 
-.comment-section .comment-form button[type="button"]:hover,
-.comment-options:hover,
-.comment-dropdown button:hover {
+.comment-section .comment-form button[type="button"]:hover {
     background: var(--pill-hover);
 }
 
@@ -152,45 +163,6 @@
     padding: 0;
 }
 
-.comment-controls {
-    position: relative;
-    width: fit-content;
-}
-
-.comment-options,
-.comment-dropdown button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 6px;
-    background: transparent;
-    border: 0;
-    border-radius: 50%;
-    color: inherit;
-    font: inherit;
-    font-size: 14px;
-    cursor: pointer;
-}
-
-.comment-dropdown {
-    position: absolute;
-    z-index: 1;
-    left: calc(100% + 4px);
-    top: 0;
-    padding: 4px;
-    border-radius: 12px;
-    white-space: nowrap;
-    background: var(--surface);
-    box-shadow: 0 2px 12px #0008;
-}
-
-.comment-dropdown button {
-    width: 100%;
-    padding: 12px 16px;
-    border-radius: 8px;
-}
-
-
 /* ===== Nested Replies ===== */
 .comment-reply-btn {
     display: inline-flex;
@@ -240,8 +212,6 @@
 .comment-section .comment--nested {
     margin-bottom: 4px;
 }
-
-
 /* ===== Logged-out comment prompt pill ===== */
 .comment-prompt-pill {
     width: 100%;
@@ -263,4 +233,35 @@
 
 .comment-prompt-pill:hover {
     border-color: var(--text-muted);
+}
+
+/* Removed by a moderator */
+.comment-text--removed {
+    color: var(--text-muted, #8ba2ad);
+    font-style: italic;
+}
+
+.comment-load-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 999px;
+    background: var(--pill);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.comment-load-more:hover:not(:disabled) {
+    background: var(--pill-hover);
+}
+
+.comment-load-more:disabled {
+    opacity: 0.6;
+    cursor: wait;
 }
