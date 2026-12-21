@@ -22,6 +22,19 @@ const ok = (description, schema, example) => ({
 });
 const NO_CONTENT = { description: "Deleted. The response has no body." };
 
+// Every response that logs someone in also sets the refresh cookie
+const REFRESH_COOKIE = {
+  "Set-Cookie": {
+    description:
+      "`refreshToken`: httpOnly, valid for 7 days, only sent to `/api/auth`. Used by `POST /api/auth/refresh`.",
+    schema: { type: "string" },
+  },
+};
+const loggedIn = (description) => ({
+  ...ok(description, ref("Session")),
+  headers: REFRESH_COOKIE,
+});
+
 // An error response: every error in this API is { "error": "message" }.
 // Several messages for the same status are listed in the description.
 const fail = (...messages) => ({
@@ -151,6 +164,7 @@ const schemas = {
     user: ref("User"),
     accessToken: { type: "string", description: "JWT, valid for 15 minutes" },
   }),
+
   GoogleUsernameNeeded: object({
     needsUsername: { type: "boolean", example: true },
     googleSignupToken: { type: "string", description: "Valid for 15 minutes" },
@@ -374,7 +388,7 @@ const authPaths = {
         { verificationToken: "<token from step 2>", username: "jana", password: "<your password>" },
       ),
       responses: {
-        201: ok("Account created and logged in", ref("Session")),
+        201: loggedIn("Account created and logged in"),
         400: fail(
           "Username must be between 3 and 20 characters.",
           "Password must be 8 or more characters and at most 72 bytes.",
@@ -397,7 +411,7 @@ const authPaths = {
         { identifier: "jana", password: "<your password>" },
       ),
       responses: {
-        200: ok("Logged in", ref("Session")),
+        200: loggedIn("Logged in"),
         400: fail("Username or email and password are required."),
         401: fail("Invalid username/email or password."),
         429: TOO_MANY,
@@ -412,7 +426,12 @@ const authPaths = {
       description: "A new Google user gets `needsUsername: true` and finishes with `/api/auth/google/complete`.",
       requestBody: body(object({ credential: { type: "string", description: "Google ID token" } }, ["credential"])),
       responses: {
-        200: ok("Logged in, or a username is needed", { oneOf: [ref("Session"), ref("GoogleUsernameNeeded")] }),
+        200: {
+          ...ok("Logged in (the refresh cookie is set), or a username is needed", {
+            oneOf: [ref("Session"), ref("GoogleUsernameNeeded")],
+          }),
+          headers: REFRESH_COOKIE,
+        },
         400: fail("A Google credential is required."),
         401: fail("Invalid Google credential.", "Google account must have a verified email address."),
         409: fail("An account already uses this email. Sign in with that account instead."),
@@ -431,7 +450,7 @@ const authPaths = {
         { googleSignupToken: "<token from /api/auth/google>", username: "jana" },
       ),
       responses: {
-        201: ok("Account created and logged in", ref("Session")),
+        201: loggedIn("Account created and logged in"),
         400: fail("Username must be between 3 and 20 characters.", "Google verification is required."),
         401: fail("Google signup session expired. Please try again."),
         409: fail("That username is already taken.", "An account with that email already exists."),
@@ -446,14 +465,45 @@ const authPaths = {
       summary: "Log in or sign up with a phone number",
       requestBody: body(object({ idToken: { type: "string", description: "Firebase ID token" } }, ["idToken"])),
       responses: {
-        200: ok("Logged in", ref("Session")),
-        201: ok("Account created with a generated username, and logged in", ref("Session")),
+        200: loggedIn("Logged in"),
+        201: loggedIn("Account created with a generated username, and logged in"),
         400: fail("A Firebase ID token is required."),
         401: fail("Invalid or expired phone verification token.", "Token does not contain a verified phone number."),
         409: fail("An account with that phone number already exists.", "Unable to create a unique username. Please try again."),
         429: TOO_MANY,
         500: fail("Unable to sign in with phone number. Please try again."),
         503: fail("Phone sign-in is not configured on the server."),
+      },
+    },
+  },
+  "/api/auth/refresh": {
+    post: {
+      tags: ["Auth"],
+      summary: "Get a new access token",
+      description:
+        "Uses the `refreshToken` cookie set at login, so the user stays logged in after the 15-minute access token expires. " +
+        "Also renews the cookie for 7 more days. No request body. " +
+        "In Swagger it works after logging in from this page, because the browser keeps the cookie.",
+      responses: {
+        200: loggedIn("New access token"),
+        401: fail("No refresh token provided.", "Invalid or expired refresh token.", "User not found."),
+        500: fail("Unable to refresh session."),
+      },
+    },
+  },
+  "/api/auth/logout": {
+    post: {
+      tags: ["Auth"],
+      summary: "Log out",
+      description:
+        "Deletes the refresh cookie. No request body. The frontend should also forget its access token.",
+      responses: {
+        200: {
+          ...ok("Logged out", object({ message: text("Logged out.") })),
+          headers: {
+            "Set-Cookie": { description: "Clears `refreshToken`", schema: { type: "string" } },
+          },
+        },
       },
     },
   },
@@ -581,8 +631,9 @@ const aiPaths = {
       tags: ["AI"],
       summary: "Summarize a post with AI",
       description:
-        "Gemini writes a 2-3 sentence summary. The result is saved on the post, so the next request returns it without calling the AI again. " +
-        "The post needs at least 300 characters. No request body.",
+        "Gemini writes a 2-3 sentence summary of the text and, if the post has one, its image. " +
+        "The result is saved on the post, so the next request returns it without calling the AI again. " +
+        "The post needs an image or at least 300 characters of text. No request body.",
       security: OPTIONAL_LOGIN,
       parameters: [postId],
       responses: {
@@ -1183,12 +1234,12 @@ module.exports = {
   openapi: "3.0.3",
   info: {
     title: "Reddit Clone API",
-    version: "1.0.0",
+    version: "1.1.0",
     description: [
       "REST API of the Reddit clone (Express, MongoDB).",
       "",
       "**Trying the locked routes:** run `POST /api/auth/login`, copy `accessToken`, press **Authorize** and paste it. " +
-        "The token lasts 15 minutes. Routes that also work for guests use the token when there is one.",
+        "The token lasts 15 minutes; get a new one with `POST /api/auth/refresh`. Routes that also work for guests use the token when there is one.",
       "",
       '**Errors** always look like `{ "error": "message" }`. When a status has several possible messages, they are separated by ` / `.',
     ].join("\n"),
