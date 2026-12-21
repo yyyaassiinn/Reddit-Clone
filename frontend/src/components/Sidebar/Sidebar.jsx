@@ -10,10 +10,35 @@ import "./Sidebar.css";
 import { links, gameLinks, resourceLinks } from "./sidebarLinks";
 
 function Sidebar() {
-    const { user, openAuthModal } = useAuth();
+    const { user, token, openAuthModal } = useAuth();
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
     const [recent, setRecent] = useState(getRecentCommunities);
+
+        const [joined, setJoined] = useState([]);
+
+    useEffect(() => {
+        async function loadJoined() {
+            if (!token) {
+                setJoined([]);
+                return;
+            }
+            try {
+                const res = await fetch("/api/communities/joined", {
+                    headers: { Authorization: `Bearer ${token}` },
+                });
+                if (!res.ok) return;
+                const data = await res.json();
+                setJoined(data);
+            } catch {
+                return;
+            }
+        }
+
+        loadJoined();
+        window.addEventListener("communities-changed", loadJoined);
+        return () => window.removeEventListener("communities-changed", loadJoined);
+    }, [token]);
 
     useEffect(() => {
         function loadRecent() {
@@ -64,7 +89,16 @@ function Sidebar() {
                             />
                         ))}
                     </SidebarSection>
-
+                                         {joined.length > 0 && (
+                        <SidebarSection title="Communities">
+                            {joined.map((c) => (
+                                <SidebarItem
+                                    key={c._id}
+                                    link={{ label: `r/${c.name}`, path: `/r/${c.name}`, icon: FaRedditAlien }}
+                                />
+                            ))}
+                        </SidebarSection>
+                    )}
                     <SidebarSection title="Resources">
                         {resourceLinks.map((link) => (
                             <SidebarItem key={link.path} link={link} />
