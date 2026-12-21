@@ -198,3 +198,8 @@
 .comment-section .comment--nested {
     margin-bottom: 4px;
 }
+/* Removed by a moderator */
+.comment-text--removed {
+    color: var(--text-muted, #8ba2ad);
+    font-style: italic;
+}

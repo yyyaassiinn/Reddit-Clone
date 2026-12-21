@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const authMiddleware = require("../middleware/authMiddleware");
 const isMod = require("../middleware/isModerator");
+const isCommentMod = require("../middleware/isCommentModerator");
 
 async function updatefields(req, res, changes) {
   //update fields of the post
@@ -46,5 +47,22 @@ router.patch("/:id/flags", authMiddleware, isMod, async (req, res) => {
 
   return updatefields(req, res, { [field]: !req.post[field] });
 });
+
+// Hides a comment. It stays in the database, so its replies keep their place.
+router.patch(
+  "/comments/:commentId/remove",
+  authMiddleware,
+  isCommentMod,
+  async (req, res) => {
+    try {
+      req.comment.removed = true;
+      await req.comment.save();
+      res.json({ _id: req.comment._id, removed: true });
+    } catch (err) {
+      console.error("Remove comment error:", err);
+      res.status(500).json({ error: "Server error" });
+    }
+  },
+);
 
 module.exports = router;
