@@ -3,7 +3,8 @@ const router = express.Router();
 const mongoose = require("mongoose");
 const Post = require("../models/Post");
 const Community = require("../models/Community");
-const fakeAuth = require("../middleware/fakeAuth");
+const optionalAuth = require("../middleware/optionalAuth");
+const postAccess = require("../middleware/postAccess");
 const authMiddleware = require("../middleware/authMiddleware");
 const Membership = require("../models/Membership");
 const Vote = require("../models/Vote");
@@ -99,23 +100,14 @@ router.post("/", authMiddleware, async (req, res) => {
   }
 });
 
-async function ownedPost(req, res, next) {
-  const { id } = req.params;
-  if (!mongoose.isValidObjectId(id)) {
-    return res.status(400).json({ error: "Invalid post id" });
-  }
-  const post = await Post.findById(id).select("author body removed spam deletedAt editedAt");
-  if (!post || post.deletedAt) {
-    return res.status(404).json({ error: "Post not found" });
-  }
-  if (!req.user.id.equals(post.author)) {
+function ownedPost(req, res, next) {
+  if (!req.user.id.equals(req.post.author)) {
     return res.status(403).json({ error: "You can only change your own posts" });
   }
-  req.post = post;
   next();
 }
 
-router.patch("/:id", authMiddleware, ownedPost, async (req, res) => {
+router.patch("/:id", authMiddleware, postAccess, ownedPost, async (req, res) => {
   const post = req.post;
   if (post.removed || post.spam) {
     return res.status(403).json({ error: "Removed posts cannot be edited" });
@@ -139,7 +131,7 @@ router.patch("/:id", authMiddleware, ownedPost, async (req, res) => {
   res.json(updated);
 });
 
-router.delete("/:id", authMiddleware, ownedPost, async (req, res) => {
+router.delete("/:id", authMiddleware, postAccess, ownedPost, async (req, res) => {
   // Keep the post ID for existing comment threads. Moderators cannot restore deleted content.
   const deleted = await withTransaction(async session => {
     const result = await Post.updateOne(
@@ -158,20 +150,17 @@ router.delete("/:id", authMiddleware, ownedPost, async (req, res) => {
   res.sendStatus(204);
 });
 
-router.put("/:id/vote", authMiddleware, async (req, res) => {
+router.put("/:id/vote", authMiddleware, postAccess, async (req, res) => {
   const { id } = req.params;
   const vote = req.body ? req.body.vote : undefined;
 
-  if (!mongoose.isValidObjectId(id)) {
-    return res.status(400).json({ error: "Invalid post id" });
-  }
   if (vote !== 1 && vote !== -1 && vote !== 0) {
     return res.status(400).json({ error: "vote must be 1, -1 or 0" });
   }
 
   try {
-    const post = await Post.findById(id).select("community removed spam").lean();
-    if (!post || post.removed || post.spam) {
+    const post = req.post;
+    if (post.removed || post.spam) {
       return res.status(404).json({ error: "Post not found" });
     }
 
@@ -260,16 +249,9 @@ async function saveGeneratedText(post, fields, res) {
   res.json(fields);
 }
 
-router.post("/:id/summarize", fakeAuth, async (req, res) => {
-  const { id } = req.params;
-  if (!mongoose.isObjectIdOrHexString(id)) {
-    return res.status(400).json({ error: "Invalid post id" });
-  }
+router.post("/:id/summarize", optionalAuth, postAccess, async (req, res) => {
   try {
-    const post = await Post.findById(id);
-    if (!post) {
-      return res.status(404).json({ error: "Post not found" });
-    }
+    const post = req.post;
     if (post.removed) {
       return res.status(400).json({ error: "Post has been removed" });
     }
@@ -296,16 +278,9 @@ router.post("/:id/summarize", fakeAuth, async (req, res) => {
   }
 });
 
-router.post("/:id/translate", fakeAuth, async (req, res) => {
-  const { id } = req.params;
-  if (!mongoose.isObjectIdOrHexString(id)) {
-    return res.status(400).json({ error: "Invalid post id" });
-  }
+router.post("/:id/translate", optionalAuth, postAccess, async (req, res) => {
   try {
-    const post = await Post.findById(id);
-    if (!post) {
-      return res.status(404).json({ error: "Post not found" });
-    }
+    const post = req.post;
     if (post.removed) {
       return res.status(400).json({ error: "Post has been removed" });
     }
@@ -332,18 +307,19 @@ router.post("/:id/translate", fakeAuth, async (req, res) => {
     res.status(500).json({ error: error.message });
   }
 });
-router.get("/:id", async (req, res) => {
-  const postId = req.params.id;
-  if (!mongoose.isValidObjectId(postId)) {
-    return res.status(400).json({ error: "Invalid post id" });
-  }
+router.get("/:id", optionalAuth, postAccess, async (req, res) => {
   try {
-    const post = await Post.findById(postId).populate("author", "username avatar").populate("community", "name");
-    if (!post || post.removed) {
+    const post = req.post;
+    if (post.removed) {
       return res.status(404).json({ error: "Post not found" });
     }
 
-    res.json(post);
+    await post.populate("author", "username avatar");
+    const { _id, name } = req.community;
+    const vote = req.user && await Vote.findOne({
+      user: req.user.id, targetType: "Post", target: post._id,
+    }).select("value").lean();
+    res.json({ ...post.toObject(), community: { _id, name }, myVote: vote?.value ?? 0 });
 
   } catch (error) {
     res.status(500).json({ error: error.message });
