@@ -104,8 +104,9 @@ router.get('/community/:name', optionalAuth, feedSession, async (req, res) => {
         const { community } = access;
         const { sessionStart, page, reset } = req.feed;
         const userId = req.user ? req.user.id : null;
-        const showNSFW = Boolean(req.user && req.user.showNSFW);
+        const showNSFW = true;
         const sort = normalizeSort(req.query.sort);
+        
 
         const key = feedCache.makeKey({
             tab: `community-${community._id}`,
