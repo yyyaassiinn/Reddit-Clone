@@ -7,6 +7,8 @@ const cors = require('cors');
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const { apiLimiter } = require('./middleware/rateLimiter');
+const swaggerUi = require('swagger-ui-express');
+const openapi = require('./docs/openapi');
 
 require('./models/User');
 require('./models/Community');
@@ -18,6 +20,9 @@ require('./models/Conversation');
 require('./models/Message');
 
 const app = express();
+// On Railway, requests pass through proxies: read the real user IP from X-Forwarded-For
+// so the rate limiter counts each user separately.
+app.set('trust proxy', true);
 const PORT = process.env.PORT || 8888;
 
 // Middleware
@@ -38,6 +43,11 @@ app.use('/api/feed', require('./routes/feed'));
 app.use('/api/search', require('./routes/search'));
 app.use('/api/comments', require('./routes/comments'));
 app.use('/api/chats', require('./routes/chats'));
+// API documentation: the page, and the raw file for Postman
+app.get('/api-docs.json', (req, res) => {
+    res.json(openapi);
+});
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openapi, { swaggerOptions: { persistAuthorization: true } }));
 app.use('/api', apiLimiter);
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok' });

@@ -7,7 +7,7 @@ import { FaApple } from 'react-icons/fa'
 import { LuArrowLeft, LuX } from 'react-icons/lu'
 import { useAuth } from '../../context/AuthContext'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8888';
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
 const ADJECTIVES = ['Strong', 'Clever', 'Brave', 'Swift', 'Calm', 'Bold', 'Bright', 'Sharp'];
 const NOUNS = ['Baseball', 'Falcon', 'River', 'Summit', 'Cedar', 'Comet', 'Anchor', 'Beacon'];
@@ -242,11 +242,6 @@ function SignupForm({ isCloseable = false, onClose, onSwitch, onPhone }) {
                                 width="370"
                             />
                         </div>
-                        <button type="button" className="oauth-btn">
-                            <FaApple className="oauth-icon" />
-                            Continue with Apple
-                        </button>
-
                         <div className="divider"><span>OR</span></div>
 
                         <div className="input-group">

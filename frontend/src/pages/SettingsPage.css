@@ -1,0 +1,167 @@
+.settings-page {
+  max-width: 1088px;
+  margin: auto;
+  padding: 32px 24px 64px;
+  color: var(--text-body);
+  font: 14px/20px "Reddit Sans", system-ui, sans-serif;
+}
+
+.settings-page h1,
+.settings-page > h2,
+.settings-page section h2 {
+  color: color-mix(in srgb, var(--text-body) 60%, var(--text-muted));
+  font-weight: 700;
+}
+
+.settings-page h1 {
+  font-size: 32px;
+  line-height: 36px;
+  margin-bottom: 16px;
+}
+
+.settings-page nav {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.settings-page nav a {
+  padding: 8px 16px;
+  color: var(--text-muted);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+
+.settings-page nav a:hover,
+.settings-page nav [aria-current] {
+  color: var(--text);
+}
+
+.settings-page nav [aria-current] {
+  border-color: var(--text-body);
+}
+
+.settings-page > h2,
+.settings-page section h2 {
+  margin: 16px 0;
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.settings-page > p {
+  margin-bottom: 16px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  opacity: 1;
+  -webkit-text-fill-color: currentColor;
+  overflow-wrap: anywhere;
+}
+
+.settings-row:enabled {
+  cursor: pointer;
+}
+
+.settings-row:enabled:hover {
+  color: var(--text);
+  background: var(--surface);
+  border-radius: 8px;
+  box-shadow: 0 0 0 8px var(--surface);
+}
+
+.settings-row small {
+  display: block;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.settings-value {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  max-width: 55%;
+  text-align: right;
+  padding-right: 14px;
+  font-size: 12px;
+}
+
+.settings-value svg {
+  flex: none;
+}
+
+.settings-action {
+  flex: none;
+  padding: 10px 13px;
+  color: var(--text);
+  background: var(--pill);
+  font-weight: 600;
+  border-radius: 24px;
+}
+
+.settings-switch {
+  flex: none;
+  width: 48px;
+  padding: 2px;
+  margin-right: 8px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--text-muted) 24%, var(--pill));
+}
+
+.settings-switch span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: #000;
+  background: #fff;
+}
+
+.settings-switch.on {
+  background: var(--text-muted);
+}
+
+.settings-switch.on span {
+  margin-left: auto;
+}
+
+.settings-note {
+  display: block;
+  margin-top: 32px;
+  color: var(--text-muted);
+}
+
+.settings-page .profile-editor .profile-header-avatar {
+  margin: 0 auto;
+}
+
+@media (max-width: 768px) {
+  body:has(.settings-page) .sb-sidebar,
+  body:has(.settings-page) .header-username,
+  body:has(.settings-page) a.header-icon-btn { display: none; }
+  body:has(.settings-page) .header-search { min-width: 0; }
+  .settings-page { padding: 24px 16px; }
+  .settings-page nav { gap: 0; }
+  .settings-page nav a { padding-inline: 10px; }
+  .settings-value { gap: 8px; padding-right: 0; }
+}
+
+@media (max-width: 520px) {
+  body:has(.settings-page) .header { padding: 0 10px; gap: 8px; }
+  body:has(.settings-page) .header-search-logo,
+  body:has(.settings-page) .header-icon-btn { display: none; }
+  body:has(.settings-page) .header-search input { width: 100%; }
+}

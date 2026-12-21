@@ -9,7 +9,7 @@ import {
     signInWithPhoneNumber,
 } from '../../config/firebase'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8888';
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 
 const COUNTRY_CODES = [
     { iso: 'EG', dial: '+20' },

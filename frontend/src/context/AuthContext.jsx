@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8888';
+const API_BASE_URL = import.meta.env.VITE_API_URL || '';
 const PROACTIVE_REFRESH_MS = 13 * 60 * 1000; // Refresh 2 min before 15m access token expires
 const STALE_AFTER_MS = 12 * 60 * 1000;
 const AuthContext = createContext(null);

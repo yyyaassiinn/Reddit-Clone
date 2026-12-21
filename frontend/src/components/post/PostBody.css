@@ -36,7 +36,7 @@
     display: block;
     max-width: 100%;
     max-height: 500px;
-    margin-top: 8px;
+    margin: 8px auto 0;
     border-radius: 8px;
 }
 
@@ -94,7 +94,9 @@
 }
 
 .post-text img {
+    display: block;
     max-width: 100%;
+    margin: 8px auto;
 }
 
 .post-text h1,
