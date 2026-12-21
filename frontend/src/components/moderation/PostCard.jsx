@@ -1,8 +1,10 @@
 import ModMenu from "./ModMenu";
 import { useState } from "react";
+import { useAuth } from "../../context/AuthContext";
 import "./Moderation.css";
 import ConfirmModal from "./ConfirmModal";
-import { PiX, PiCheck,PiLock } from "react-icons/pi";
+import { PiX, PiCheck, PiLock } from "react-icons/pi";
+
 export default function PostCard({
   post,
   isMod,
@@ -10,8 +12,9 @@ export default function PostCard({
   onApprove,
   onToggle,
   onSpam,
-  communityName
+  communityName,
 }) {
+  const { user } = useAuth();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [showSpoiler, setShowSpoiler] = useState(false);
   const removedMessage = post.spam
@@ -19,11 +22,14 @@ export default function PostCard({
     : `[ Sorry, this post was removed by the moderators of r/${communityName} ]`;
 
   const isBlurred = post.spoiler && !showSpoiler && !post.removed;
-  const hideImage = (post.spoiler || post.nsfw) && !showSpoiler && !post.removed;
+  const hideImage =
+    (post.spoiler || post.nsfw) && !showSpoiler && !post.removed;
   return (
     <li className={`mod-post ${post.removed ? "mod-post--removed" : ""}`}>
       <div className="mod-post-header">
-        <span className="mod-post-author">u/{post.author?.username ?? "[deleted]"}</span>
+        <span className="mod-post-author">
+          u/{post.author?.username ?? "[deleted]"}
+        </span>
         {post.modLabel && <span className="mod-badge-mod">MOD</span>}
       </div>
 
@@ -57,7 +63,7 @@ export default function PostCard({
       >
         {post.removed ? removedMessage : post.body}
       </p>
-            {post.image && !post.removed && (
+      {post.image && !post.removed && (
         <img
           src={post.image}
           alt=""
@@ -106,7 +112,7 @@ export default function PostCard({
         {isMod && !post.removed && (
           <ModMenu
             post={post}
-            isOwnPost={post.author?._id === "000000000000000000000001"}
+            isOwnPost={Boolean(user?.id) && post.author?._id === user.id}
             onToggle={onToggle}
             onSpam={onSpam}
           />
