@@ -29,9 +29,16 @@ function CommentSection({ postId, commentsUrl, onCountChange, children }) {
     const [comments, setComments] = useState(null);
     const [error, setError] = useState("");
 
+    const [nextPage, setNextPage] = useState(null);
+    const [loadingMore, setLoadingMore] = useState(false);
+
     useEffect(() => {
         const controller = new AbortController();
-        const url = postId ? `/api/comments/posts/${postId}` : commentsUrl;
+        const url = postId ? `/api/comments/posts/${postId}?page=1` : commentsUrl;
+        setComments(null);
+        setNextPage(null);
+        setError("");
+
         async function loadComments() {
             try {
                 const response = await fetch(url, {
@@ -39,7 +46,14 @@ function CommentSection({ postId, commentsUrl, onCountChange, children }) {
                     headers: token ? { Authorization: `Bearer ${token}` } : {},
                 });
                 if (!response.ok) throw new Error();
-                setComments(await response.json());
+                const data = await response.json();
+                if (Array.isArray(data)) {
+                    setComments(data);
+                    setNextPage(null);
+                } else {
+                    setComments(data.comments ?? []);
+                    setNextPage(data.nextPage ?? null);
+                }
             } catch {
                 if (!controller.signal.aborted) setError("Could not load comments.");
             }
@@ -47,6 +61,29 @@ function CommentSection({ postId, commentsUrl, onCountChange, children }) {
         loadComments();
         return () => controller.abort();
     }, [postId, commentsUrl, token]);
+
+    async function loadMoreComments() {
+        if (!postId || !nextPage || loadingMore) return;
+        setLoadingMore(true);
+        try {
+            const response = await fetch(`/api/comments/posts/${postId}?page=${nextPage}`, {
+                headers: token ? { Authorization: `Bearer ${token}` } : {},
+            });
+            if (!response.ok) throw new Error();
+            const data = await response.json();
+            const incoming = Array.isArray(data) ? data : (data.comments ?? []);
+            setComments(previous => {
+                const existing = previous || [];
+                const seen = new Set(existing.map(c => String(c._id)));
+                return [...existing, ...incoming.filter(c => !seen.has(String(c._id)))];
+            });
+            setNextPage(Array.isArray(data) ? null : (data.nextPage ?? null));
+        } catch {
+            setError("Could not load more comments.");
+        } finally {
+            setLoadingMore(false);
+        }
+    }
 
     function addComment(comment) {
         setComments(previous => [comment, ...(previous || [])]);
@@ -97,6 +134,16 @@ function CommentSection({ postId, commentsUrl, onCountChange, children }) {
                     onDelete={removeComment}
                 />
             ))}
+            {nextPage && (
+                <button
+                    type="button"
+                    className="comment-load-more"
+                    onClick={loadMoreComments}
+                    disabled={loadingMore}
+                >
+                    {loadingMore ? "Loading…" : "Load more comments"}
+                </button>
+            )}
         </section>
     );
 }
