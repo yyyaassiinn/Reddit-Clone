@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
+import SettingsPage from "../../pages/SettingsPage";
 import ProfileHeader from "./ProfileHeader";
 import ProfileContent from "./ProfileContent";
 import ProfileSidebar from "./ProfileSidebar";
@@ -19,11 +20,11 @@ async function requestProfile(token, path, method = "GET", changes) {
   return data;
 }
 
-export default function ProfileView() {
+export default function ProfileView({ settings = false }) {
   const { username } = useParams();
   const { user, token, loading, openAuthModal, logout } = useAuth();
   const [result, setResult] = useState(null);
-  const [editing, setEditing] = useState(false);
+  const [editing, setEditing] = useState(null);
   const [revision, setRevision] = useState(0);
   const [deleted, setDeleted] = useState(false);
   const query = username ? `?username=${encodeURIComponent(username)}` : "";
@@ -35,8 +36,8 @@ export default function ProfileView() {
       try {
         const [profile, posts, comments] = await Promise.all([
           requestProfile(token, query),
-          requestProfile(token, "/posts" + query),
-          requestProfile(token, "/comments" + query).catch(() => null),
+          !settings && requestProfile(token, "/posts" + query),
+          !settings && requestProfile(token, "/comments" + query).catch(() => null),
         ]);
         if (!cancelled) setResult({ user, query, profile, posts, comments });
       } catch (error) {
@@ -45,14 +46,14 @@ export default function ProfileView() {
     }
     loadProfile();
     return () => { cancelled = true; };
-  }, [user, token, query, revision]);
+  }, [user, token, query, revision, settings]);
 
   async function saveProfile(changes) {
     if (Object.keys(changes).length) {
       const profile = await requestProfile(token, "", "PATCH", changes);
       setResult(previous => ({ ...previous, profile }));
     }
-    setEditing(false);
+    setEditing(null);
   }
 
   async function deleteAccount() {
@@ -64,18 +65,30 @@ export default function ProfileView() {
   if (!loading && !user) {
     return (
       <section className="profile-removed">
-        <h1>{deleted ? "Account deleted" : "Log in to view profiles"}</h1>
+        <h1>{deleted ? "Account deleted" : settings ? "Log in to view settings" : "Log in to view profiles"}</h1>
         <button className="profile-create" onClick={() => openAuthModal("login")}>Log In</button>
       </section>
     );
   }
   if (loading || result?.user !== user || result.query !== query) {
-    return <p className="profile-removed" role="status">Loading profile…</p>;
+    return <p className="profile-removed" role="status">{settings ? "Loading settings…" : "Loading profile…"}</p>;
   }
   if (result.error) return <p className="profile-removed" role="alert">{result.error}</p>;
 
   const profile = { ...result.profile, avatarUrl: result.profile.avatarUrl || "/default-avatar.png" };
-  const openEditor = profile.canEdit ? () => setEditing(true) : undefined;
+  const openEditor = profile.canEdit ? () => setEditing("full") : undefined;
+
+  const editor = editing && profile.canEdit && (
+    <EditProfile
+      field={editing}
+      profile={profile}
+      onSave={saveProfile}
+      onCancel={() => setEditing(null)}
+      onDelete={deleteAccount}
+    />
+  );
+
+  if (settings) return <SettingsPage onEdit={setEditing}>{editor}</SettingsPage>;
 
   return (
     <div className="profile-view">
@@ -89,14 +102,7 @@ export default function ProfileView() {
         />
       </div>
       <ProfileSidebar profile={profile} onEdit={openEditor} />
-      {editing && profile.canEdit && (
-        <EditProfile
-          profile={profile}
-          onSave={saveProfile}
-          onCancel={() => setEditing(false)}
-          onDelete={deleteAccount}
-        />
-      )}
+      {editor}
     </div>
   );
 }

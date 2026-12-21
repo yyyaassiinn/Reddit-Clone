@@ -4,10 +4,21 @@ import ConfirmModal from "../moderation/ConfirmModal";
 
 const imageTypes = ["image/jpeg", "image/png", "image/webp"];
 
-export default function EditProfile({ profile, onSave, onCancel, onDelete }) {
+const titles = {
+  full: "Edit profile",
+  displayName: "Display name",
+  bio: "About description",
+  avatarUrl: "Avatar",
+  bannerUrl: "Banner",
+  delete: "Delete account",
+};
+
+export default function EditProfile({ field = "full", profile, onSave, onCancel, onDelete }) {
   const dialog = useRef(null);
   const [draft, setDraft] = useState(profile);
-  const [confirmDelete, setConfirmDelete] = useState(false);
+  const title = titles[field];
+  const full = field === "full";
+  const [confirmDelete, setConfirmDelete] = useState(field === "delete");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -59,7 +70,7 @@ export default function EditProfile({ profile, onSave, onCancel, onDelete }) {
         await onSave(changes);
       }
     } catch (err) {
-      setConfirmDelete(false);
+      if (full) setConfirmDelete(false);
       setError(err.message || "Could not update your profile. Try again.");
       setBusy(false);
     }
@@ -68,7 +79,7 @@ export default function EditProfile({ profile, onSave, onCancel, onDelete }) {
   function handleEscape(event) {
     event.preventDefault();
     if (busy) return;
-    if (confirmDelete) setConfirmDelete(false);
+    if (confirmDelete && full) setConfirmDelete(false);
     else onCancel();
   }
 
@@ -76,58 +87,66 @@ export default function EditProfile({ profile, onSave, onCancel, onDelete }) {
     <dialog
       ref={dialog}
       className="profile-editor"
-      aria-label={confirmDelete ? "Delete account" : "Edit profile"}
+      aria-label={confirmDelete ? "Delete account" : title}
       onCancel={handleEscape}
     >
       {confirmDelete ? (
         <ConfirmModal
           title="Delete account?"
-          message={`Permanently delete your account u/${profile.username}? Posts and comments will remain without your username. This cannot be undone.`}
+          message={error || `Permanently delete your account u/${profile.username}? Posts and comments will remain without your username. This cannot be undone.`}
           confirmText="Delete account"
           busy={busy}
           onConfirm={submit}
-          onCancel={() => setConfirmDelete(false)}
+          onCancel={full ? () => setConfirmDelete(false) : onCancel}
         />
       ) : (
         <form onSubmit={submit}>
           <header>
-            <h2>Edit profile</h2>
+            <h2>{title}</h2>
             <button type="button" aria-label="Close" disabled={busy} onClick={onCancel}><LuX size={20} /></button>
           </header>
 
-          <div className="profile-banner">
-            {draft.bannerUrl && <img src={draft.bannerUrl} alt="" />}
-            <label className="profile-banner-edit">
-              <LuImage size={16} />
-              <input type="file" aria-label="Choose banner" accept={imageTypes.join(",")}
-                onChange={(e) => chooseImage("bannerUrl", e.target.files[0])} />
-            </label>
-          </div>
-          <div className="profile-header-row">
-            <label className="profile-header-avatar">
-              <img src={draft.avatarUrl} alt="" />
-              <LuCamera size={16} />
-              <input type="file" aria-label="Choose avatar" accept={imageTypes.join(",")}
-                onChange={(e) => chooseImage("avatarUrl", e.target.files[0])} />
-            </label>
-            <strong>u/{profile.username}</strong>
-          </div>
+          {(full || field === "bannerUrl") && (
+            <div className="profile-banner">
+              {draft.bannerUrl && <img src={draft.bannerUrl} alt="" />}
+              <label className="profile-banner-edit">
+                <LuImage size={16} />
+                <input type="file" aria-label="Choose banner" accept={imageTypes.join(",")}
+                  onChange={(e) => chooseImage("bannerUrl", e.target.files[0])} />
+              </label>
+            </div>
+          )}
+          {(full || field === "avatarUrl") && (
+            <div className="profile-header-row">
+              <label className="profile-header-avatar">
+                <img src={draft.avatarUrl} alt="" />
+                <LuCamera size={16} />
+                <input type="file" aria-label="Choose avatar" accept={imageTypes.join(",")}
+                  onChange={(e) => chooseImage("avatarUrl", e.target.files[0])} />
+              </label>
+              <strong>u/{profile.username}</strong>
+            </div>
+          )}
           {error && <p role="alert">{error}</p>}
 
-          <label className="profile-field">
-            Display name
-            <input value={draft.displayName} placeholder={profile.username} maxLength={30}
-              onChange={(e) => update("displayName", e.target.value)} />
-          </label>
-          <label className="profile-field">
-            About
-            <textarea value={draft.bio} placeholder="Tell people a little about yourself" maxLength={500}
-              rows={3} onChange={(e) => update("bio", e.target.value)} />
-            <small>{draft.bio.length}/500</small>
-          </label>
+          {(full || field === "displayName") && (
+            <label className="profile-field">
+              Display name
+              <input value={draft.displayName} placeholder={profile.username} maxLength={30}
+                onChange={(e) => update("displayName", e.target.value)} />
+            </label>
+          )}
+          {(full || field === "bio") && (
+            <label className="profile-field">
+              About
+              <textarea value={draft.bio} placeholder="Tell people a little about yourself" maxLength={500}
+                rows={3} onChange={(e) => update("bio", e.target.value)} />
+              <small>{draft.bio.length}/500</small>
+            </label>
+          )}
 
           <footer>
-            {onDelete && (
+            {full && onDelete && (
               <button type="button" className="profile-delete" disabled={busy} onClick={() => setConfirmDelete(true)}>
                 <LuTrash2 size={16} /> Delete account
               </button>

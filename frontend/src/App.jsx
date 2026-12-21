@@ -48,6 +48,7 @@ function App() {
       <Route element={<MainLayout />}>
         <Route path="/user/:username" element={profileView} />
         <Route path="/profile" element={profileView} />
+        <Route path="/settings/:tab?" element={<ProfileView key="settings" settings />} />
         <Route path="/submit" element={<CreatePost />} />
         <Route path="/post/:id" element={<PostPage />} />
         <Route path="/r/:name" element={<CommunityPage />} />
