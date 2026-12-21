@@ -7,14 +7,59 @@ const emailUtils = require('../utils/sendEmail');
 const { getFirebaseAuthAdmin } = require('../utils/firebaseAdmin');
 const {
   signAccessToken,
+  signRefreshToken,
   signVerificationToken,
   signGoogleSignupToken,
+  verifyRefreshToken,
   verifyVerificationToken,
   verifyGoogleSignupToken,
 } = require('../utils/tokenUtils');
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const otpLifetimeMs = 10 * 60 * 1000;
+const REFRESH_COOKIE_NAME = 'refreshToken';
+const REFRESH_COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+
+function getRefreshCookieOptions() {
+  return {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/api/auth',
+    maxAge: REFRESH_COOKIE_MAX_AGE_MS,
+  };
+}
+
+function setRefreshCookie(res, userId) {
+  const refreshToken = signRefreshToken(String(userId));
+  res.cookie(REFRESH_COOKIE_NAME, refreshToken, getRefreshCookieOptions());
+}
+
+function clearRefreshCookie(res) {
+  const { maxAge, ...clearOptions } = getRefreshCookieOptions();
+  res.clearCookie(REFRESH_COOKIE_NAME, clearOptions);
+}
+
+function getCookie(req, name) {
+  const header = req.headers.cookie;
+  if (!header) return null;
+  for (const part of header.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    if (part.slice(0, idx).trim() === name) {
+      return decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return null;
+}
+
+function issueAuthResponse(res, user, statusCode = 200) {
+  setRefreshCookie(res, user._id);
+  return res.status(statusCode).json({
+    user: getPublicUser(user),
+    accessToken: signAccessToken(String(user._id)),
+  });
+}
 
 function normalizeEmail(email) {
   return typeof email === 'string' ? email.trim().toLowerCase() : '';
@@ -146,10 +191,7 @@ async function completeEmailSignup(req, res) {
       isVerified: true,
     });
 
-    return res.status(201).json({
-      user: getPublicUser(user),
-      accessToken: signAccessToken(String(user._id)),
-    });
+    return issueAuthResponse(res, user, 201);
   } catch (error) {
     console.error('Failed to complete email signup:', error.message);
     if (isDuplicateKeyError(error)) {
@@ -176,10 +218,7 @@ async function login(req, res) {
       return res.status(401).json({ error: 'Invalid username/email or password.' });
     }
 
-    return res.status(200).json({
-      user: getPublicUser(user),
-      accessToken: signAccessToken(String(user._id)),
-    });
+    return issueAuthResponse(res, user, 200);
   } catch (error) {
     console.error('Failed to log in:', error.message);
     return res.status(500).json({ error: 'Unable to log in. Please try again.' });
@@ -228,10 +267,7 @@ async function loginWithGoogle(req, res) {
   try {
     let user = await User.findOne({ googleId: payload.sub });
     if (user) {
-      return res.status(200).json({
-        user: getPublicUser(user),
-        accessToken: signAccessToken(String(user._id)),
-      });
+      return issueAuthResponse(res, user, 200);
     }
 
     user = await User.findOne({ email });
@@ -239,10 +275,7 @@ async function loginWithGoogle(req, res) {
       if (!user.googleId && user.isVerified) {
         user.googleId = payload.sub;
         await user.save();
-        return res.status(200).json({
-          user: getPublicUser(user),
-          accessToken: signAccessToken(String(user._id)),
-        });
+        return issueAuthResponse(res, user, 200);
       }
       return res.status(409).json({
         error: 'An account already uses this email. Sign in with that account instead.',
@@ -321,10 +354,7 @@ async function completeGoogleSignup(req, res) {
       isVerified: true,
     });
 
-    return res.status(201).json({
-      user: getPublicUser(user),
-      accessToken: signAccessToken(String(user._id)),
-    });
+    return issueAuthResponse(res, user, 201);
   } catch (error) {
     console.error('Failed to complete Google signup:', error.message);
     if (isDuplicateKeyError(error)) {
@@ -363,10 +393,7 @@ async function loginWithPhone(req, res) {
   try {
     let user = await User.findOne({ phoneNumber });
     if (user) {
-      return res.status(200).json({
-        user: getPublicUser(user),
-        accessToken: signAccessToken(String(user._id)),
-      });
+      return issueAuthResponse(res, user, 200);
     }
 
     let username = null;
@@ -389,10 +416,7 @@ async function loginWithPhone(req, res) {
       isVerified: true,
     });
 
-    return res.status(201).json({
-      user: getPublicUser(user),
-      accessToken: signAccessToken(String(user._id)),
-    });
+    return issueAuthResponse(res, user, 201);
   } catch (error) {
     console.error('Failed to sign in with phone:', error.message);
     if (isDuplicateKeyError(error)) {
@@ -400,6 +424,39 @@ async function loginWithPhone(req, res) {
     }
     return res.status(500).json({ error: 'Unable to sign in with phone number. Please try again.' });
   }
+}
+
+async function refreshSession(req, res) {
+  const refreshToken = getCookie(req, REFRESH_COOKIE_NAME);
+  if (!refreshToken) {
+    return res.status(401).json({ error: 'No refresh token provided.' });
+  }
+
+  let decoded;
+  try {
+    decoded = verifyRefreshToken(refreshToken);
+  } catch {
+    clearRefreshCookie(res);
+    return res.status(401).json({ error: 'Invalid or expired refresh token.' });
+  }
+
+  try {
+    const user = await User.findById(decoded.userId);
+    if (!user) {
+      clearRefreshCookie(res);
+      return res.status(401).json({ error: 'User not found.' });
+    }
+    // Rotate the 7-day refresh cookie and issue a fresh 15-minute access token
+    return issueAuthResponse(res, user, 200);
+  } catch (error) {
+    console.error('Failed to refresh session:', error.message);
+    return res.status(500).json({ error: 'Unable to refresh session.' });
+  }
+}
+
+function logout(req, res) {
+  clearRefreshCookie(res);
+  return res.status(200).json({ message: 'Logged out.' });
 }
 
 module.exports = {
@@ -411,4 +468,6 @@ module.exports = {
   loginWithGoogle,
   completeGoogleSignup,
   loginWithPhone,
+  refreshSession,
+  logout,
 };

@@ -32,6 +32,7 @@ function LoginForm({ isCloseable = false, onClose, onSwitch, onPhone }) {
         try {
             const res = await fetch(`${API_BASE_URL}/api/auth/login`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     identifier: identifier.trim(),
@@ -60,6 +61,7 @@ function LoginForm({ isCloseable = false, onClose, onSwitch, onPhone }) {
         try {
             const res = await fetch(`${API_BASE_URL}/api/auth/google`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ credential: credentialResponse.credential }),
             });
@@ -92,6 +94,7 @@ function LoginForm({ isCloseable = false, onClose, onSwitch, onPhone }) {
         try {
             const res = await fetch(`${API_BASE_URL}/api/auth/google/complete`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     googleSignupToken,

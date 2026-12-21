@@ -125,6 +125,7 @@ function SignupForm({ isCloseable = false, onClose, onSwitch, onPhone }) {
 
             const res = await fetch(endpoint, {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
             });
@@ -150,6 +151,7 @@ function SignupForm({ isCloseable = false, onClose, onSwitch, onPhone }) {
         try {
             const res = await fetch(`${API_BASE_URL}/api/auth/google`, {
                 method: 'POST',
+                credentials: 'include',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ credential: credentialResponse.credential }),
             });
