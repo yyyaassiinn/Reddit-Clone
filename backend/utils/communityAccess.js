@@ -1,10 +1,7 @@
 const Community = require("../models/Community");
 const Membership = require("../models/Membership");
+const JoinRequest = require("../models/JoinRequest");
 
-// Finds a community by name and works out what the user may see.
-// Returns { community, isJoined, isModerator } when the user may view it,
-// or { status, error } (404 = doesn't exist, 403 = private and not a member).
-// Every route that shows a community's content uses this, so the rules stay the same.
 async function getCommunityAccess(name, user) {
   // Find it by the lowercase name, so any capitals in the URL work
   const community = await Community.findOne({ nameLower: name.toLowerCase() });
@@ -18,9 +15,25 @@ async function getCommunityAccess(name, user) {
     : null;
   const isJoined = Boolean(membership);
 
-  // Private communities are only visible to members and moderators
+
   if (community.type === "private" && !isJoined && !isModerator) {
-    return { status: 403, error: `r/${community.name} is a private community` };
+    // Has this user already asked to join? (Logged-out users can't have asked.)
+    const hasRequested = user
+      ? Boolean(await JoinRequest.exists({ user: user.id, community: community._id }))
+      : false;
+
+    return {
+      status: 403,
+      error: `r/${community.name} is a private community`,
+      // Only safe, public fields: never posts, rules or moderators
+      preview: {
+        name: community.name,
+        description: community.description,
+        memberCount: community.memberCount,
+        type: community.type,
+        hasRequested,
+      },
+    };
   }
 
   return { community, isJoined, isModerator };

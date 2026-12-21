@@ -9,8 +9,13 @@ function CommunityHeader({ community, onMembershipChange }) {
   const { user, openAuthModal } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [postRequested, setPostRequested] = useState(Boolean(community.hasRequestedToPost));
+  const [postLoading, setPostLoading] = useState(false);
 
   const navigate = useNavigate();
+
+  const mustRequestToPost =
+    community.type === "restricted" && !community.isModerator && !community.canPost;
 
   async function handleJoinClick() {
     if (!user) {
@@ -35,13 +40,45 @@ function CommunityHeader({ community, onMembershipChange }) {
         setError(data.error || "Something went wrong");
         return;
       }
-
-      onMembershipChange(data);
+      onMembershipChange(data.isJoined ? data : { ...data, canPost: false });
       window.dispatchEvent(new Event("communities-changed"));
     } catch {
       setError("Could not reach the server");
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleRequestPostClick() {
+    if (!user) {
+      openAuthModal("login");
+      return;
+    }
+    setPostLoading(true);
+    setError("");
+
+    try {
+      const token = localStorage.getItem("token");
+      const res = await fetch(
+        `/api/communities/${encodeURIComponent(community.name)}/post-request`,
+        {
+          method: "POST",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        },
+      );
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || "Something went wrong");
+        return;
+      }
+      if (data.requested) {
+        setPostRequested(true);
+      }
+    } catch {
+      setError("Could not reach the server");
+    } finally {
+      setPostLoading(false);
     }
   }
 
@@ -57,20 +94,31 @@ function CommunityHeader({ community, onMembershipChange }) {
         <h1 className="ch-name">r/{community.name}</h1>
 
         <div className="ch-actions">
-          <button
-            className="ch-btn"
-            onClick={() => {
-              if (!user) {
-                openAuthModal("login");
-                return;
-              }
-              navigate(
-                `/submit?community=${encodeURIComponent(community.name)}`,
-              );
-            }}
-          >
-            <FiPlus /> Create Post
-          </button>
+          {}
+          {mustRequestToPost ? (
+            <button
+              className="ch-btn"
+              onClick={handleRequestPostClick}
+              disabled={postLoading || postRequested}
+            >
+              {postLoading ? "..." : postRequested ? "Request sent" : "Request to Post"}
+            </button>
+          ) : (
+            <button
+              className="ch-btn"
+              onClick={() => {
+                if (!user) {
+                  openAuthModal("login");
+                  return;
+                }
+                navigate(
+                  `/submit?community=${encodeURIComponent(community.name)}`,
+                );
+              }}
+            >
+              <FiPlus /> Create Post
+            </button>
+          )}
 
           <button className="ch-btn ch-btn--round" title="Notifications">
             <FiBell />

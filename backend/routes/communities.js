@@ -2,6 +2,7 @@ const express = require("express");
 const Post = require("../models/Post");
 const Community = require("../models/Community");
 const Membership = require("../models/Membership");
+const JoinRequest = require("../models/JoinRequest");
 const authMiddleware = require("../middleware/authMiddleware");
 const optionalAuth = require("../middleware/optionalAuth");
 const { getCommunityAccess } = require("../utils/communityAccess");
@@ -109,15 +110,22 @@ router.post("/:name/join", authMiddleware, async (req, res) => {
       return res.status(404).json({ error: `r/${req.params.name} doesn't exist` });
     }
 
-    // Only public communities can be joined directly
-    if (community.type && community.type !== "public") {
-      return res.status(403).json({ error: `r/${community.name} needs approval from the moderators to join` });
+    if (community.type === "private") {
+      const isMember = await Membership.exists({ user: req.user.id, community: community._id });
+      if (isMember) {
+        return res.status(409).json({ error: "You are already a member" });
+      }
+
+      try {
+        await JoinRequest.create({ user: req.user.id, community: community._id });
+      } catch (err) {
+        if (err.code !== 11000) throw err;
+      }
+      return res.json({ requested: true });
     }
 
-    // The unique index { user, community } stops joining twice (error 11000)
     await Membership.create({ user: req.user.id, community: community._id, role: "member" });
 
-    // Add 1 to memberCount, and get the updated community back
     const updated = await Community.findByIdAndUpdate(
       community._id,
       { $inc: { memberCount: 1 } },
@@ -133,7 +141,6 @@ router.post("/:name/join", authMiddleware, async (req, res) => {
     return res.status(500).json({ error: "Could not join community" });
   }
 });
-
 // DELETE /api/communities/:name/join → leave a community
 router.delete("/:name/join", authMiddleware, async (req, res) => {
   try {
