@@ -4,18 +4,15 @@ import { FaRedditAlien } from "react-icons/fa";
 import CreateCommunityModal from "../CreateCommunity/CreateCommunityModal";
 import SidebarSection from "./SidebarSection";
 import SidebarItem from "./SidebarItem";
-import CustomFeedTab from "../CustomFeed/CustomFeedTab";
-import { links, resourceLinks } from "./sidebarLinks";
 import { getRecentCommunities } from "../../utils/recentCommunities";
 import { useAuth } from "../../context/AuthContext";
 import "./Sidebar.css";
-import { links, gameLinks, manageCommunitiesLink, resourceLinks } from "./sidebarLinks";
+import { links, gameLinks, resourceLinks } from "./sidebarLinks";
 
 function Sidebar() {
     const { user, openAuthModal } = useAuth();
     const [isCreateOpen, setIsCreateOpen] = useState(false);
     const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-    const [isCustomFeedOpen, setIsCustomFeedOpen] = useState(false);
     const [recent, setRecent] = useState(getRecentCommunities);
 
     useEffect(() => {
@@ -59,13 +56,6 @@ function Sidebar() {
                         ))}
                     </SidebarSection>
 
-                    <SidebarSection title="Custom Feeds">
-                        <button className="sb-item" onClick={() => setIsCustomFeedOpen(true)}>
-                            <FiPlus className="sb-icon" />
-                            Create Custom Feed
-                        </button>
-                    </SidebarSection>
-
                     <SidebarSection title="Recent">
                         {recent.map((name) => (
                             <SidebarItem
@@ -85,10 +75,6 @@ function Sidebar() {
 
             {isCreateOpen && (
                 <CreateCommunityModal onClose={() => setIsCreateOpen(false)} />
-            )}
-
-            {isCustomFeedOpen && (
-                <CustomFeedTab onClose={() => setIsCustomFeedOpen(false)} />
             )}
         </nav>
     );
