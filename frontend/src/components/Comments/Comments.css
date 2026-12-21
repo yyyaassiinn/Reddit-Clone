@@ -198,3 +198,28 @@
 .comment-section .comment--nested {
     margin-bottom: 4px;
 }
+
+.comment-load-more {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 12px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 999px;
+    background: var(--pill);
+    color: var(--text);
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.comment-load-more:hover:not(:disabled) {
+    background: var(--pill-hover);
+}
+
+.comment-load-more:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}

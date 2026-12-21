@@ -49,15 +49,24 @@ function validateBody(req, res, next) {
 
 router.get("/posts/:postId", optionalAuth, postAccess, async (req, res) => {
     const postId = req.post._id;
+    let page = Number.parseInt(req.query.page, 10);
+    if (!Number.isInteger(page) || page < 1) page = 1;
+    const PAGE_SIZE = 10;
+    const skip = (page - 1) * PAGE_SIZE;
     if (req.post.removed) return res.status(404).json({ error: "Post not found" });
     try {
         const comments = await Comment.find({ post: postId })
             .populate("author", "username avatar")
             .sort({ createdAt: -1 })
+            .skip(skip)
+            .limit(PAGE_SIZE + 1) // Fetch one extra to check if there's a next page
             .lean();
 
+        const hasMore = comments.length > PAGE_SIZE;
+        const pageComments = comments.slice(0, PAGE_SIZE);
+
         const activeUser = req.user;
-        const commentIds = comments.map(c => c._id);
+        const commentIds = pageComments.map(c => c._id);
         const votes = activeUser && commentIds.length
             ? await Vote.find({ user: activeUser.id, targetType: "Comment", target: { $in: commentIds } })
                 .select("target value")
@@ -65,13 +74,16 @@ router.get("/posts/:postId", optionalAuth, postAccess, async (req, res) => {
             : [];
         const myVotes = new Map(votes.map(v => [String(v.target), v.value]));
 
-        res.json(comments.map(comment => ({
-            ...comment,
-            myVote: myVotes.get(String(comment._id)) || 0,
-            canEdit: Boolean(activeUser?.canEdit && activeUser.id.equals(comment.author?._id)),
-        })));
+        res.json({
+            comments: pageComments.map(comment => ({
+                ...comment,
+                myVote: myVotes.get(String(comment._id)) || 0,
+                canEdit: Boolean(activeUser?.canEdit && activeUser.id.equals(comment.author?._id)),
+            })),
+            nextPage: hasMore ? page + 1 : null,
+        });
     } catch (error) {
-        res.status(500).json({ error: error.message })
+        res.status(500).json({ error: error.message });
     }
 });
 
