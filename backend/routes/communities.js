@@ -4,6 +4,7 @@ const Community = require("../models/Community");
 const Membership = require("../models/Membership");
 const authMiddleware = require("../middleware/authMiddleware");
 const optionalAuth = require("../middleware/optionalAuth");
+const { getCommunityAccess } = require("../utils/communityAccess");
 
 const router = express.Router();
 
@@ -170,21 +171,11 @@ router.delete("/:name/join", authMiddleware, async (req, res) => {
 // Moderators (the creator) also get removed posts; everyone else doesn't.
 router.get("/:name/posts", optionalAuth, async (req, res) => {
   try {
-    const community = await Community.findOne({ nameLower: req.params.name.toLowerCase() });
-    if (!community) {
-      return res.status(404).json({ error: `r/${req.params.name} doesn't exist` });
+    const access = await getCommunityAccess(req.params.name, req.user);
+    if (access.error) {
+      return res.status(access.status).json({ error: access.error });
     }
-
-    const isModerator = Boolean(req.user) && String(community.creator) === String(req.user.id);
-    const membership = req.user
-      ? await Membership.findOne({ user: req.user.id, community: community._id })
-      : null;
-    const isJoined = Boolean(membership);
-
-    // Same rule as GET /:name
-    if (community.type === "private" && !isJoined && !isModerator) {
-      return res.status(403).json({ error: `r/${community.name} is a private community` });
-    }
+    const { community, isModerator } = access;
 
     const filter = { community: community._id, deletedAt: null };
     if (!isModerator) {
@@ -206,23 +197,11 @@ router.get("/:name/posts", optionalAuth, async (req, res) => {
 // GET /api/communities/:name → everything the community page needs
 router.get("/:name", optionalAuth, async (req, res) => {
   try {
-    // Find it by the lowercase name, so any capitals in the URL work
-    const community = await Community.findOne({ nameLower: req.params.name.toLowerCase() });
-    if (!community) {
-      return res.status(404).json({ error: `r/${req.params.name} doesn't exist` });
+    const access = await getCommunityAccess(req.params.name, req.user);
+    if (access.error) {
+      return res.status(access.status).json({ error: access.error });
     }
-
-    // Is the current user a member? The moderator (the creator)?
-    const membership = req.user
-      ? await Membership.findOne({ user: req.user.id, community: community._id })
-      : null;
-    const isJoined = Boolean(membership);
-    const isModerator = Boolean(req.user) && String(community.creator) === String(req.user.id);
-
-    // Private communities are only visible to members and moderators
-    if (community.type === "private" && !isJoined && !isModerator) {
-      return res.status(403).json({ error: `r/${community.name} is a private community` });
-    }
+    const { community, isJoined, isModerator } = access;
 
     // Moderators' usernames: find moderator memberships, swap each user id for the username
     const modMemberships = await Membership.find({ community: community._id, role: "moderator" })

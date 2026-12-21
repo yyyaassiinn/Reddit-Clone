@@ -2,12 +2,15 @@ const express = require('express');
 const Post = require('../models/Post');
 const Vote = require('../models/Vote');
 const fakeAuth = require('../middleware/fakeAuth'); // TEMPORARY
+const optionalAuth = require('../middleware/optionalAuth');
 const feedSession = require('../utils/feedSession');
 const feedCache = require('../utils/feedCache');
+const { getCommunityAccess } = require('../utils/communityAccess');
 const { buildForYouIds } = require('../services/forYouFeed');
 const {
     normalizeSort,
     buildFollowingIds,
+    buildRankedIds,
 } = require('../services/followingFeed');
 
 const router = express.Router();
@@ -87,6 +90,45 @@ router.get('/following', fakeAuth, feedSession, async (req, res) => {
         res.json({ posts, nextPage, sessionStart, reset });
     } catch (err) {
         console.error('GET /api/feed/following failed:', err);
+        res.status(500).json({ error: 'Could not load the feed' });
+    }
+});
+
+
+// GET /api/feed/community/:name?sort=&page=&session=
+// One community's posts, ranked and paged like the other feeds.
+router.get('/community/:name', optionalAuth, feedSession, async (req, res) => {
+    try {
+        const access = await getCommunityAccess(req.params.name, req.user);
+        if (access.error) return res.status(access.status).json({ error: access.error });
+
+        const { community } = access;
+        const { sessionStart, page, reset } = req.feed;
+        const userId = req.user ? req.user.id : null;
+        const showNSFW = Boolean(req.user && req.user.showNSFW);
+        const sort = normalizeSort(req.query.sort);
+
+        const key = feedCache.makeKey({
+            tab: `community-${community._id}`,
+            sort,
+            userId: userId || 'guest',
+            sessionStart,
+        });
+        const ids = await getRankedIds(key, () =>
+            buildRankedIds({
+                communityIds: [community._id],
+                sort,
+                mode: 'community',
+                userId,
+                sessionStart,
+                showNSFW,
+            }),
+        );
+
+        const { posts, nextPage } = await servePage(ids, page, userId);
+        res.json({ posts, nextPage, sessionStart, reset });
+    } catch (err) {
+        console.error('GET /api/feed/community/:name failed:', err);
         res.status(500).json({ error: 'Could not load the feed' });
     }
 });

@@ -5,11 +5,10 @@ const { DAY_MS, SCORING_FIELDS, baseFilter, getJoinedIds } = require('../utils/f
 
 const PAGE_SIZE = 20;
 const MAX_SHARE = 0.6;
-const BEST_WINDOW_MS = 7 * DAY_MS;
+const BEST_WINDOW_MS = 14 * DAY_MS;
 const QUERY_LIMIT = 1000;
-
 const SORTS = ['best', 'hot', 'new', 'top'];
-const TOP_WINDOW_MS = 7 * DAY_MS; // Top = highest score in the past week
+const TOP_WINDOW_MS = 14 * DAY_MS; // Top = highest score in the past 2 weeks
 
 function normalizeSort(sort) {
     return SORTS.includes(sort) ? sort : 'best';
@@ -66,16 +65,16 @@ function allocateQuotas(available, weights, pageSize = PAGE_SIZE) {
 
     return slots;
 }
-async function buildBestIds({ userId, joinedIds, sessionStart, showNSFW }) {
-    const affinityMap = await getAffinityMap(userId, joinedIds);
+async function buildBestIds({ userId, communityIds, sessionStart, showNSFW }) {
+    const affinityMap = await getAffinityMap(userId, communityIds);
     const weights = {};
-    for (const id of joinedIds) {
+    for (const id of communityIds) {
         weights[String(id)] = (affinityMap[String(id)] || 0) + 1;
     }
 
     const posts = await Post.find({
         ...baseFilter({ sessionStart, showNSFW, since: sessionStart - BEST_WINDOW_MS }),
-        community: { $in: joinedIds },
+        community: { $in: communityIds },
     })
         .select(SCORING_FIELDS)
         .sort({ createdAt: -1 })
@@ -111,10 +110,10 @@ async function buildBestIds({ userId, joinedIds, sessionStart, showNSFW }) {
     return ids;
 }
 
-async function buildHotIds({ joinedIds, sessionStart, showNSFW }) {
+async function buildHotIds({ communityIds, sessionStart, showNSFW }) {
     const posts = await Post.find({
         ...baseFilter({ sessionStart, showNSFW, since: sessionStart - BEST_WINDOW_MS }),
-        community: { $in: joinedIds },
+        community: { $in: communityIds },
     })
         .select(SCORING_FIELDS)
         .sort({ createdAt: -1 })
@@ -127,10 +126,10 @@ async function buildHotIds({ joinedIds, sessionStart, showNSFW }) {
         .map((p) => p.id);
 }
 
-async function buildTopIds({ joinedIds, sessionStart, showNSFW }) {
+async function buildTopIds({ communityIds, sessionStart, showNSFW }) {
     const posts = await Post.find({
         ...baseFilter({ sessionStart, showNSFW, since: sessionStart - TOP_WINDOW_MS }),
-        community: { $in: joinedIds },
+        community: { $in: communityIds },
     })
         .select('_id')
         .sort({ score: -1, createdAt: -1, _id: -1 })
@@ -140,10 +139,10 @@ async function buildTopIds({ joinedIds, sessionStart, showNSFW }) {
     return posts.map((p) => p._id);
 }
 
-async function buildNewIds({ joinedIds, sessionStart, showNSFW }) {
+async function buildNewIds({ communityIds, sessionStart, showNSFW }) {
     const posts = await Post.find({
         ...baseFilter({ sessionStart, showNSFW }),
-        community: { $in: joinedIds },
+        community: { $in: communityIds },
     })
         .select('_id')
         .sort({ createdAt: -1, _id: -1 })
@@ -153,11 +152,17 @@ async function buildNewIds({ joinedIds, sessionStart, showNSFW }) {
     return posts.map((p) => p._id);
 }
 
-async function buildFollowingIds({ userId, sort, sessionStart, showNSFW = false }) {
-    const joinedIds = await getJoinedIds(userId);
-    if (joinedIds.length === 0) return [];
+async function buildRankedIds({
+    communityIds,
+    sort,
+    mode = 'following',
+    userId = null,
+    sessionStart,
+    showNSFW = false,
+}) {
+    if (communityIds.length === 0) return [];
 
-    const args = { userId, joinedIds, sessionStart, showNSFW };
+    const args = { userId, communityIds, sessionStart, showNSFW };
     switch (normalizeSort(sort)) {
         case 'hot':
             return buildHotIds(args);
@@ -166,13 +171,19 @@ async function buildFollowingIds({ userId, sort, sessionStart, showNSFW = false 
         case 'new':
             return buildNewIds(args);
         default:
-            return buildBestIds(args);
+            return mode === 'community' ? buildHotIds(args) : buildBestIds(args);
     }
+}
+
+async function buildFollowingIds({ userId, sort, sessionStart, showNSFW = false }) {
+    const communityIds = await getJoinedIds(userId);
+    return buildRankedIds({ communityIds, sort, mode: 'following', userId, sessionStart, showNSFW });
 }
 
 module.exports = {
     SORTS,
     normalizeSort,
     allocateQuotas,
+    buildRankedIds,
     buildFollowingIds,
 };

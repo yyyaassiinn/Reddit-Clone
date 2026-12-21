@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { FiChevronDown } from "react-icons/fi";
 import Feed from "../feed/Feed";
+import useInfiniteFeed from "../../hooks/useInfiniteFeed";
 import "./CommunityFeed.css";
 
 const SORT_OPTIONS = ["Best", "Hot", "New", "Top"];
@@ -28,7 +29,9 @@ function CommunityFeed({ posts, onPostsChange }) {
         setIsMenuOpen(false); // close the menu after choosing
     }
 
-    const sortedPosts = sortPosts(posts, sortBy);
+    // The backend sorts and pages; it expects "best" | "hot" | "new" | "top"
+    const url = `/api/feed/community/${encodeURIComponent(name)}?sort=${sortBy.toLowerCase()}`;
+    const { posts, loading, hasMore, bottomRef } = useInfiniteFeed(url, token);
 
     return (
         <div className="cf-feed">
@@ -55,7 +58,7 @@ function CommunityFeed({ posts, onPostsChange }) {
             </div>
 
             {/* Posts, or a message if there are none */}
-            {posts.length === 0 ? (
+            {posts.length === 0 && !loading && !hasMore ? (
                 <div className="cf-empty">
                     <h3>This community doesn't have any posts yet</h3>
                     <p>Make one and get this feed started.</p>
@@ -63,6 +66,9 @@ function CommunityFeed({ posts, onPostsChange }) {
             ) : (
                 <Feed posts={sortedPosts} onPostsChange={onPostsChange} />
             )}
+
+            {loading && <p className="feed-status">Loading...</p>}
+            {hasMore && <div ref={bottomRef} />}
         </div>
     );
 }
