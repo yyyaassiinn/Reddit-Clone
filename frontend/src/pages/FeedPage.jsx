@@ -4,8 +4,9 @@ import useInfiniteFeed from "../hooks/useInfiniteFeed";
 import { useAuth } from "../context/AuthContext";
 
 function FeedPage() {
-    const { token } = useAuth();
-    const [tab, setTab] = useState("foryou");   // "foryou" | "following"
+    const { token, user, openAuthModal } = useAuth();
+    const [selectedTab, setSelectedTab] = useState("foryou");
+    const tab = user ? selectedTab : "foryou";
     const [sort, setSort] = useState("best");   // "best" | "hot" | "new" | "top"
     const url = tab === "following" ? `/api/feed/following?sort=${sort}` : "/api/feed/foryou";
     const { posts, setPosts, loading, hasMore, bottomRef } = useInfiniteFeed(url, token);
@@ -15,13 +16,13 @@ function FeedPage() {
             <div className="feed-tabs">
                 <button
                     className={tab === "foryou" ? "feed-tab active" : "feed-tab"}
-                    onClick={() => setTab("foryou")}
+                    onClick={() => setSelectedTab("foryou")}
                 >
                     For You
                 </button>
                 <button
                     className={tab === "following" ? "feed-tab active" : "feed-tab"}
-                    onClick={() => setTab("following")}
+                    onClick={() => user ? setSelectedTab("following") : openAuthModal("login")}
                 >
                     Following
                 </button>
