@@ -6,7 +6,7 @@ function FeedPage() {
     const [tab, setTab] = useState("foryou");   // "foryou" | "following"
     const [sort, setSort] = useState("best");   // "best" | "hot" | "new" | "top"
     const url = tab === "following" ? `/api/feed/following?sort=${sort}` : "/api/feed/foryou";
-    const { posts, loading, hasMore, bottomRef } = useInfiniteFeed(url);
+    const { posts, setPosts, loading, hasMore, bottomRef } = useInfiniteFeed(url);
 
     return (
         <div className="feed-page">

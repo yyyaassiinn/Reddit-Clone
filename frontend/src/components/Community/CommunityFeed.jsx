@@ -6,21 +6,7 @@ import "./CommunityFeed.css";
 
 const SORT_OPTIONS = ["Best", "Hot", "New", "Top"];
 
-// Returns a sorted COPY of the posts (never changes the original array)
-function sortPosts(posts, sortBy) {
-    const copy = [...posts];
-
-    if (sortBy === "New") {
-        copy.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
-    } else if (sortBy === "Top") {
-        copy.sort((a, b) => b.votes - a.votes);
-    }
-    // "Best" and "Hot" keep the original order for now (the backend will handle them)
-
-    return copy;
-}
-
-function CommunityFeed({ posts, onPostsChange }) {
+function CommunityFeed({ name, token }) {
     const [sortBy, setSortBy] = useState("Best");          // which option is chosen
     const [isMenuOpen, setIsMenuOpen] = useState(false);   // is the dropdown open?
 
@@ -31,7 +17,7 @@ function CommunityFeed({ posts, onPostsChange }) {
 
     // The backend sorts and pages; it expects "best" | "hot" | "new" | "top"
     const url = `/api/feed/community/${encodeURIComponent(name)}?sort=${sortBy.toLowerCase()}`;
-    const { posts, loading, hasMore, bottomRef } = useInfiniteFeed(url, token);
+    const { posts, setPosts, loading, hasMore, bottomRef } = useInfiniteFeed(url, token);
 
     return (
         <div className="cf-feed">
@@ -64,7 +50,7 @@ function CommunityFeed({ posts, onPostsChange }) {
                     <p>Make one and get this feed started.</p>
                 </div>
             ) : (
-                <Feed posts={sortedPosts} onPostsChange={onPostsChange} />
+                <Feed posts={posts} onPostsChange={setPosts} />
             )}
 
             {loading && <p className="feed-status">Loading...</p>}

@@ -78,7 +78,7 @@ function useInfiniteFeed(url, token) {
         return () => observer.disconnect();
     }, [url, token, hasMore]);
 
-    return { posts, loading, hasMore, bottomRef };
+    return { posts, setPosts, loading, hasMore, bottomRef };
 }
 
 export default useInfiniteFeed;
