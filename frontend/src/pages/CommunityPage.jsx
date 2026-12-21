@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import CommunityHeader from "../components/Community/CommunityHeader";
 import CommunitySidebar from "../components/Community/CommunitySidebar";
 import CommunityFeed from "../components/Community/CommunityFeed";
+import PrivateCommunity from "../components/Community/PrivateCommunity"; // NEW
 import { addRecentCommunity } from "../utils/recentCommunities";
 import { useAuth } from "../context/AuthContext";
 import "./CommunityPage.css";
@@ -14,6 +15,7 @@ function CommunityPage() {
   const [community, setCommunity] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [preview, setPreview] = useState(null); 
 
   useEffect(() => {
     let ignore = false;
@@ -22,6 +24,7 @@ function CommunityPage() {
       setLoading(true);
       setError("");
       setCommunity(null);
+      setPreview(null); 
 
       try {
         const headers = token ? { Authorization: `Bearer ${token}` } : {};
@@ -32,6 +35,10 @@ function CommunityPage() {
         if (ignore) return;
 
         if (!res.ok) {
+          if (res.status === 403 && data.preview) {
+            setPreview(data.preview);
+            return;
+          }
           setError(data.error || "Something went wrong");
           return;
         }
@@ -60,6 +67,15 @@ function CommunityPage() {
     return (
       <div className="community-page">
         <p>Loading...</p>
+      </div>
+    );
+  }
+
+  // NEW: private community, not a member
+  if (preview) {
+    return (
+      <div className="community-page">
+        <PrivateCommunity key={preview.name} preview={preview} />
       </div>
     );
   }
