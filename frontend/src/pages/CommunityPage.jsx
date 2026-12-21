@@ -12,7 +12,6 @@ function CommunityPage() {
     const { token } = useAuth();
 
     const [community, setCommunity] = useState(null);
-    const [posts, setPosts] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
@@ -23,7 +22,6 @@ function CommunityPage() {
             setLoading(true);
             setError("");
             setCommunity(null);
-            setPosts([]);
 
             try {
                 const headers = token ? { Authorization: `Bearer ${token}` } : {};
@@ -40,11 +38,6 @@ function CommunityPage() {
                 setCommunity(data);
                 addRecentCommunity(data.name);
 
-                const postsRes = await fetch(`/api/communities/${safeName}/posts`, { headers });
-                if (ignore || !postsRes.ok) return;
-                const postsData = await postsRes.json();
-                if (ignore) return;
-                setPosts(postsData.map((post) => ({ ...post, community: { name: data.name }, votes: post.score })));
             } catch {
                 if (!ignore) setError("Could not reach the server");
             } finally {
@@ -83,7 +76,7 @@ function CommunityPage() {
 
             <div className="community-page__body">
                 <div className="community-page__main">
-                    <CommunityFeed posts={posts} />
+                    <CommunityFeed name={community.name} token={token} />
                 </div>
 
                 <aside className="community-page__sidebar">
