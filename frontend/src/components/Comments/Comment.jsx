@@ -1,6 +1,8 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import { PiChatCircle } from "react-icons/pi";
 import EditDeleteMenu from "../shared/EditDeleteMenu";
+import AuthorLink from "../shared/AuthorLink";
 import CommentForm from "./CommentForm";
 import { useAuth } from "../../context/AuthContext";
 import VoteButtons from "../post/VoteButtons";
@@ -11,6 +13,16 @@ export default function Comment({ comment, postId, onReply, onEdit, onDelete, de
     const [replying, setReplying] = useState(false);
     const [collapsed, setCollapsed] = useState(false);
     const replies = comment.replies || [];
+    const { hash } = useLocation();
+    const article = useRef(null);
+    const selected = postId && hash === `#comment-${comment._id}`;
+    const discussion = !postId && comment.post?._id
+        ? `/post/${comment.post._id}#comment-${comment._id}`
+        : null;
+
+    useEffect(() => {
+        if (selected) article.current.scrollIntoView({ block: "center" });
+    }, [selected]);
 
     function edit() {
         setReplying(false);
@@ -38,11 +50,12 @@ export default function Comment({ comment, postId, onReply, onEdit, onDelete, de
     }
 
     return (
-        <article className={`comment${depth > 0 ? " comment--nested" : ""}`}>
-            {comment.post?.title && <strong>{comment.post.title}</strong>}
+        <article ref={article} aria-current={selected ? "location" : undefined}
+            className={`comment${depth > 0 ? " comment--nested" : ""}`}>
+            {discussion && <strong><Link to={discussion} state={{ fromFeed: true }}>{comment.post.title}</Link></strong>}
             <div className="comment-author">
                 <img src={comment.author?.avatar || "/default-avatar.png"} alt="" />
-                {comment.author ? `u/${comment.author.username}` : "[deleted]"}
+                <AuthorLink author={comment.author} />
                 {comment.editedAt && <span title={new Date(comment.editedAt).toLocaleString()}>* Edited</span>}
                 {replies.length > 0 && (
                     <button
@@ -58,7 +71,9 @@ export default function Comment({ comment, postId, onReply, onEdit, onDelete, de
                 <CommentForm comment={comment} onSave={save} onCancel={() => setEditing(false)} />
             ) : (
                 <>
-                    <p className="comment-text">{comment.body}</p>
+                    <p className="comment-text">
+                        {discussion ? <Link to={discussion} state={{ fromFeed: true }}>{comment.body}</Link> : comment.body}
+                    </p>
                     <div className="comment-footer">
                         <VoteButtons
                             voteUrl={`/api/comments/${comment._id}/vote`}

@@ -5,27 +5,9 @@ const Comment = require("../models/Comment");
 const Post = require("../models/Post");
 const Vote = require("../models/Vote");
 const withTransaction = require("../utils/withTransaction");
-const fakeAuth = require("../middleware/fakeAuth");
+const optionalAuth = require("../middleware/optionalAuth");
+const postAccess = require("../middleware/postAccess");
 const authMiddleware = require("../middleware/authMiddleware");
-const { verifyAccessToken } = require("../utils/tokenUtils");
-
-function resolveUser(req) {
-    const authHeader = req.headers.authorization;
-    if (authHeader && authHeader.startsWith("Bearer ")) {
-        try {
-            const decoded = verifyAccessToken(authHeader.split(" ")[1]);
-            if (mongoose.isValidObjectId(decoded.userId)) {
-                return {
-                    id: new mongoose.Types.ObjectId(decoded.userId),
-                    canEdit: true,
-                };
-            }
-        } catch {
-            // Fall back to req.user when token is invalid or expired on public GET.
-        }
-    }
-    return req.user;
-}
 
 async function setCommentVote(userId, commentId, value) {
     const filter = { user: userId, targetType: "Comment", target: commentId };
@@ -65,23 +47,16 @@ function validateBody(req, res, next) {
     next();
 }
 
-router.get("/posts/:postId", fakeAuth, async (req, res) => {
-
-    const postId = req.params.postId;
-    if (!mongoose.isValidObjectId(postId)) {
-        return res.status(400).json({ error: "Invalid post id" });
-    }
+router.get("/posts/:postId", optionalAuth, postAccess, async (req, res) => {
+    const postId = req.post._id;
+    if (req.post.removed) return res.status(404).json({ error: "Post not found" });
     try {
-        const post = await Post.findById(postId);
-        if (!post || post.removed) {
-            return res.status(404).json({ error: "Post not found" });
-        }
         const comments = await Comment.find({ post: postId })
             .populate("author", "username avatar")
             .sort({ createdAt: -1 })
             .lean();
 
-        const activeUser = resolveUser(req);
+        const activeUser = req.user;
         const commentIds = comments.map(c => c._id);
         const votes = activeUser && commentIds.length
             ? await Vote.find({ user: activeUser.id, targetType: "Comment", target: { $in: commentIds } })
@@ -100,20 +75,17 @@ router.get("/posts/:postId", fakeAuth, async (req, res) => {
     }
 });
 
-router.post("/posts/:postId", authMiddleware, validateBody, async (req, res) => {
-    const postId = req.params.postId;
+router.post("/posts/:postId", authMiddleware, validateBody, postAccess, async (req, res) => {
+    const postId = req.post._id;
     const rawParent = req.body?.parent;
     const parentId = rawParent ? String(rawParent) : null;
 
-    if (!mongoose.isValidObjectId(postId)) {
-        return res.status(400).json({ error: "Invalid post id" });
-    }
     if (parentId && !mongoose.isValidObjectId(parentId)) {
         return res.status(400).json({ error: "Invalid parent comment id" });
     }
     try {
-        const post = await Post.findById(postId);
-        if (!post || post.removed) {
+        const post = req.post;
+        if (post.removed) {
             return res.status(404).json({ error: "Post not found" });
         }
         if (post.locked) {
@@ -140,11 +112,8 @@ router.post("/posts/:postId", authMiddleware, validateBody, async (req, res) => 
     }
 });
 
-async function ownedComment(req, res, next) {
+async function loadComment(req, res, next) {
     const { commentId } = req.params;
-    if (!req.user.canEdit) {
-        return res.status(403).json({ error: "Comment changes require a local test database" });
-    }
     if (!mongoose.isValidObjectId(commentId)) {
         return res.status(400).json({ error: "Invalid comment id" });
     }
@@ -152,31 +121,27 @@ async function ownedComment(req, res, next) {
     if (!comment) {
         return res.status(404).json({ error: "Comment not found" });
     }
-    if (!req.user.id.equals(comment.author)) {
-        return res.status(403).json({ error: "You can only change your own comments" });
-    }
     res.locals.comment = comment;
     next();
 }
 
-router.put("/:commentId/vote", authMiddleware, async (req, res) => {
+function ownedComment(req, res, next) {
+    if (!req.user.id.equals(res.locals.comment.author)) {
+        return res.status(403).json({ error: "You can only change your own comments" });
+    }
+    next();
+}
+
+router.put("/:commentId/vote", authMiddleware, loadComment, postAccess, async (req, res) => {
     const { commentId } = req.params;
     const vote = req.body ? req.body.vote : undefined;
 
-    if (!mongoose.isValidObjectId(commentId)) {
-        return res.status(400).json({ error: "Invalid comment id" });
-    }
     if (vote !== 1 && vote !== -1 && vote !== 0) {
         return res.status(400).json({ error: "vote must be 1, -1 or 0" });
     }
 
     try {
-        const comment = await Comment.findById(commentId).select("_id").lean();
-        if (!comment) {
-            return res.status(404).json({ error: "Comment not found" });
-        }
-
-        const oldVote = await setCommentVote(req.user.id, comment._id, vote);
+        const oldVote = await setCommentVote(req.user.id, commentId, vote);
         const delta = vote - oldVote;
 
         let score;
@@ -199,7 +164,7 @@ router.put("/:commentId/vote", authMiddleware, async (req, res) => {
     }
 });
 
-router.patch("/:commentId", authMiddleware, validateBody, ownedComment, async (req, res) => {
+router.patch("/:commentId", authMiddleware, validateBody, loadComment, postAccess, ownedComment, async (req, res) => {
     if (Object.keys(req.body).some(key => key !== "body")) {
         return res.status(400).json({ error: "Only comment text can be edited" });
     }
@@ -212,7 +177,7 @@ router.patch("/:commentId", authMiddleware, validateBody, ownedComment, async (r
     res.json({ _id: comment._id, body: comment.body, editedAt: comment.editedAt });
 });
 
-router.delete("/:commentId", authMiddleware, ownedComment, async (req, res) => {
+router.delete("/:commentId", authMiddleware, loadComment, postAccess, ownedComment, async (req, res) => {
     const deleted = await withTransaction(async (session) => {
         const comment = await Comment.findOneAndDelete(
             { _id: req.params.commentId, author: req.user.id }, { session }

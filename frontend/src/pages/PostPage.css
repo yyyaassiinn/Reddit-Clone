@@ -1,0 +1,88 @@
+.post-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 316px;
+    gap: 24px;
+    max-width: 1120px;
+    margin: auto;
+    padding: 24px;
+    font-family: "Reddit Sans", sans-serif;
+}
+
+.post-discussion {
+    position: relative;
+}
+
+.post-back {
+    position: absolute;
+    top: 8px;
+    left: 12px;
+    padding: 0 9px;
+}
+
+.post-page .post-header,
+.post-discussion > p {
+    min-height: 32px;
+    padding-left: 44px;
+}
+
+.post-discussion > p {
+    margin: 16px;
+}
+
+.post-page .post-card {
+    background: var(--bg);
+    border-radius: 0;
+    padding-bottom: 20px;
+}
+
+.post-page .post-body > h3 {
+    font-size: 24px;
+    overflow-wrap: anywhere;
+}
+
+.post-page .post-body .post-text {
+    display: block;
+    margin: 16px 0;
+}
+
+.post-page #comments {
+    scroll-margin-top: 56px;
+}
+
+@media (max-width: 1100px) {
+    .post-page {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 16px;
+    }
+
+    .post-page aside {
+        display: none;
+    }
+}
+
+@media (max-width: 760px) {
+    body:has(.post-page) .sb-sidebar {
+        display: none;
+    }
+
+    .post-page {
+        padding: 8px 0;
+    }
+
+    .post-page #comments .edit-delete-menu-dropdown {
+        inset: auto 0 100% auto;
+    }
+}
+
+@media (max-width: 620px) {
+    body:has(.post-page) .header-search,
+    body:has(.post-page) .header-username,
+    body:has(.post-page) .header-icon-btn:has(.header-ad-icon) {
+        display: none;
+    }
+
+    body:has(.post-page) .header {
+        gap: 4px;
+        padding: 0 6px;
+    }
+}

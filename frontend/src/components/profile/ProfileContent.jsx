@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { PiCaretDown, PiCaretLeftBold, PiCaretRightBold } from "react-icons/pi";
 import { LuEye, LuSettings2 } from "react-icons/lu";
-import CommentSection from "../Comments/CommentSection";
+import Comment from "../Comments/Comment";
+import Post from "../post/Post";
 import Feed from "../feed/Feed";
 
 const emptyMessages = {
@@ -12,19 +13,22 @@ const emptyMessages = {
   Downvoted: "You haven't downvoted any posts yet",
 };
 const publicTabs = ["Overview", "Posts", "Comments"];
+const ownerTabs = [...publicTabs, ...Object.keys(emptyMessages)];
 
-export default function ProfileContent({ posts, isOwner, commentsUrl, onActivityChange }) {
-  const tabs = isOwner ? [...publicTabs, ...Object.keys(emptyMessages)] : publicTabs;
+export default function ProfileContent({ posts, comments, isOwner, onActivityChange }) {
   const [activeTab, setActiveTab] = useState("Overview");
   const [sortBy, setSortBy] = useState("New");
   const [canScroll, setCanScroll] = useState({ left: false, right: false });
   const tabList = useRef(null);
 
+  const tabs = isOwner ? ownerTabs : publicTabs;
+  const isOverview = activeTab === "Overview";
   const isComments = activeTab === "Comments";
-  const showPosts = activeTab === "Overview" || activeTab === "Posts";
-  const showControls = showPosts || isComments;
-  const activity = isComments ? "comments" : "posts";
-  const visibility = activeTab === "Overview" ? "content" : activity;
+  const showControls = publicTabs.includes(activeTab);
+  const showComments = isOverview || isComments;
+  const commentsUnavailable = showComments && !comments;
+  const activity = isOverview ? "activity" : activeTab.toLowerCase();
+  const visibility = isOverview ? "content" : activity;
 
   // Only show arrows when there are tabs outside the visible area.
   useEffect(() => {
@@ -49,14 +53,18 @@ export default function ProfileContent({ posts, isOwner, commentsUrl, onActivity
     tabList.current.scrollBy({ left: direction * 240, behavior: "smooth" });
   }
 
+  const emptyTitle = isOwner
+    ? emptyMessages[activeTab] || `You don't have any ${activity} yet`
+    : `No public ${activity} yet`;
+
   const empty = (
     <div className="profile-empty">
       <img src="/profile-empty.png" alt="" width="128" height="128" />
-      <h2>{isOwner ? emptyMessages[activeTab] || `You don't have any ${activity} yet` : `No public ${activity} yet`}</h2>
+      <h2>{emptyTitle}</h2>
       {isOwner && showControls && (
         <>
           <p>
-            Once you {isComments ? "comment in" : "post to"} a community, it'll show up here.
+            Your {activity} will show up here.
             If you'd rather hide your {activity}, update your settings.
           </p>
           <button aria-disabled="true">Update Settings</button>
@@ -64,6 +72,29 @@ export default function ProfileContent({ posts, isOwner, commentsUrl, onActivity
       )}
     </div>
   );
+
+  function renderActivity() {
+    if (activeTab === "Posts" && posts.length) {
+      return <Feed posts={posts} onPostsChange={onActivityChange} />;
+    }
+    if (!showComments) return empty;
+
+    const items = isOverview
+      ? [...posts, ...(comments ?? [])].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
+      : comments;
+
+    if (!items?.length) return commentsUnavailable ? null : empty;
+
+    return (
+      <div className="comment-section">
+        {items.map(item => item.post ? (
+          <Comment key={item._id} comment={item} onEdit={onActivityChange} onDelete={onActivityChange} />
+        ) : (
+          <Post key={item._id} post={item} onChange={onActivityChange} />
+        ))}
+      </div>
+    );
+  }
 
   return (
     <section className="profile-content" aria-label="Profile activity">
@@ -126,11 +157,8 @@ export default function ProfileContent({ posts, isOwner, commentsUrl, onActivity
         </>
       )}
 
-      {showPosts && posts.length > 0 ? (
-        <Feed posts={posts} onPostsChange={onActivityChange} />
-      ) : isComments ? (
-        <CommentSection commentsUrl={commentsUrl} onCountChange={onActivityChange}>{empty}</CommentSection>
-      ) : empty}
+      {commentsUnavailable && <p role="alert">Could not load comments.</p>}
+      {renderActivity()}
     </section>
   );
 }

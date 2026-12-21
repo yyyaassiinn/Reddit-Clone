@@ -9,6 +9,7 @@ const User = require("../models/User");
 const Post = require("../models/Post");
 const Comment = require("../models/Comment");
 const Community = require("../models/Community");
+const Membership = require("../models/Membership");
 const bcrypt = require("bcryptjs");
 const Vote = require("../models/Vote");
 
@@ -69,6 +70,43 @@ test("edit and delete only the current user's profile, posts and comments", asyn
   await Vote.create({ user: other, targetType: "Comment", target: mine._id, value: 1 });
   const hidden = await Post.create({ title: "Removed", community, author: id, removed: true });
   await Comment.create({ post: hidden, author: id, body: "Hidden" });
+
+  await t.test("private discussions require membership or community ownership", async () => {
+    const group = await Community.create({
+      creator: id, name: "Private", description: "Test", topic: community.topic, type: "private",
+    });
+    const topic = await Post.create({ title: "Private", community: group, author: other, summary: "Cached" });
+    const comment = await Comment.create({ post: topic, author: other, body: "Members only" });
+    const postUrl = api + "/posts/" + topic.id;
+    const commentsUrl = api + "/comments/posts/" + topic.id;
+    const commentUrl = api + "/comments/" + comment.id;
+
+    for (const url of [postUrl, commentsUrl]) {
+      assert.equal((await fetch(url)).status, 403);
+      assert.equal((await fetch(url, { headers: visitorHeaders })).status, 403);
+      assert.equal((await fetch(url, { headers })).status, 200);
+    }
+    for (const [method, url] of [
+      ["POST", commentsUrl], ["POST", postUrl + "/summarize"], ["POST", postUrl + "/translate"],
+      ["PUT", postUrl + "/vote"], ["PUT", commentUrl + "/vote"],
+      ["PATCH", postUrl], ["PATCH", commentUrl], ["DELETE", commentUrl], ["DELETE", postUrl],
+    ]) {
+      const response = await fetch(url, {
+        method, headers: { ...visitorHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify(method === "PUT" ? { vote: 1 } : { body: "Changed" }),
+      });
+      assert.equal(response.status, 403, method + " " + url);
+    }
+    await Membership.create({ user: other, community: group });
+    await Vote.create({ user: other, targetType: "Post", target: topic._id, value: 1 });
+    const memberPost = await fetch(postUrl, { headers: visitorHeaders });
+    assert.equal(memberPost.status, 200);
+    assert.equal((await memberPost.json()).myVote, 1);
+    assert.equal((await (await fetch(postUrl, { headers })).json()).myVote, 0);
+    assert.equal((await fetch(commentsUrl, { headers: visitorHeaders })).status, 200);
+    assert.equal((await fetch(api + "/posts/" + post.id)).status, 200);
+    assert.equal((await fetch(api + "/comments/posts/" + post.id)).status, 200);
+  });
 
   for (const method of ["GET", "PATCH", "DELETE"]) {
     assert.equal((await fetch(api + "/profile", { method })).status, 401);

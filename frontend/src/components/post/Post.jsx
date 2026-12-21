@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useMatch, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import EditDeleteMenu from "../shared/EditDeleteMenu";
 import PostHeader from "./PostHeader";
@@ -12,6 +13,18 @@ function Post({ post, onChange }) {
     const { user } = useAuth();
     const [editing, setEditing] = useState(false);
     const isOwner = user?.id && user.id === post.author?._id;
+    const navigate = useNavigate();
+    const onPostPage = useMatch("/post/:id");
+    const postUrl = `/post/${post._id}`;
+
+    function openPost() {
+        navigate(postUrl, { state: { fromFeed: true } });
+    }
+
+    function handleCardClick(event) {
+        if (event.target.closest("a, button, form, dialog, .post-image--hidden")) return;
+        if (!window.getSelection()?.toString()) openPost();
+    }
 
     function save(changes) {
         setEditing(false);
@@ -19,7 +32,7 @@ function Post({ post, onChange }) {
     }
 
     return (
-        <article className="post-card">
+        <article className="post-card" onClick={onPostPage || editing ? undefined : handleCardClick}>
             <PostHeader post={post}>
                 {isOwner && !editing && (
                     <EditDeleteMenu
@@ -31,12 +44,12 @@ function Post({ post, onChange }) {
                     />
                 )}
             </PostHeader>
-            <PostBody post={post}>
+            <PostBody post={post} postUrl={onPostPage || editing ? null : postUrl}>
                 {isOwner && editing && (
                     <EditPost post={post} onSave={save} onCancel={() => setEditing(false)} />
                 )}
             </PostBody>
-            <PostActions post={post} />
+            <PostActions post={post} onOpen={onPostPage ? null : openPost} />
             <PostAI key={post.editedAt} postId={post._id}
                 initialSummary={post.summary} initialTranslation={post.translation} />
         </article>

@@ -1,3 +1,4 @@
+import AuthorLink from "../shared/AuthorLink";
 import "./PostHeader.css";
 
 function PostHeader({ post, children }) {
@@ -5,7 +6,7 @@ function PostHeader({ post, children }) {
         <div className="post-header">
             <span className="community">r/{post.community?.name ?? post.community}</span>
             <span>•</span>
-            <span>{post.author ? `u/${post.author.username ?? post.author}` : "[deleted]"}</span>
+            <AuthorLink author={post.author} />
             <span>•</span>
             <span>{new Date(post.createdAt).toLocaleDateString()}</span>
             {post.editedAt && <span title={new Date(post.editedAt).toLocaleString()}>• Edited</span>}

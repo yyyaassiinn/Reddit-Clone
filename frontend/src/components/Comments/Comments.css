@@ -74,6 +74,19 @@
     border-left-color: var(--text-muted);
 }
 
+.comment-section .comment[aria-current="location"] {
+    border-left-color: var(--upvote);
+    background: var(--surface);
+}
+
+.comment-text a, .comment > strong a {
+    color: inherit;
+}
+
+.comment-text a:hover, .comment > strong a:hover {
+    text-decoration: underline;
+}
+
 
 .comment-actions {
     display: flex;
