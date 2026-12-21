@@ -38,12 +38,21 @@
     text-align: center;
 }
 
-/* the same "active" class is used on both arrows, so tell them apart by position */
-.vote-buttons button:first-of-type.active {
+.vote-buttons button.vote-btn--up:hover {
     color: var(--upvote);
 }
 
-.vote-buttons button:last-of-type.active {
+.vote-buttons button.vote-btn--down:hover {
+    color: var(--downvote);
+}
+
+.vote-buttons button.vote-btn--up.active,
+.vote-buttons span.vote-score--up {
+    color: var(--upvote);
+}
+
+.vote-buttons button.vote-btn--down.active,
+.vote-buttons span.vote-score--down {
     color: var(--downvote);
 }
 

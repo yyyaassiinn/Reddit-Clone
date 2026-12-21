@@ -3,6 +3,8 @@ import { useAuth } from "../../context/AuthContext";
 
 function CommentForm({ postId, parentId = null, comment, placeholder, onSave, onCancel }) {
     const { user, token, openAuthModal } = useAuth();
+    const startsExpanded = Boolean(comment || parentId);
+    const [expanded, setExpanded] = useState(startsExpanded);
     const [text, setText] = useState(comment?.body ?? "");
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState("");
@@ -35,7 +37,10 @@ function CommentForm({ postId, parentId = null, comment, placeholder, onSave, on
                 return;
             }
             onSave(data);
-            if (!comment) setText("");
+            if (!comment) {
+                setText("");
+                if (!parentId) setExpanded(false);
+            }
         } catch {
             setError("Could not reach the server. Try again.");
         } finally {
@@ -43,38 +48,60 @@ function CommentForm({ postId, parentId = null, comment, placeholder, onSave, on
         }
     }
 
-    if (!user) {
+    function handleCancel() {
+        setError("");
+        if (onCancel) {
+            onCancel();
+        } else {
+            setText("");
+            setExpanded(false);
+        }
+    }
+
+    if (!user || (!expanded && !startsExpanded)) {
         return (
-            <div className="comment-form">
-                <p>Log in or sign up to leave a comment.</p>
-                <div className="comment-actions">
-                    <button type="button" onClick={() => openAuthModal("login")}>
-                        Log In
-                    </button>
-                    <button type="button" onClick={() => openAuthModal("signup")}>
-                        Sign Up
-                    </button>
-                </div>
-            </div>
+            <button
+                type="button"
+                className="comment-prompt-pill"
+                onClick={() => {
+                    if (!user) {
+                        openAuthModal("login");
+                    } else {
+                        setExpanded(true);
+                    }
+                }}
+            >
+                {placeholder || "Join the conversation"}
+            </button>
         );
     }
 
     return (
         <form className="comment-form" onSubmit={submit}>
             <textarea
-                aria-label={comment ? "Edit comment" : parentId ? "Reply to comment" : "Add a comment"}
-                placeholder={placeholder || (parentId ? "Write a reply..." : "Add a comment...")}
-                autoFocus={Boolean(comment || parentId)}
+                aria-label={comment ? "Edit comment" : parentId ? "Reply to comment" : "Join the conversation"}
+                placeholder={placeholder || (parentId ? "Write a reply..." : "Join the conversation")}
+                autoFocus
                 value={text}
                 disabled={saving}
                 onChange={(event) => setText(event.target.value)}
             />
             {error && <p role="alert">{error}</p>}
-            <div className="comment-actions">
-                {(comment || onCancel) && <button type="button" onClick={onCancel} disabled={saving}>Cancel</button>}
-                <button type="submit" disabled={saving || !text.trim() || text.trim() === comment?.body}>
-                    {saving ? "Saving…" : comment ? "Save" : parentId ? "Reply" : "Submit"}
-                </button>
+            <div className="comment-form-footer">
+                <span className="comment-format-label" title="Markdown supported">
+                    Aa
+                </span>
+                <div className="comment-actions">
+                    <button type="button" onClick={handleCancel} disabled={saving}>
+                        Cancel
+                    </button>
+                    <button
+                        type="submit"
+                        disabled={saving || !text.trim() || text.trim() === comment?.body}
+                    >
+                        {saving ? "Saving…" : comment ? "Save" : parentId ? "Reply" : "Comment"}
+                    </button>
+                </div>
             </div>
         </form>
     );
